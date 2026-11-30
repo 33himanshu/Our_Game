@@ -434,7 +434,7 @@ camera.position.set(0, 2.1, 9);
 // (tone mapped and colour-encoded in each shader, so see-through effects blend the same way); the passes after it only add on top. No OutputPass, or colours would be processed twice.
 const PP = !/[?&]pp=0/.test(location.search); let composer = null, bloomPass = null, aoPass = null;
 const GRADE = {
-  uniforms: { tDiffuse: { value: null }, vig: { value: 0.22 }, sat: { value: 1.07 }, con: { value: 1.05 } },
+  uniforms: { tDiffuse: { value: null }, vig: { value: 0.14 }, sat: { value: 1.035 }, con: { value: 1.025 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: 'uniform sampler2D tDiffuse; uniform float vig, sat, con; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); vec3 col = c.rgb; float l = dot(col, vec3(0.299, 0.587, 0.114)); col = mix(vec3(l), col, sat); col = (col - 0.5) * con + 0.5; vec2 d = (vUv - 0.5) * vec2(1.25, 1.0); col *= 1.0 - vig * smoothstep(0.3, 0.85, length(d)); gl_FragColor = vec4(clamp(col, 0.0, 1.0), c.a); }'
 };
@@ -579,7 +579,7 @@ const monitorTex = [];
   } else {                                              // phones: two plain coloured back lights stand in for the spotlights (they cost almost nothing)
     const bl = new THREE.DirectionalLight('#39c6ff', 1.1); bl.position.set(-6, 5, -4.5); const br = new THREE.DirectionalLight('#ff2a3a', 1.1); br.position.set(6, 5, -4.5); scene.add(bl, br); window.__rims = [bl, br];
   }
-  const fill = new THREE.DirectionalLight('#dfe6ff', 0.85); fill.position.set(-1, 2.2, 9); scene.add(fill);   // front fill: faces and dark clothes read clearly
+  const fill = new THREE.DirectionalLight('#edf1ff', 1.08); fill.position.set(-1, 2.8, 9); scene.add(fill); window.__fill = fill;   // soft neutral front fill keeps faces readable without bleaching the baked clothing textures
 })();
 const dstage = new THREE.Group(); scene.add(dstage);
 {
@@ -753,7 +753,7 @@ function makeRealHead(key) {
 // fighting gloves in the fighter's colour: replace the photo-built hands (thin fingers do not survive a one-photo build)
 function makeGlove(color) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(0.62), roughness: 0.72, metalness: 0 });
+  const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).lerp(new THREE.Color('#b7bdcb'), 0.08).multiplyScalar(0.55), roughness: 0.86, metalness: 0, envMapIntensity: 0.35 });
   const fist = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), mat); fist.scale.set(0.074, 0.064, 0.08);
   const thumb = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), mat); thumb.scale.set(0.03, 0.028, 0.045); thumb.position.set(0, 0.045, 0.03);
   const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.06, 20), new THREE.MeshStandardMaterial({ color: '#17181f', roughness: 0.8 }));
@@ -2038,8 +2038,8 @@ function step() {
 }
 function addRim(m) {                                    // light catching the edge of the body
   if (!m || m.userData.rim || !m.isMeshStandardMaterial) return; m.userData.rim = 1;
-  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  { float rimK = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 3.6); totalEmissiveRadiance += vec3(0.42, 0.62, 1.0) * rimK * ' + (PHONE ? '0.26' : LOOK ? '0.2' : '0.13') + '; }'); };
-  m.customProgramCacheKey = () => LOOK ? 'rim4' : 'rim3'; m.needsUpdate = true;
+  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  { float rimK = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 3.2); totalEmissiveRadiance += vec3(0.64, 0.73, 0.88) * rimK * ' + (PHONE ? '0.21' : LOOK ? '0.17' : '0.13') + '; }'); };
+  m.customProgramCacheKey = () => PHONE ? 'rim-neutral-mobile-1' : LOOK ? 'rim-neutral-1' : 'rim-neutral-classic-1'; m.needsUpdate = true;
 }
 function syncFighter(f) {
   if (!f.rimDone && f.mats) { f.rimDone = 1; f.mats.forEach(addRim); }
@@ -3262,7 +3262,7 @@ function frame(now) {
   else if (hub) [hub.p, ...hub.npcs.map(n => n.f)].forEach(syncFighter);
   else previews.forEach(f => { f.root.position.set(f.x, 0, 0); f.mixer.update(el); f.guardW = 1; applyPose(f); faceCamera(f); });
   if (centerTimer > 0 && centerTimer < 1e8 && (centerTimer -= el) <= 0) $('center').textContent = '';
-  { const sup = game && (game.p1.state === 'super' || game.p2.state === 'super' || game.cine || (game.dom && game.dom.wall && DOMAIN[game.dom.key].dark)); window.__hemi.intensity = lerp(window.__hemi.intensity, sup ? 0.22 : 0.55, 0.15); window.__key.intensity = lerp(window.__key.intensity, sup ? 0.5 : 1.7, 0.15); }
+  { const sup = game && (game.p1.state === 'super' || game.p2.state === 'super' || game.cine || (game.dom && game.dom.wall && DOMAIN[game.dom.key].dark)); const lightBlend = 1 - Math.exp(-10 * el); window.__hemi.intensity = lerp(window.__hemi.intensity, sup ? 0.22 : 0.62, lightBlend); window.__key.intensity = lerp(window.__key.intensity, sup ? 0.5 : 1.95, lightBlend); window.__fill.intensity = lerp(window.__fill.intensity, sup ? 0.85 : 1.08, lightBlend); }   // reuse the existing rig; no extra lights or shadow passes on phones
   if (game && window.__rims) [game.p1, game.p2].forEach((f, i) => { const r = window.__rims[i]; r.color.set(f.c.ui); r.position.set(f.x - f.facing * 1.6, 4.2, -3.6); if (r.target) { r.target.position.set(f.x, 1.2, 0); r.target.updateMatrixWorld(); } });      // a thin rim of each fighter's own colour, from behind him
   updateArena(time); updateStages(time); updateCamera(time); beatTick();
   if (aoPass) aoPass.enabled = !(game && (game.dom || game.ult));
