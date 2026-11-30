@@ -1,0 +1,50 @@
+{
+  "source": "adventurer-mobile.glb",
+  "bones": [
+    "Hips",
+    "Spine",
+    "Spine1",
+    "Spine2",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "LeftToeBase",
+    "RightShoulder",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot",
+    "RightToeBase"
+  ],
+  "vertices": 45607,
+  "triangles": 79194,
+  "zero_weight_vertices": 0,
+  "max_weight_error": 5.960464477539063e-08,
+  "cape_arm_weight_vertices": 0,
+  "color_meshes": [
+    "Emerald iris gradient",
+    "Face skin with blush"
+  ],
+  "bytes": 417948,
+  "exported_skins": 1,
+  "color_primitives": 2,
+  "materials": 28,
+  "reimport": {
+    "meshes": 29,
+    "bones": 23,
+    "finite": true,
+    "unweighted": 0,
+    "color_meshes": [
+      "Emerald iris gradient",
+      "Face skin with blush"
+    ]
+  }
+}
