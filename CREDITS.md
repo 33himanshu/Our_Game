@@ -20,3 +20,9 @@
 ## Big Vegas and Ortiz
 - Bodies: the Mixamo characters "Big Vegas" and "Ortiz" (Adobe Mixamo, free to use in games). Converted for the game (reduced, colour texture only, compressed); the original FBX files are not distributed.
 - Menu portraits: rendered from those models (Ortiz in the game, Big Vegas in Blender).
+
+## Lyra revision
+
+- Sword: **KayKit Fantasy Weapons Bits 1.0 FREE**, `sword_B`, by **Kay Lousberg**. [Creator download](https://kaylousberg.itch.io/fantasy-weapons-bits), CC0 1.0. Scaled, rotated, attached to the right hand; original UV atlas retained. Selected source and license: `tools/assets/kaykit-sword/`.
+- Sword idle, block, dash, attacks and recoveries: free Standard editions of **Universal Animation Library 1 and 2**, by **Quaternius** (UAL2 also credits **Gonzalo Furnier**), CC0 1.0. [UAL1](https://quaternius.itch.io/universal-animation-library), [UAL2](https://quaternius.itch.io/universal-animation-library-2). Retargeted to Lyra with root travel removed; source file hashes and clip provenance are embedded in `anim_lyra.js`. The counter and ultimate sequence these authored clips with gameplay timing.
+- Lyra body, face, outfit and cape: independently modeled from the supplied visual references. No Meshy model was downloaded or redistributed. Weapon trails are generated from the animated blade endpoints; contact effects reuse the credited Kenney sprites.

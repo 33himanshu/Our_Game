@@ -24,22 +24,23 @@
     "RightFoot",
     "RightToeBase"
   ],
-  "vertices": 45607,
-  "triangles": 79194,
+  "vertices": 49440,
+  "triangles": 88144,
   "zero_weight_vertices": 0,
   "max_weight_error": 5.960464477539063e-08,
   "cape_arm_weight_vertices": 0,
+  "eye_nonhead_vertices": 0,
   "color_meshes": [
     "Emerald iris gradient",
     "Face skin with blush"
   ],
-  "bytes": 417948,
+  "bytes": 434280,
   "exported_skins": 1,
   "color_primitives": 2,
-  "materials": 28,
+  "materials": 25,
   "reimport": {
-    "meshes": 29,
-    "bones": 23,
+    "meshes": 25,
+    "bones": 24,
     "finite": true,
     "unweighted": 0,
     "color_meshes": [

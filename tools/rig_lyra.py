@@ -6,7 +6,7 @@ import bpy,sys,math,json,struct
 from pathlib import Path
 from mathutils import Vector,Quaternion,Matrix
 ROOT=Path(__file__).resolve().parents[1]
-SRC=Path(sys.argv[sys.argv.index('--')+1])
+SRC=Path(sys.argv[sys.argv.index('--')+1]).resolve()
 OUT=ROOT/'models'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(SRC))
@@ -29,7 +29,8 @@ for name,(h,t,par) in joints.items():
  b=armdata.edit_bones.new('mixamorig:'+name);b.head=h;b.tail=t
  if par:b.parent=armdata.edit_bones['mixamorig:'+par]
  b.use_connect=False
-b=armdata.edit_bones.new('LyraSwordTip');b.head=(-.79,-.56,1.235);b.tail=(-.79,-.585,1.235);b.parent=armdata.edit_bones['mixamorig:RightHand'];b.use_deform=False
+for marker,y in [('LyraSwordTip',-.80),('LyraSwordBase',-.10)]:
+ b=armdata.edit_bones.new(marker);b.head=(-.79,y,1.235);b.tail=(-.79,y-.025,1.235);b.parent=armdata.edit_bones['mixamorig:RightHand'];b.use_deform=False
 bpy.ops.object.mode_set(mode='OBJECT');arm.select_set(False)
 def smooth(a,b,x):
  t=max(0,min(1,(x-a)/(b-a)));return t*t*(3-2*t)
@@ -41,7 +42,7 @@ def torso(z):
 def weights(o,v):
  x,y,z=v;ax=abs(x);sd='Left' if x>=0 else 'Right';name=o.name.lower()
  # Cape/cowl/seams never inherit arm weights even where they overlap shoulders.
- if 'ivory' in name or 'scarf' in name:
+ if 'cape' in name or 'scarf' in name:
   return blend('Hips','Spine2',.70+.30*smooth(.74,1.28,z)) if y>.065 else {'Spine2':1}
  if 'hair' in name or 'strand' in name:
   return blend('Spine2','Head',smooth(1.22,1.43,z))
@@ -72,39 +73,40 @@ for o in meshes:
    v.co.x=-.80-.039*math.sin(a);v.co.z=z-.039*(1-math.cos(a))
  mod=o.modifiers.new('Lyra skin','ARMATURE');mod.object=arm;o.parent=arm
 
-def mat(n,col,metal=0,rough=.45,emit=0):
- m=bpy.data.materials.new(n);m.diffuse_color=(*col,1);m.use_nodes=True;b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*col,1);b.inputs['Metallic'].default_value=metal;b.inputs['Roughness'].default_value=rough
- if emit:b.inputs['Emission Color'].default_value=(*col,1);b.inputs['Emission Strength'].default_value=emit
- return m
-steel=mat('Lyra moonsteel',(.49,.68,.72),.82,.27);gold=mat('Lyra bronze guard',(.39,.23,.075),.76,.35);leather=mat('Lyra sword leather',(.065,.034,.019),0,.75);rune=mat('Lyra emerald rune',(.11,.7,.35),.2,.25,.8)
-def skinweapon(o,m):
- o.data.materials.append(m);g=o.vertex_groups.new(name='mixamorig:RightHand');g.add(list(range(len(o.data.vertices))),1,'REPLACE');mod=o.modifiers.new('Right-hand binding','ARMATURE');mod.object=arm;o.parent=arm;meshes.append(o);return o
-# Diamond-section leaf blade, short enough to read well on a phone.
-verts=[(-.79+dx,y,1.235+dz) for y,w in [(-.09,.034),(-.38,.027)] for dx,dz in [(-w,0),(0,.008),(w,0),(0,-.008)]]+[(-.79,-.56,1.235)]
-faces=[(i,(i+1)%4,(i+1)%4+4,i+4) for i in range(4)]+[(i+4,(i+1)%4+4,8) for i in range(4)]+[(3,2,1,0)]
-me=bpy.data.meshes.new('LyraSwordBlade');me.from_pydata(verts,[],faces);o=bpy.data.objects.new('LyraSwordBlade',me);bpy.context.collection.objects.link(o);skinweapon(o,steel)
-def cube(n,loc,scale,m):
- bpy.ops.mesh.primitive_cube_add(size=1,location=loc);o=bpy.context.object;o.name=n;o.scale=scale;bpy.ops.object.transform_apply(location=True,rotation=True,scale=True);skinweapon(o,m);return o
-cube('LyraSwordGuard',(-.79,-.077,1.235),(.155,.021,.025),gold)
-cube('LyraSwordGrip',(-.79,-.005,1.235),(.025,.12,.026),leather)
-cube('LyraSwordPommel',(-.79,.06,1.235),(.038,.022,.038),gold)
-cube('LyraSwordRune',(-.79,-.22,1.244),(.009,.16,.003),rune)
+# KayKit Fantasy Weapons Bits FREE, sword_B. CC0; retain creator atlas and UVs.
+# Source is Z-up after import. Rotate the blade to -Y and center the grip in hand.
+before=set(bpy.data.objects)
+bpy.ops.import_scene.gltf(filepath=str(ROOT/'tools/assets/kaykit-sword/sword_B.gltf'))
+for o in set(bpy.data.objects)-before:
+ if o.type!='MESH':continue
+ world=o.matrix_world.copy()
+ for v in o.data.vertices:
+  x,y,z=world@v.co;v.co=Vector((-.79+x*.50,-.09-z*.50,1.235+y*.50))
+ o.parent=None;o.matrix_world=Matrix.Identity(4);o.name='Lyra_KayKit_Moonsteel'
+ for m in o.data.materials:
+  if m and m.use_nodes:
+   bs=m.node_tree.nodes.get('Principled BSDF');bs.inputs['Roughness'].default_value=.38;bs.inputs['Metallic'].default_value=.35
+ g=o.vertex_groups.new(name='mixamorig:RightHand');g.add(list(range(len(o.data.vertices))),1,'REPLACE')
+ mod=o.modifiers.new('Right-hand binding','ARMATURE');mod.object=arm;o.parent=arm;meshes.append(o)
+# Preserve authored hard edges on the weapon; smooth only character surfaces.
 for o in meshes:
- for p in o.data.polygons:p.use_smooth=True
+ if 'KayKit' not in o.name:
+  for p in o.data.polygons:p.use_smooth=True
 # Validate authoring weights before export; all source material/color layers preserved.
-report={'source':SRC.name,'bones':list(joints),'vertices':sum(len(o.data.vertices) for o in meshes),'triangles':sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in meshes),'zero_weight_vertices':0,'max_weight_error':0,'cape_arm_weight_vertices':0,'color_meshes':[]}
+report={'source':SRC.name,'bones':list(joints),'vertices':sum(len(o.data.vertices) for o in meshes),'triangles':sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in meshes),'zero_weight_vertices':0,'max_weight_error':0,'cape_arm_weight_vertices':0,'eye_nonhead_vertices':0,'color_meshes':[]}
 for o in meshes:
  if o.data.color_attributes:report['color_meshes'].append(o.name)
  for v in o.data.vertices:
   total=sum(g.weight for g in v.groups);report['zero_weight_vertices']+=int(total==0);report['max_weight_error']=max(report['max_weight_error'],abs(total-1))
-  if 'ivory' in o.name.lower() or 'scarf' in o.name.lower():report['cape_arm_weight_vertices']+=int(any('Arm' in o.vertex_groups[g.group].name or 'Hand' in o.vertex_groups[g.group].name for g in v.groups))
-assert report['zero_weight_vertices']==0 and report['max_weight_error']<1e-5 and report['cape_arm_weight_vertices']==0
+  if any(n in o.name.lower() for n in ['sclera','eye white','iris','lashes','lids']):report['eye_nonhead_vertices']+=int(any(o.vertex_groups[g.group].name!='mixamorig:Head' for g in v.groups if g.weight>1e-6))
+  if 'cape' in o.name.lower() or 'scarf' in o.name.lower():report['cape_arm_weight_vertices']+=int(any('Arm' in o.vertex_groups[g.group].name or 'Hand' in o.vertex_groups[g.group].name for g in v.groups))
+assert report['zero_weight_vertices']==0 and report['max_weight_error']<1e-5 and report['cape_arm_weight_vertices']==0 and report['eye_nonhead_vertices']==0
 bpy.ops.object.select_all(action='DESELECT');arm.select_set(True)
 for o in meshes:o.select_set(True)
 bpy.context.view_layer.objects.active=arm
 bpy.ops.export_scene.gltf(filepath=str(OUT/'lyra.glb'),export_format='GLB',use_selection=True,export_animations=False,export_skins=True,export_yup=True,export_draco_mesh_compression_enable=True,export_draco_mesh_compression_level=6,export_draco_position_quantization=14,export_draco_color_quantization=10)
 raw=(OUT/'lyra.glb').read_bytes();n=struct.unpack_from('<I',raw,12)[0];gltf=json.loads(raw[20:20+n]);report['bytes']=len(raw);report['exported_skins']=len(gltf.get('skins',[]));report['color_primitives']=sum('COLOR_0' in p['attributes'] for m in gltf['meshes'] for p in m['primitives']);report['materials']=len(gltf['materials']);assert report['color_primitives']>=2
-metadata={'src':'models/lyra.glb','portrait':'models/lyra-portrait.png','own':True,'full':True,'preserveMaterials':True,'nativeFace':True,'swordTip':'LyraSwordTip','swordBone':'RightHand','height':1.8276,'hipHeight':.78,'animationScale':.75,'swordRestGrip':[-.79,1.235,0],'swordRestTip':[-.79,1.235,.56],'notes':'Mixamo-named custom rig; no independent cloth/finger simulation; cape follows torso only. Rest coordinates use game Y-up/+Z-forward axes.'}
+metadata={'src':'models/lyra.glb','portrait':'models/lyra-portrait.png','own':True,'full':True,'preserveMaterials':True,'nativeFace':True,'swordTip':'LyraSwordTip','swordBone':'RightHand','height':1.82258,'hipHeight':.78,'animationScale':.75,'swordRestGrip':[-.79,1.235,0],'swordRestTip':[-.79,1.235,.80],'swordBase':'LyraSwordBase','weaponSource':'KayKit Fantasy Weapons Bits FREE / sword_B / CC0','notes':'Mixamo-named custom rig; no independent cloth/finger simulation; cape follows torso only. Rest coordinates use game Y-up/+Z-forward axes.'}
 (OUT/'lyra-meta.json').write_text(json.dumps(metadata,indent=2));(OUT/'lyra-validation.json').write_text(json.dumps(report,indent=2))
 # Independently decode the exported GLB, then render that decoded mesh.
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -129,7 +131,7 @@ def render(file,loc,target,size,res):
 scene.render.film_transparent=True
 render('lyra-portrait.png',(0,-4,1.68),(0,-.015,1.49),.74,512)
 # Apply the real authored stance's world-space deltas to this skeleton for proof.
-data=json.loads((ROOT/'anim.js').read_text().split('=',1)[1].strip().rstrip(';'));clip=data['clips']['stance'];C=Quaternion((1,0,0),math.pi/2);targets={}
+data=json.loads((ROOT/'anim.js').read_text().split('=',1)[1].strip().rstrip(';'));clip=json.loads((ROOT/'anim_lyra.js').read_text().split('Object.assign(window.ANIM.clips,',1)[1].split(');',1)[0])['lyra_ready'];C=Quaternion((1,0,0),math.pi/2);targets={}
 for i,n in enumerate(data['bones']):
  q=clip['q'][i*4:i*4+4];delta=C@Quaternion((q[3],q[0],q[1],q[2]))@C.inverted();rest=arm.data.bones['mixamorig:'+n].matrix_local.to_quaternion();targets[n]=delta@rest
 for n,(h,t,par) in joints.items():

@@ -59,7 +59,7 @@ async def fight(page):
 async def fixture(page):
     await page.evaluate('''() => {
         const g=__dbg.game;g.p1.x=-.4;g.p2.x=.4;g.p1.facing=1;g.p2.facing=-1;
-        [g.p1,g.p2].forEach(f=>Object.assign(f,{state:'idle',t:0,vx:0,vy:0,y:0,stun:0,invT:0,buf:null,chain:'',hp:100,stam:100}));
+        [g.p1,g.p2].forEach(f=>Object.assign(f,{state:'idle',t:0,vx:0,vy:0,y:0,stun:0,invT:0,buf:null,chain:'',hp:100,stam:100,cpu:false,critNext:false,parryNext:false}));
         g.p1.meter=100;g.p2.meter=0;g.hitstop=0;
     }''')
 
@@ -92,6 +92,9 @@ async def main():
                         e.contains(target)&&n.scrollWidth<=n.clientWidth&&(!img||(img.complete&&img.naturalWidth>0));
                 }'''), await tile.get_attribute('data-k')
             await select(page, 'lyra')
+            description=await page.locator('#infoL').text_content()
+            assert all(name in description for name in ['GALE STEP','RIPOSTE','SKYFALL'])
+            assert all(name not in description for name in ['WIND CUTTER','WHISPERING GROVE','EMERALD TEMPEST'])
             await page.wait_for_timeout(300)
             await page.screenshot(path=str(OUT/f'roster-{width}.png'))
             record(f'{width}x{height}: six fighters and Random fit; LYRA portrait/select work')
@@ -104,17 +107,17 @@ async def main():
             record(f'{width}x{height}: LYRA basic attack hits without missing move-name errors')
             await page.screenshot(path=str(OUT/f'fight-{width}.png'))
             if width == 844:
-                for name, selector, key, active, done in [
-                    ('super','#tS','l','__dbg.game.p1.state === "super"','__dbg.game.p1.state !== "super"'),
-                    ('domain','#tD','o','__dbg.game.dom?.key === "lyra"','!__dbg.game.dom'),
-                    ('ultimate','#tU','u','__dbg.game.ult?.key === "lyra"','!__dbg.game.ult')]:
+                for name, selector, key, active, done, capture_ms in [
+                    ('gale-step','#tS','l','__dbg.game.p1.state === "super"','__dbg.game.p1.state !== "super"',280),
+                    ('riposte','#tD','o','__dbg.game.dom?.key === "lyra"','!__dbg.game.dom',250),
+                    ('skyfall','#tU','u','__dbg.game.ult?.key === "lyra"','!__dbg.game.ult',1050)]:
                     await page.wait_for_timeout(700)
                     await fixture(page)
                     await action(page, selector, key)
                     await page.wait_for_function(active, timeout=5000)
-                    await page.wait_for_timeout(500)
+                    await page.wait_for_timeout(capture_ms)
                     await page.screenshot(path=str(OUT/f'lyra-{name}.png'))
-                    await page.wait_for_function(done, timeout=45000)
+                    await page.wait_for_function(done, timeout=8000)
                     record(f'Phone: LYRA {name} starts and completes through touch input')
             await press(page, '#menuTop')
             if width == 1280:

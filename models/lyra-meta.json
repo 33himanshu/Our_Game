@@ -7,7 +7,7 @@
   "nativeFace": true,
   "swordTip": "LyraSwordTip",
   "swordBone": "RightHand",
-  "height": 1.8276,
+  "height": 1.82258,
   "hipHeight": 0.78,
   "animationScale": 0.75,
   "swordRestGrip": [
@@ -18,7 +18,9 @@
   "swordRestTip": [
     -0.79,
     1.235,
-    0.56
+    0.8
   ],
+  "swordBase": "LyraSwordBase",
+  "weaponSource": "KayKit Fantasy Weapons Bits FREE / sword_B / CC0",
   "notes": "Mixamo-named custom rig; no independent cloth/finger simulation; cape follows torso only. Rest coordinates use game Y-up/+Z-forward axes."
 }

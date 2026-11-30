@@ -6,18 +6,21 @@ Fighters: **Himanshu**, **Aman**, **Charan**, **Big Vegas**, **Ortiz**, and **Ly
 
 ## Lyra
 
-Lyra carries a bronze-hilted short sword and keeps her white cape, chestnut braid,
+Lyra carries a broad steel sword with a wrapped grip and keeps her white cape, chestnut braid,
 and green eyes. SLASH/J performs sword cuts; kicks, grabs and movement use the
 existing controls. She walks slightly faster than the standard fighter.
 
-- **Wind Cutter** (SUPER/L): three forward wind blades, 8 damage each before
-  modifiers. Opponents can block or jump them.
-- **Whispering Grove** (DOMAIN/O): a forest spirit marks five leaf-storm strikes;
-  opponents can dodge or parry using the existing domain rules.
-- **Emerald Tempest** (ULT/U): six wind slashes and a rising finish, once per match.
+- **Gale Step** (SUPER/L): a brief windup, then a short dash into one 24-damage
+  sword strike. It can be blocked and misses outside its reach.
+- **Riposte** (DOMAIN/O): a one-second counter stance. It parries the first
+  frontal strike and returns an 18-damage cut nearby; grabs beat it. Once per
+  round, with the existing domain clash available to the opponent.
+- **Skyfall** (ULT/U): a launcher, three airborne sword cuts, and a grounded
+  finish for 36 base damage. Once per match.
 
 The model is an independent screenshot-inspired recreation, not a Meshy download.
-Its 418 KB GLB has about 79,000 triangles and uses the shared animation system.
+Its 434 KB GLB has about 88,000 triangles. Authored Quaternius sword clips drive
+her idle, three-cut combo, dash and guard; the KayKit sword follows her right hand.
 The cape follows the torso; the sword hand has a fixed grip rather than finger
 or cloth simulation. Face and iris vertex colors are preserved.
 
@@ -30,11 +33,19 @@ blender --background --python tools/lyra_source/prepare_mobile.py
 blender --background --python tools/rig_lyra.py -- tools/lyra_source/adventurer-mobile.glb
 ```
 
+The selected free weapon source and license are included under
+`tools/assets/kaykit-sword/`. To regenerate animation data from the free Quaternius
+Standard packs, see `tools/export_lyra_animation.py`; the shipped clip data includes
+source hashes and credits.
+
 The first two steps create editable source geometry and its reduced export;
 the last creates the rigged game GLB, portrait, posed preview, and validation JSON.
 Run the game on a local relay server, then check desktop, phone controls and
 two-player selection with `uv run --python 3.12 --with playwright python
 tests/lyra_character.py http://127.0.0.1:8821/`.
+
+[Watch the mobile gameplay preview](docs/lyra-gameplay.mp4) or
+[inspect the rigged character](models/lyra-posed.png).
 
 ## Play it
 

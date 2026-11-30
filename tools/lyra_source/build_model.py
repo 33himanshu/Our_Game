@@ -26,9 +26,10 @@ skin = material('Warm porcelain skin', (.72,.395,.235), .56)
 earmat = material('Ear and lip warmth', (.52,.205,.12), .6)
 lip = material('Rose peach lips', (.58,.22,.135), .5)
 lipLight = material('Lower lip', (.72,.32,.20), .53)
-hair = material('Chestnut hair', (.075,.025,.007), .62)
-hairLight = material('Chestnut raised strands', (.13,.049,.014), .64)
-hairDark = material('Deep hair channels', (.067,.021,.007), .62)
+hair = material('Chestnut hair', (.070,.028,.013), .55)
+hairLight = material('Chestnut raised strands', (.105,.043,.019), .5)
+hairDark = material('Deep hair channels', (.059,.022,.010), .55)
+for m in [hair,hairLight,hairDark]:m.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value=.28
 cloth = material('Midnight undersuit', (.012,.024,.028), .9)
 pants = material('Deep olive trousers', (.035,.042,.025), .91)
 leather = material('Honey saddle leather', (.19,.075,.018), .76)
@@ -267,21 +268,18 @@ def hair_cap(phi,t):
     front=(1+cos(phi))/2
     end=2.40-1.80*front**2
     a=.025+(end-.025)*t
-    return (.203*sin(a)*sin(phi),.014-.181*sin(a)*cos(phi),1.59+.233*cos(a))
+    ridge=.0007*sin(phi*12+.8*t)*sin(pi*t)
+    return ((.203+ridge)*sin(a)*sin(phi),.014-(.181+ridge)*sin(a)*cos(phi),1.59+(.233+ridge)*cos(a))
 vs=[];fs=[];NP=80;NL=26
 for j in range(NL+1):
     for i in range(NP):vs.append(hair_cap(2*pi*i/NP,j/NL))
 for j in range(NL):
     for i in range(NP):
         a=j*NP+i;b=j*NP+(i+1)%NP;fs.append((a,a+NP,b+NP,b))
+fs.append(tuple(range(NP)))
 o=mesh('Chestnut swept scalp',vs,fs,hair,1)
 m=o.modifiers.new('Hair shell body','SOLIDIFY');m.thickness=.010
-for i in range(62):
-    p=2*pi*(i+.25)/62
-    pts=[]
-    for j in range(19):
-        t=.08+.9*j/18;v=Vector(hair_cap(p+.1*sin(t*pi),t));v+=(v-Vector((0,.014,1.59))).normalized()*.0038;pts.append(v)
-    tube('Combed scalp strand',pts,.0014,hairLight if i%4==0 else hairDark,[.1]+[1]*17+[.1])
+# Long shallow ridges are part of the scalp surface; no intersecting hair tubes.
 
 # Broad swept locks make the asymmetric fringe, instead of a helmet-like edge.
 def lock(name,pts,widths,depth=.012):
@@ -291,21 +289,15 @@ def lock(name,pts,widths,depth=.012):
         v=nxt-prev;n=Vector((-v.z,0,v.x)).normalized()
         for k in range(9):
             u=-1+2*k/8
-            q=Vector(p)+n*widths[i]*u/2;q.y-=depth*(1-u*u);verts.append(q)
+            q=Vector(p)+n*widths[i]*u/2;q.y-=depth*(1-u*u)*sin(pi*i/(len(pts)-1))**.5;verts.append(q)
     for i in range(len(pts)-1):
         for k in range(8):
             a=i*9+k;faces.append((a,a+1,a+10,a+9))
     o=mesh(name,verts,faces,hair,2);m=o.modifiers.new('Lock thickness','SOLIDIFY');m.thickness=.009
-    for k in [-.65,-.25,.2,.6]:
-        coords=[]
-        for i,p in enumerate(pts):
-            v=Vector(pts[min(len(pts)-1,i+1)])-Vector(pts[max(0,i-1)]);n=Vector((-v.z,0,v.x)).normalized()
-            coords.append(Vector(p)+n*widths[i]*k/2+Vector((0,-depth*(1-k*k)-.002,0)))
-        tube(name+' fine groove',coords,.0015,hairLight if k==.2 else hairDark,[.2]+[1]*(len(pts)-2)+[.1])
     return o
 
-lock('Long swept fringe',[(-.005,-.045,1.811),(-.075,-.083,1.765),(-.126,-.111,1.69),(-.166,-.100,1.607),(-.185,-.085,1.518),(-.166,-.080,1.43),(-.119,-.073,1.391)],[.025,.092,.093,.075,.07,.057,.006],.018)
-lock('Right swept fringe',[(.006,-.045,1.806),(.071,-.102,1.747),(.126,-.113,1.694),(.177,-.080,1.637),(.188,-.065,1.585)],[.025,.075,.075,.060,.008],.013)
+lock('Long swept fringe',[(.065,.002,1.798),(.012,-.135,1.742),(-.085,-.147,1.692),(-.153,-.120,1.615),(-.185,-.085,1.518),(-.166,-.080,1.43),(-.119,-.073,1.391)],[.018,.080,.090,.078,.07,.057,.006],.018)
+lock('Right swept fringe',[(.066,.004,1.800),(.112,-.104,1.742),(.153,-.106,1.684),(.177,-.080,1.637),(.188,-.065,1.585)],[.025,.075,.075,.060,.008],.013)
 lock('Left framing curl',[(-.172,-.061,1.633),(-.199,-.065,1.543),(-.183,-.05,1.447),(-.14,-.034,1.399),(-.115,-.037,1.416)],[.039,.062,.057,.048,.006])
 lock('Braid side gather',[(.176,.022,1.538),(.181,-.01,1.444),(.144,-.07,1.385),(.157,-.11,1.344)],[.062,.066,.06,.045])
 # Three interwoven, tapered braid strands carried over the left shoulder.
@@ -340,6 +332,13 @@ for mat in bpy.data.materials:
     for o in objects:o.select_set(True)
     bpy.context.view_layer.objects.active=objects[0]
     bpy.ops.object.join();bpy.context.object.name=mat.name
+    if mat == hair:
+        # Union the cap and swept locks into soft continuous sculpted clumps.
+        o=bpy.context.object
+        rem=o.modifiers.new('Seamless hair clumps','REMESH');rem.mode='VOXEL';rem.voxel_size=.0018;rem.use_smooth_shade=True
+        bpy.ops.object.modifier_apply(modifier=rem.name)
+        sm=o.modifiers.new('Soften hair transitions','SMOOTH');sm.factor=.65;sm.iterations=12
+        bpy.ops.object.modifier_apply(modifier=sm.name)
 bpy.ops.object.select_all(action='DESELECT')
 
 # Studio presentation; these objects are excluded from the exported asset.

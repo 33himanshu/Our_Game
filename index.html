@@ -326,10 +326,11 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
 <script src="mocap.js?v=1795767587"></script>
 <script src="anim.js?v=1795767587"></script>
 <script src="anim_mx.js?v=1795788880"></script>
+<script src="anim_lyra.js?v=20261130-authored1"></script>
 <script src="faces.js?v=1795840531"></script>
 <script src="faces_real.js?v=1795767587"></script>
 <script src="models/bodies.js?v=1795840845"></script>
-<script src="models/lyra.js"></script>
+<script src="models/lyra.js?v=20261130-v3"></script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
@@ -418,11 +419,11 @@ const CHARS = {
   }
 };
 CHARS.lyra = {
-  name: 'LYRA', ui: '#59d9a0', pitch: 1.1, rate: 1.0, superName: 'WIND CUTTER', ownHands: true,
-  catch: '"Follow the wind."', superDesc: 'Super: three emerald wind blades', build: 1.0, team: 'The Emerald Ranger',
-  superLong: 'Quick sword slashes and WIND CUTTER: three forward wind blades. Block them or jump over them. Domain WHISPERING GROVE marks five leaf-storm strikes; dodge or parry. Ultimate EMERALD TEMPEST surrounds the opponent with six slashes and a rising finish.',
+  name: 'LYRA', ui: '#59d9a0', pitch: 1.1, rate: 1.0, superName: 'GALE STEP', ownHands: true,
+  catch: '"Follow the wind."', superDesc: 'Super: a fast, close-range dash slash', build: 1.0, team: 'The Emerald Ranger',
+  superLong: 'GALE STEP winds up, then dashes into one sword strike. Block it or stay beyond her reach. RIPOSTE counters the first frontal strike for one second; grabs beat it. SKYFALL launches the opponent into three airborne cuts and a grounded finish.',
   outfit: { top: '#226e53', pants: '#283e36', shoe: '#493c2f', sole: '#b4a885', skin: '#d4a17e' },
-  lines: { start: L('Follow the wind.', 'Follow the wind.'), super: L('Wind Cutter!', 'Wind Cutter!'), win: L('The grove remembers.', 'The grove remembers.'), lose: L('Even the wind must rest.', 'Even the wind must rest.'), taunt: [L('Try to keep up.', 'Try to keep up.')], hit: [L('Still standing.', 'Still standing.')] }
+  lines: { start: L('Follow the wind.', 'Follow the wind.'), super: L('Gale Step!', 'Gale Step!'), win: L('One clean opening.', 'One clean opening.'), lose: L('Even the wind must rest.', 'Even the wind must rest.'), taunt: [L('Try to keep up.', 'Try to keep up.')], hit: [L('Still standing.', 'Still standing.')] }
 };
 const KEYS = Object.keys(CHARS);
 const WIN_CAPTION = {
@@ -431,7 +432,7 @@ const WIN_CAPTION = {
   charan: 'Galti ho gayi? Of course not.',
   big_vegas: 'The house always wins. Tonight the house was Big Vegas.',
   ortiz: 'One, two, three: pinned. El Regrado keeps the belt.',
-  lyra: 'The wind settles. Lyra stands. The grove remembers.'
+  lyra: 'One clean opening. One decisive cut.'
 };
 // Credit: shrine model "Malevolent Shrine | Jujutsu Kaisen" (https://skfb.ly/oKUGz) by NexusB, licensed CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Reduced and recompressed for the web.
 // Credit: hands model "Self Embodiment of Perfection | Jujutsu Kaisen" (https://skfb.ly/oLDy6) by NexusB, licensed CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Reduced and recompressed for the web.
@@ -881,11 +882,11 @@ function Fighter(key, x, facing, cpu) {
     this.faceA = { eyes: [pt(M.eyeA, -0.033, 0.08, 0.1), pt(M.eyeB, 0.033, 0.08, 0.1)], mouth: pt(M.mouth, 0, 0.0, 0.11) };
     const wa = this.faceA.eyes[0].getWorldPosition(new THREE.Vector3()), wb = this.faceA.eyes[1].getWorldPosition(new THREE.Vector3());
     this.faceA.iod = wa.distanceTo(wb) || 0.07; const wm = wa.clone().lerp(wb, 0.5); this.faceA.mid = pt([wm.x, wm.y, wm.z]); }
-  this.swordTip = model.getObjectByName('LyraSwordTip');
+  this.swordTip = model.getObjectByName('LyraSwordTip'); this.swordBase = model.getObjectByName('LyraSwordBase');
   this.root.position.set(x, 0, 0); this.root.rotation.y = facing > 0 ? Math.PI / 2 : -Math.PI / 2;
   scene.add(this.root);
 }
-Fighter.prototype.dispose = function () { if (this.blob) scene.remove(this.blob); if (this.sLight) { this.sLight.intensity = 0; this.sLight.userData.busy = 0; this.sLight = null; } if (this.trail) scene.remove(this.trail.mesh); if (this.fx) this.fx.stars.forEach(s => scene.remove(s)); scene.remove(this.root); this.mixer.stopAllAction(); };
+Fighter.prototype.dispose = function () { if (this.blob) scene.remove(this.blob); if (this.sLight) { this.sLight.intensity = 0; this.sLight.userData.busy = 0; this.sLight = null; } if (this.trail) scene.remove(this.trail.mesh); if(this.bladeTrail) { scene.remove(this.bladeTrail.mesh); this.bladeTrail.mesh.geometry.dispose(); this.bladeTrail.mesh.material.dispose(); } if (this.fx) this.fx.stars.forEach(s => scene.remove(s)); scene.remove(this.root); this.mixer.stopAllAction(); };
 
 // ---------------------------------------------------------------- pose layer: aim bones at targets (works on any Mixamo skeleton)
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3();
@@ -1010,6 +1011,20 @@ function mxClip(f) { if (!(MX && f.state === 'atk' && f.moveName)) return null; 
 function mxLimb(f) { const c = mxClip(f); if (!c || !c.limb) return null; return /Hand/.test(c.limb) && f.gloves ? f.gloves[c.limb === 'LeftHand' ? 0 : 1] : f.bones[c.limb]; }
 function animFor(f) {
   const C = ANIM.clips, s = f.state, t = f.t, st = (MX && C.mx_idle) ? { c: C.mx_idle, u: 0 } : { c: C.stance, u: 0 };
+  if (game && game.ult && game.ult.key === 'lyra' && game.ult.o === f) {
+    const u = game.ult.t;
+    if (u < 0.40) return { base: st };
+    if (u >= 1.90) {
+      const c = f.state === 'ko' ? (C.mx_ko || C.kd) : (C.mx_fall || C.kd);
+      return { base: { c, u: Math.min(aLen(c), f.state === 'ko' ? (u - 1.90) * 1.7 : (u - 1.90) / 0.5 * aLen(c)) }, fast: 1 };
+    }
+    // The launch keeps the legs in authored knockback while each cut replays
+    // an authored upper-body recoil; the victim never hovers in an idle pose.
+    const impact = u >= 1.45 ? 1.45 : u >= 1.15 ? 1.15 : u >= 0.85 ? 0.85 : 0.40;
+    const reaction = impact === 0.85 || impact === 1.45 ? C.hith : C.hitc;
+    return { base: { c: C.kd, u: Math.min(0.14, 0.02 + (u - 0.40) * 0.75) },
+      over: { c: reaction, u: Math.min(aLen(reaction) * 0.8, 0.04 + (u - impact) * 1.6) }, mask: A_UPPER, overWeight: 0.70, fast: 1 };
+  }
   if (f.key === 'lyra') { const ranger = lyraAnimation(f, C, st); if (ranger) return ranger; }
   if (MX && C.mx_idle && (s === 'idle' || s === 'walk')) {            // each fighter has his own way of standing; walking keeps it going above the legs
     const ic = f.key === 'himanshu' ? C.mx_idleH : C.mx_idle, base = { c: ic, u: (f.anim || 0) / 60 * (f.key === 'charan' ? 1.35 : 1) };
@@ -1098,30 +1113,62 @@ function animFor(f) {
   }
   return null;
 }
-// Sword poses share the existing move timings and leg clips. The right hand
-// sweeps the blade through contact, then recovers to an open ranger guard.
+// Authored CC0 sword clips retain their whole-body turns and follow-through.
+// Only their playback phase is fitted to the authoritative contact windows.
 function lyraAnimation(f, C, st) {
+  if (!C.lyra_ready) return null;
   const s = f.state, t = f.t, mv = f.move;
-  const slash = s === 'atk' && ['jab', 'cross', 'upper', 'dashpunch', 'lowpunch'].includes(f.moveName);
-  const calm = ['idle', 'walk', 'block', 'crouch', 'jump', 'win'].includes(s), cast = s === 'super';
-  if (!slash && !calm && !cast) return null;
-  let A = { base: st };
-  if (s === 'walk') { f.walkU = (f.walkU || 0) + poseDT * 1.3 * (f.vx * f.facing >= 0 ? 1 : -1); A.over = { c: C.walk, u: f.walkU }; A.mask = A_LEGS; A.overWeight = f.locoW || 0; }
-  if (s === 'crouch' || f.crouchBlock && s === 'block' || slash && mv.low) A.base = { c: C.crouch, u: 0 };
-  if (s === 'jump') A.base = { c: C.jump, u: t };
-  const cutT = slash ? clamp((t - mv.a * 0.45) / Math.max(0.025, mv.b - mv.a * 0.45), 0, 1) : cast ? clamp((t - 0.12) / 0.55, 0, 1) : 0;
-  const weight = slash ? env(t, mv.a * 0.4, mv.b + 0.02, mv.dur) : cast ? env(t, 0.15, 0.72, 1.15) : 0;
-  const swing = lerp(-0.85, 0.85, smooth(cutT)), raised = f.moveName === 'upper' && slash;
-  const qU = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(lerp(-0.36, Math.sin(swing) * 0.55, weight), lerp(-0.65, raised ? -0.3 + cutT * 0.75 : -0.12, weight), 0.76).normalize());
-  const qF = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(lerp(-0.12, Math.sin(swing) * 0.55, weight), lerp(0.34, raised ? -0.2 + cutT * 0.8 : 0.06, weight), 0.9).normalize());
-  const qH = new THREE.Quaternion().setFromEuler(new THREE.Euler(lerp(-0.65, raised ? 0.3 - cutT * 1.4 : -0.14, weight), swing * weight, -0.15 * weight, 'YXZ'));
-  if (slash || cast) { A.fast = 1; A.lunge = (mv?.lunge || 0.1) * weight; }
-  A.fn = (i, q) => {
-    const n = AB[i];
-    if (n === 'RightArm') q.copy(qU); else if (n === 'RightForeArm') q.copy(qF); else if (n === 'RightHand') q.copy(qH);
-    else if (n === 'Spine1' || n === 'Spine2') q.premultiply(_afq.setFromAxisAngle(YAX, swing * weight * 0.28));
+  const pose = (c, u, fast = 1) => ({ base: { c, u }, fast });
+  const phase = (x, a, b, from, to) => lerp(from, to, clamp((x - a) / Math.max(0.001, b - a), 0, 1));
+  const strikeTime = (c, x, hit, activeEnd, end) => {
+    const strike = c.strike, len = aLen(c), recovery = c.recoveryStart ?? Math.min(len, strike + 0.25);
+    if (x <= hit) return phase(x, 0, hit, 0, strike);
+    if (x <= activeEnd) return phase(x, hit, activeEnd, strike, recovery);
+    return phase(x, activeEnd, end, recovery, len);
   };
-  return A;
+  const ultimate = game && game.ult && game.ult.f === f ? game.ult : null;
+  if (ultimate) {
+    const u = ultimate.t;
+    if (u < 0.55) return pose(C.lyra_slash_a, strikeTime(C.lyra_slash_a, u, 0.40, 0.47, 0.55));
+    if (u < 1.65) {
+      const c = C.lyra_combo, hits = c.strikes;
+      const time = u < 0.85 ? phase(u, 0.55, 0.85, 0, hits[0])
+        : u < 1.15 ? phase(u, 0.85, 1.15, hits[0], hits[1])
+        : u < 1.45 ? phase(u, 1.15, 1.45, hits[1], hits[2])
+        : phase(u, 1.45, 1.65, hits[2], 2.2);
+      return pose(c, time);
+    }
+    return pose(C.lyra_finisher, strikeTime(C.lyra_finisher, u - 1.65, 0.25, 0.36, 0.70));
+  }
+  if (s === 'atk' && mv) {
+    const c = f.moveName === 'jab' || f.moveName === 'lowpunch' ? C.lyra_slash_a
+      : f.moveName === 'cross' ? C.lyra_slash_b : f.moveName === 'upper' ? C.lyra_slash_c
+      : f.moveName === 'dashpunch' ? C.lyra_dash : null;
+    if (!c) return null; // kicks, sweeps and grabs keep their existing authored clips
+    const u = strikeTime(c, t, mv.a, mv.b, mv.dur);
+    return mv.low ? { base: { c: C.crouch, u: 0 }, over: { c, u }, mask: A_UPPER, fast: 1 } : pose(c, u);
+  }
+  if (s === 'riposte') return pose(C.lyra_slash_b, strikeTime(C.lyra_slash_b, t, 0.20, 0.30, 0.55));
+  if (s === 'super') {
+    const c = C.lyra_dash;
+    const u = t < 0.20 ? phase(t, 0, 0.20, 0, 0.20)
+      : t < 0.33 ? phase(t, 0.20, 0.33, 0.20, c.strike)
+      : t < 0.46 ? phase(t, 0.33, 0.46, c.strike, 0.65)
+      : phase(t, 0.46, 0.82, 0.65, aLen(c));
+    return pose(c, u);
+  }
+  if (s === 'domain' || s === 'block') {
+    const guard = { c: C.lyra_block, u: Math.min(0.40, t * 3) };
+    return s === 'block' && f.crouchBlock ? { base: { c: C.crouch, u: 0 }, over: guard, mask: A_UPPER, fast: 1 } : { base: guard, fast: 1 };
+  }
+  if (s === 'idle' || s === 'walk') {
+    if (s === 'walk') f.walkU = (f.walkU || 0) + poseDT * 1.3 * (f.vx * f.facing >= 0 ? 1 : -1);
+    if (s === 'walk' || (f.locoW || 0) > 0.001) return { base: { c: C.lyra_ready, u: 0 }, over: { c: C.walk, u: f.walkU || 0 }, mask: A_LEGS, overWeight: f.locoW || 0 };
+    return pose(C.lyra_idle, (f.anim || 0) / 60, 0);
+  }
+  if (s === 'jump' || s === 'crouch') return { base: { c: s === 'jump' ? C.jump : C.crouch, u: t }, over: { c: C.lyra_ready, u: 0 }, mask: A_UPPER };
+  if (s === 'win') return pose(C.lyra_ready, 0, 0);
+  return null;
 }
 function animPose(f) {
   if (!window.ANIM || !f.ab) return false;
@@ -1376,6 +1423,15 @@ const MOVES = {
   sweep:    { anim: 'sweep', special: true, low: true, knockdown: true, a: 0.12, b: 0.25, dur: 0.46, range: 1.38, dmg: 7, kb: 2.0, lunge: 0.08 },
   grab:     { anim: 'grab', special: true, grab: true, a: 0.08, b: 0.15, dur: 0.5, range: 0.95, dmg: 12, kb: 3.0, lunge: 0.15 },
 };
+// Sword attacks keep authored anticipation/recovery and a longer blade reach.
+const LYRA_MOVES = {
+ jab: {...MOVES.jab, hand:'R', a:.18,b:.29,dur:.55,range:1.36,lunge:.10},
+ cross: {...MOVES.cross,a:.20,b:.32,dur:.60,range:1.40,lunge:.12},
+ upper: {...MOVES.upper,a:.38,b:.53,dur:.90,range:1.32,lunge:.10},
+ lowpunch: {...MOVES.lowpunch,a:.18,b:.29,dur:.55,range:1.32},
+ dashpunch: {...MOVES.dashpunch,a:.24,b:.38,dur:.70,range:1.48,push:3.2},
+};
+function moveFor(f,name) { return f.key === 'lyra' && LYRA_MOVES[name] || MOVES[name]; }
 const NAMES = {
   himanshu: { jab: 'CHAI JAB', cross: 'BHAIYA CROSS', upper: 'REGRADE UPPERCUT', kick: 'SHIP-IT KICK', kick2: 'ONE-RUN ROUNDHOUSE', lowpunch: 'LOW CHAI', dashpunch: 'BHAIYA DASH', flykick: 'FLYING FIX', sweep: 'SPRINT SWEEP', grab: 'KIT THROW' },
   aman: { jab: 'VECTOR JAB', cross: 'DOT PRODUCT', upper: '0.97 UPPERCUT', kick: 'COSINE KICK', kick2: 'ANGLE ROUNDHOUSE', lowpunch: 'LOW VECTOR', dashpunch: 'EMBEDDING DASH', flykick: 'SIMILARITY DROP', sweep: 'REWRITE SWEEP', grab: 'TOO-SIMILAR THROW' },
@@ -1385,7 +1441,7 @@ const NAMES = {
   lyra: { jab: 'QUICK SLASH', cross: 'CROSS CUT', upper: 'SKYWARD STRIKE', kick: 'TRAIL KICK', kick2: 'MOONLIT ROUNDHOUSE', lowpunch: 'LOW CUT', dashpunch: 'GALE LUNGE', flykick: 'HAWK DIVE', sweep: 'BRUSH SWEEP', grab: 'SNARE THROW' },
 };
 const CHAIN = { P: { P: 'cross', K: 'kick' }, PP: { P: 'upper', K: 'kick2' }, PK: { K: 'kick2' }, K: { K: 'kick2' } };   // P,P,P · P,P,K · P,K,K · K,K
-const SUPER_DUR = { himanshu: 0.95, aman: 1.25, charan: 1.1, big_vegas: 1.3, ortiz: 1.6, lyra: 1.15 };
+const SUPER_DUR = { himanshu: 0.95, aman: 1.25, charan: 1.1, big_vegas: 1.3, ortiz: 1.6, lyra: 0.82 };
 
 // ---------------- sound: made in the browser, no files
 let AC = null, musicOn = true, amb = null;
@@ -1417,6 +1473,12 @@ function playSample(a, set, gain, rate) { const names = SMP_SETS[set].filter(n =
 function sfx(kind, amt = 6) {
   if (netGate(['sx', kind, amt])) return;
   if (muted) return; const a = audio(); if (!a) return; const t = a.currentTime; loadSamples(a);
+  if(kind==='blade'||kind==='bladeHit'){
+    const n=noise(a,kind==='blade'?.19:.12),f=a.createBiquadFilter(),g=a.createGain();
+    f.type='bandpass';f.Q.value=.7;f.frequency.setValueAtTime(kind==='blade'?900:2800,t);f.frequency.exponentialRampToValueAtTime(kind==='blade'?4200:900,t+.12);
+    g.gain.setValueAtTime(kind==='blade'?.16:.21,t);g.gain.exponentialRampToValueAtTime(.001,t+.19);n.connect(f);f.connect(g);g.connect(a.destination);n.start(t);
+    if(kind==='bladeHit') {playSample(a,'block',.20,1.65);playSample(a,amt>12?'heavy':'light',.48,.92);}return;
+  }
   if (kind === 'hit' && playSample(a, amt >= 16 ? 'big' : amt >= 9 ? 'heavy' : 'light', amt >= 16 ? 0.95 : amt >= 9 ? 0.8 : 0.6, amt >= 16 ? 0.9 : 1)) {
     if (amt >= 9) playSample(a, 'big', amt >= 16 ? 0.55 : 0.32, 0.62);       // a real punch, with a low thump under the heavier ones
     if (amt >= 9) { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(80, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.28); g.gain.setValueAtTime(Math.min(0.7, 0.3 + amt / 40), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.32); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.34); } return; }
@@ -1499,12 +1561,12 @@ function physics(f) {
   f.x = clamp(f.x + f.vx * DT, -ARENA_X, ARENA_X);
 }
 function startMove(f, name) {
-  const mv = MOVES[name]; f.state = 'atk'; f.move = mv; f.moveName = name; f.t = 0; f.hitDone = false; f.buf = null;
+  const mv = moveFor(f,name); f.state = 'atk'; f.move = mv; f.moveName = name; f.t = 0; f.hitDone = false; f.buf = null;
   if (f.key === 'charan' && HEAVY.includes(name) && !(net && net.role === 'guest') && Math.random() < 0.1) { f.hitDone = true; floatText(f, 'OOPS', '#ff5a5f', 20); }
   if (f.key === 'big_vegas' && !(net && net.role === 'guest') && Math.random() < 0.1) { f.hitDone = true; floatText(f, 'BUST', '#ff5a5f', 20); }      // Big Vegas: one move in ten busts and hits nothing      // of course: one in ten of his big moves goes wrong and hits nothing
   f.tired = (f.stam ?? 100) <= 0 ? 1 : 0; if (f.tired) { f.stam = 32; floatText(f, 'TIRED', '#9aa3b5', 18); }
   if (mv.vy) f.vy = mv.vy; if (mv.vx0) f.vx = f.facing * mv.vx0;
-  sfx('whoosh');
+  if(f.key!=='lyra'||!LYRA_MOVES[name])sfx('whoosh');
 }
 function update(f, o, inp) {
   f.t += DT; f.anim = (f.anim || 0) + 1;
@@ -1516,7 +1578,7 @@ function update(f, o, inp) {
   f.hpShow = lerp(f.hpShow, f.hp, 0.06);
   const grounded = f.y <= 0;
   if (inp.domain && game.dom && game.dom.o === f && game.dom.t < 0.97 && f.meter >= 100 && !f.domUsed && !game.clash) { startClash(game, f); return; }   // held, but with a domain of his own ready: answer it
-  if (f.state === 'domain' || f.state === 'domheld') return;
+  if (f.state === 'domain' || f.state === 'domheld' || f.state === 'riposte') return;
   if (f.state === 'ko' || f.state === 'win') { f.vx *= 0.9; physics(f); return; }
   if (f.state === 'down' && f.air) {
     const pvy = f.vy, py = f.y; physics(f);
@@ -1582,6 +1644,7 @@ function hit(att, def, dmg, kb, opts = {}) {
   const jug = def.state === 'down' && def.air && (def.juggle || 0) < 2 && !opts.super && !opts.grab;
   if (!game || def.state === 'ko' || (def.state === 'down' && !jug) || game.phase === 'ko') return;
   if (net && net.role === 'guest') return;   // the host decides every hit
+  if (lyraParry(att, def, opts)) return;
   if (def.invT > 0) return;                  // just got back up: untouchable for a moment
   const toAtt = Math.sign(att.x - def.x) || 1;
   let blocking = def.state === 'block' && def.facing === toAtt;
@@ -1633,11 +1696,12 @@ function hit(att, def, dmg, kb, opts = {}) {
     else if (def.key === 'ortiz' && def.state === 'atk' && !heavy) { def.vx = -toAtt * 0.5; }      // Ortiz: light hits do not stop his own move
     else if (def.state !== 'super') { def.state = 'hit'; def.t = 0; def.stun = heavy ? 0.36 : 0.26; def.vx = -toAtt * kb * (heavy ? 1.5 : 1); if (heavy) skid(def); }
     def.flash = 0.12; const cp = contactPoint(att, def, hp, toAtt, opts); def.hitHi = cp.y > 1.12 ? 1 : 0; def.hitTw = Math.random() < 0.5 ? 1 : -1;
-    hitSpark(cp.x, cp.y, -toAtt, opts.launch ? 1 : crit ? 2 : heavy ? 1 : 0, pop ? 1 : 0);
+    const blade=att.key==='lyra'&&!opts.grab&&(opts.super||!!LYRA_MOVES[att.moveName]);
+    hitSpark(cp.x, cp.y, -toAtt, blade ? 5 : opts.launch ? 1 : crit ? 2 : heavy ? 1 : 0, pop ? 1 : 0);
     if (crit) speedLines();
     game.shake = Math.max(game.shake, crit ? 0.42 : dmg >= 20 ? 0.35 : heavy ? 0.16 : 0.08); game.hitstop = crit ? 0.22 : dmg >= 20 ? 0.15 : heavy ? 0.12 : 0.075; if (dmg >= 20 || crit) flash(crit ? 0.12 : 0.18);
     { const mk = game.rule === 'bar' ? 2 : 1; att.meter = Math.min(100, att.meter + dmg * 1.7 * mk); def.meter = Math.min(100, def.meter + dmg * 0.8 * mk); }
-    sfx('hit', dmg);
+    sfx(blade?'bladeHit':'hit', dmg);
     att.hits = (att.lastHitT !== undefined && game.t - att.lastHitT < 0.9) ? (att.hits || 0) + 1 : 1; att.lastHitT = game.t;
     if (att.hits >= 4 && att.hits % 2 === 0) floatText(def, att.hits + ' HITS', '#ffffff', 20);
     if (Math.random() < 0.07 && def.bubbleT <= 0) say(def, pick(def.c.lines.hit));
@@ -1712,7 +1776,7 @@ function finisher(att, def) {                       // the blow that ends the ma
   }
 }
 // ---- ultimates: one per fighter, once a match, on a full bar. "Eightfold Cosine" is Aman's own idea and design (his branch); it is tightened here, and the other two are built in its shape.
-const ULT = { himanshu: { name: 'BHAIYA STAMPEDE', col: '#6fb0ff' }, aman: { name: 'EIGHTFOLD COSINE', col: '#7dffb0' }, charan: { name: 'GALTI CASCADE', col: '#ffcf4a' }, big_vegas: { name: 'JACKPOT', col: '#ffd25a' }, ortiz: { name: 'TAG TEAM', col: '#a07dff' }, lyra: { name: 'EMERALD TEMPEST', col: '#69e6ae' } };
+const ULT = { himanshu: { name: 'BHAIYA STAMPEDE', col: '#6fb0ff' }, aman: { name: 'EIGHTFOLD COSINE', col: '#7dffb0' }, charan: { name: 'GALTI CASCADE', col: '#ffcf4a' }, big_vegas: { name: 'JACKPOT', col: '#ffd25a' }, ortiz: { name: 'TAG TEAM', col: '#a07dff' }, lyra: { name: 'SKYFALL', col: '#69e6ae' } };
 function ghost(f) {                                     // a real, solid copy of a fighter, frozen in the pose he holds at that moment
   const g = SkeletonUtils.clone(f.root);
   g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; if (o.geometry && o.geometry.type === 'RingGeometry') o.visible = false; } else if (o.isLight || o.isSprite) o.visible = false; }); return g;
@@ -1726,15 +1790,15 @@ function amanShatter(x, y, dir) {                       // Aman's: the one knock
 function startUlt(f, o) {
   const G = game; if (!G || G.ult || G.dom || G.clash || G.phase !== 'fight') return; const idx = f === G.p1 ? 0 : 1;
   if (netGate(['ul', idx])) return;
-  if (!(net && net.role === 'guest')) { (G.ultUsed = G.ultUsed || [0, 0])[idx] = 1; f.meter = 0; o.x = clamp(o.x, -1.8, 1.8); f.x = clamp(o.x - 2.4 * (Math.sign(o.x - f.x) || f.facing), -ARENA_X, ARENA_X); f.facing = Math.sign(o.x - f.x) || 1; o.facing = -f.facing; [f, o].forEach(q => Object.assign(q, { t: 0, vx: 0, vy: 0, y: 0, air: 0, buf: null, chain: '' })); f.state = 'domain'; o.state = 'domheld'; }
-  G.ult = { f, o, t: 0, key: f.key, fired: {}, ghosts: [], x0: f.x }; const U = ULT[f.key];
-  { const c = $('cut'); c.classList.add('hidden'); void c.offsetWidth; c.style.setProperty('--cc', U.col); $('cutImg').src = window.FACE_PORTRAIT[f.key]; $('cutName').textContent = U.name; $('cutSub').textContent = 'ULTIMATE'; c.classList.remove('hidden'); fitCut(); setTimeout(() => c.classList.add('hidden'), 1100); }
-  { const dk = $('dark'); dk.style.transition = 'opacity .25s'; dk.style.background = '#000'; dk.style.opacity = 0.5; } G.fin = { x: o.x, t: 99 }; sfx('domain'); say(f, f.c.lines.super);
+  if (!(net && net.role === 'guest')) { (G.ultUsed = G.ultUsed || [0, 0])[idx] = 1; f.meter = 0; if (f.key !== 'lyra') { o.x = clamp(o.x, -1.8, 1.8); f.x = clamp(o.x - 2.4 * (Math.sign(o.x - f.x) || f.facing), -ARENA_X, ARENA_X); } f.facing = Math.sign(o.x - f.x) || 1; o.facing = -f.facing; [f, o].forEach(q => Object.assign(q, { t: 0, vx: 0, vy: 0, y: 0, air: 0, buf: null, chain: '' })); f.state = 'domain'; o.state = 'domheld'; }
+  G.ult = { f, o, t: 0, key: f.key, fired: {}, ghosts: [], x0: f.x, ox0: o.x }; const U = ULT[f.key];
+  { const c = $('cut'); c.classList.add('hidden'); void c.offsetWidth; c.style.setProperty('--cc', U.col); $('cutImg').src = window.FACE_PORTRAIT[f.key]; $('cutName').textContent = U.name; $('cutSub').textContent = 'ULTIMATE'; c.classList.remove('hidden'); fitCut(); setTimeout(() => c.classList.add('hidden'), f.key === 'lyra' ? 320 : 1100); }
+  { const dk = $('dark'); dk.style.transition = 'opacity .25s'; dk.style.background = '#000'; dk.style.opacity = f.key === 'lyra' ? 0.16 : 0.5; } G.fin = { x: f.key === 'lyra' ? (f.x + o.x) / 2 : o.x, t: 99 }; sfx('domain'); say(f, f.key === 'lyra' ? L('Skyfall!', 'Skyfall!') : f.c.lines.super);
 }
 function ultVisFree(u) { u.ghosts.forEach(ghostFree); u.ghosts = []; const vz = u.vis; if (!vz || vz.freed) return; vz.freed = 1; vz.cl.forEach(c => { if (!c) return; scene.remove(c.orb, c.beam); c.orb.material.dispose(); }); scene.remove(vz.ring, vz.core); vz.ring.material.dispose(); vz.core.material.dispose(); vz.bm.dispose(); }
 function ultEnd(G) {
   const u = G.ult; if (!u) return; G.ult = null; ultVisFree(u); if (!G.dom) $('dark').style.opacity = 0; if (G.fin) G.fin.t = 0;
-  if (!(net && net.role === 'guest')) { if (u.f.state === 'domain') { u.f.state = 'idle'; u.f.t = 0; } if (u.o.state === 'domheld') { u.o.state = 'idle'; u.o.t = 0; u.o.y = 0; } }
+  if (!(net && net.role === 'guest')) { if (u.f.state === 'domain') { u.f.state = 'idle'; u.f.t = 0; if (u.key === 'lyra') { u.f.y = 0; u.f.vx = 0; u.f.vy = 0; } } if (u.o.state === 'domheld') { u.o.state = 'idle'; u.o.t = 0; u.o.y = 0; } }
 }
 function ultJack(win) {                                    // the host decides JACKPOT or BUST; the guest is told
   if (netGate(['jp', win ? 1 : 0])) return; if (game && game.ult) game.ult.jack = !!win;
@@ -1747,15 +1811,31 @@ function ultStep(G) {
   const finish = (word, fg, st) => { fxPillar(o.x, 0, '#ffffff', 0.4, 9, 0.3, 0.7, 1.8); { const bz = fxSprite('burst', col, 4.2, { top: true, rot: Math.random() * 6.28 }); if (bz) PFX(bz, V(o.x, 1.3, 0.6), V(0, 0, 0), 0.22, { grow: 4 }); const mg = fxSprite('magic', col, 3.2); if (mg) { mg.material.rotation = t; PFX(mg, V(o.x, 1.3, 0.5), V(0, 0, 0), 0.5, { grow: 1.5 }); } for (let k = 0; k < 5; k++) dustPuff(o.x + (Math.random() - .5) * 1.5, 0.15, 0.2, (Math.random() - .5) * 4, 0.4 + Math.random(), 0.3, 0.7); } [['#ffffff', 0.5, 0.35, 13], [col, 0.6, 0.5, 9]].forEach(([c, r, l, g]) => fxRing(o.x, 0.04, 0, c, r, l, g, 'y')); speedLines(); flash(0.28); impactFrame(60); G.shake = 0.6; G.zoomK = 1; sfx('thud'); sfx('bell');
     { const s2 = textSprite(word, { size: 70, bg: null, fg, stroke: st }, 0.5); s2.renderOrder = 40; s2.material.depthTest = false; PFX(s2, V(o.x, 2.3, 0.9), V(0, 0.2, 0), 0.9, {}); }
     if (host) { o.state = 'idle'; o.t = 0; hit(f, o, 20, 5, { super: true, launch: true }); if (u.key === 'aman' && o.state === 'ko') amanShatter(o.x, o.y, dir); } u.done = t + 0.7; };
-  if (u.key === 'lyra') {                              // six fixed beats: device quality changes neither damage nor timing
-    if (at('grove', 0.15)) { fxRing(o.x, 0.035, 0, col, 1.1, 2.8, 0.15, 'y'); sfx('whoosh'); }
-    for (let i = 0; i < 6; i++) if (at('wind' + i, 0.65 + i * 0.27)) {
-      const side = i % 2 ? -1 : 1, arc = windBlade(col); arc.rotation.z = side * (0.35 + i * 0.12);
-      PFX(arc, V(o.x - side * 1.2, 0.7 + (i % 3) * 0.36, 0.4), V(side * 8, 0.4, 0), 0.3, { fade: true });
-      tick(2, 0.8 + (i % 3) * 0.3); sfx('whoosh');
-      for (let j = 0; j < 4; j++) { const a = i * 1.1 + j * Math.PI / 2; fxStreak(o.x + Math.cos(a) * 1.1, 1 + Math.sin(a) * 0.7, 0.25, j % 2 ? '#e4ffe9' : col, a + Math.PI / 2, 0.6, 0.035, -Math.sin(a) * 3, Math.cos(a) * 2, 0.35); }
+  if (u.key === 'lyra') {                              // one launch, three airborne cuts, then a grounded finish: 36 base damage
+    const side = Math.sign(u.ox0 - u.x0) || f.facing, approach = smooth(clamp((t - 0.22) / 0.18, 0, 1));
+    if (host && t < 1.90) {
+      f.x = lerp(u.x0, clamp(u.ox0 - side * 0.85, -ARENA_X, ARENA_X), approach); o.x = u.ox0;
+      const lift = 1.7 * Math.sin(Math.PI * clamp((t - 0.40) / 1.50, 0, 1));
+      o.y = lift; f.y = Math.max(0, lift - 0.12); f.vx = f.vy = o.vx = o.vy = 0;
     }
-    if (at('fin', 2.5)) { fxPillar(o.x, 0, col, 0.55, 5, 0.45, 0.4, 0.5); finish('EMERALD TEMPEST', '#dcfff0', '#103b2b'); }
+    if (G.fin) G.fin.x = (f.x + o.x) / 2;
+    if (at('launch', 0.40)) { tick(8, o.y + 1.1); sfx('blade'); sfx('bladeHit'); }
+    [0.85, 1.15, 1.45].forEach((time, i) => {
+      if (!at('airCut' + i, time)) return;
+      tick(4, o.y + 1.0); sfx('blade'); sfx('bladeHit');
+      const cut = windBlade(i % 2 ? '#e4fff2' : col); cut.scale.setScalar(0.75); cut.rotation.z = (i % 2 ? -1 : 1) * 0.65;
+      PFX(cut, V(o.x - side * 0.25, o.y + 1.0, 0.3), V(side * 1.5, 0, 0), 0.16, { fade: true });
+    });
+    if (at('finish', 1.90)) {
+      if (host) {
+        f.y = 0; f.vx = f.vy = 0; o.y = 0; o.state = 'idle'; o.t = 0; o.invT = 0;
+        hit(f, o, 16, 2, { super: true, knockdown: true, name: 'SKYFALL' });
+        if (o.state !== 'ko') { o.state = 'down'; o.y = 0; o.vy = 0; o.vx = 0; o.air = 0; o.t = 0; }
+        G.hitstop = 0;
+      }
+      dustPuff(o.x, 0.08, 0.1, side * 1.4, 0.35, 0.25, 0.45); sfx('thud'); G.shake = Math.max(G.shake, 0.23);
+      u.done = 2.35;
+    }
   } else if (u.key === 'aman') {                               // Aman's design: eight of him fly in and close a ring; each charges an orb; then all eight fire together and hold the beams on the target
     const N = PHONE ? 4 : 8, TA = 0.35, TC = TA + N * 0.15 + 1.0, TF = TC + 0.9, TI = TF + 1.0, charge = clamp((t - TC) / (TF - TC), 0, 1), firing = t >= TF && t < TI, tgt = V(o.x, 1.2, 0);
     if (!u.vis) { const ring = new THREE.Mesh(sharedGeo('ring', () => new THREE.RingGeometry(0.8, 1, PHONE ? 28 : 48)), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.scale.setScalar(2.05); ring.position.set(o.x, 0.035, 0); ring.renderOrder = 3;
@@ -1828,8 +1908,8 @@ function ultStep(G) {
   if (u.done && t > u.done) ultEnd(G); else if (t > 8) ultEnd(G);
 }
 function startSuper(f) {
-  f.meter = 0; f.state = 'super'; f.t = 0; f.vx = 0; f.fired = {}; sfx('super');
-  say(f, f.c.lines.super); showCenter(f.c.superName, f.c.ui); game.shake = 0.12; game.hitstop = 0.3;
+  f.meter = 0; f.state = 'super'; f.t = 0; f.vx = 0; f.fired = {}; f.galeTravel = 0; sfx('super');
+  say(f, f.c.lines.super); if (f.key === 'lyra') floatText(f, f.c.superName, f.c.ui, 22); else showCenter(f.c.superName, f.c.ui); game.shake = 0.12; game.hitstop = f.key === 'lyra' ? 0 : 0.3;
 }
 function once(f, tag, at) { if (f.t >= at && !f.fired[tag]) { f.fired[tag] = true; return true; } return false; }
 // ---- small building blocks for the big moves
@@ -1866,12 +1946,19 @@ function windBlade(col) {                             // one shared crescent mes
 function superStep(f, o) {
   const dir = f.facing, col = f.c.ui, V = (a, b, c) => new THREE.Vector3(a, b, c);
   if (f.key === 'lyra') {
-    for (let i = 0; i < 3; i++) if (once(f, 'wind' + i, 0.24 + i * 0.23)) {
-      const blade = windBlade(i === 2 ? '#dcfff0' : col); blade.rotation.z = dir < 0 ? Math.PI : 0;
-      blade.position.set(f.x + dir * 0.45, 1.05 + f.y, 0.25); scene.add(blade);
-      game.fx.push({ type: 'proj', obj: blade, vx: 11 * dir, owner: f, dmg: 8, life: 1.4 });
-      fxStreak(f.x + dir * 0.4, 1.05 + f.y, 0.2, col, dir > 0 ? 0 : Math.PI, 1.1, 0.05, dir * 7, 0, 0.3);
-      fxRing(f.x, 0.04, 0, col, 0.3, 0.3, 1.4, 'y'); sfx('whoosh'); game.shake = Math.max(game.shake, 0.08);
+    const host = !(net && net.role === 'guest');
+    if (once(f, 'dash', 0.20)) {
+      f.galeTravel = 0;
+      fxStreak(f.x - dir * 0.35, 0.3, 0.15, col, 0, 0.7, 0.035, -dir * 2, 0, 0.22); sfx('blade');
+    }
+    if (host && f.t >= 0.20 && f.t <= 0.46 && !f.fired.contact) {
+      const gap = (o.x - f.x) * dir, travel = Math.max(0, Math.min(12 * DT, 2.8 - (f.galeTravel || 0), gap - 0.7));
+      const previous = f.x; f.x = clamp(f.x + dir * travel, -ARENA_X, ARENA_X); f.galeTravel = (f.galeTravel || 0) + Math.abs(f.x - previous);
+      const reach = (o.x - f.x) * dir;
+      if (f.t >= 0.24 && reach > 0 && reach <= 1.2 && Math.abs(o.y - f.y) < 1.0) {
+        f.fired.contact = true;
+        hit(f, o, 24, 2.2, { super: true, name: 'GALE STEP' });
+      }
     }
   } else if (f.key === 'himanshu') {                           // five shouts, each a wall of sound that tears down the stage; the fifth is the big one
     for (let i = 0; i < 5; i++) if (once(f, 'b' + i, 0.15 + i * 0.15)) {
@@ -1991,6 +2078,14 @@ function streakTex() {                                  // one thrown spark: bri
 const HITCOL = [['#ffd27a', '#ff8a1f'], ['#fff0a8', '#ff7a18'], ['#ff8f8f', '#ff1f33'], ['#bfe6ff', '#3aa8ff'], ['#f2fdff', '#5fd0ff']];
 function hitSpark(x, y, dir, lvl, up) {                  // dir: the way the blow travels (+1 right, -1 left); level 3 = a blocked hit
   if (netGate(['hs', x, y, dir, lvl, up])) return;
+  if(lvl===5){
+    const p=new THREE.Vector3(x,y,.55),z=new THREE.Vector3();
+    PFX(glowSprite('#effff5',.48),p,z,.085,{grow:2});
+    const slash=fxSprite('slash','#d7ffe9',.72,{rot:up?1.1:-.6*dir,op:.85});if(slash)PFX(slash,p,z,.14,{grow:1.4});
+    for(let i=0;i<(PHONE?7:11);i++){const a=(dir>0?0:Math.PI)+(Math.random()-.5)*2.6,sp=3+Math.random()*6;fxStreak(x,y,.56,i%3?'#e4fff0':'#ffdba0',a,.16+sp*.025,.018,Math.cos(a)*sp,Math.sin(a)*sp,.12+Math.random()*.10);}
+    hitLight.position.set(x,y,.8);hitLight.color.set('#b5ffda');hitLight.intensity=7;
+    game.zoomK=Math.max(game.zoomK||0,.25);game.punchX=dir*.045;return;
+  }
   const [c1, c2] = HITCOL[lvl], blk = lvl === 3, par = lvl === 4; if (blk) lvl = 0; if (par) lvl = 1;
   const sz = lvl === 2 ? 1.3 : lvl ? 0.95 : 0.62, P = new THREE.Vector3(x, y, 0.55), Z = new THREE.Vector3();
   const spr = (map, col, rot) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, rotation: rot })); m.renderOrder = 30; return m; };
@@ -2239,6 +2334,7 @@ function syncFighter(f) {
 const _hp = new THREE.Vector3(), _e = new THREE.Euler(), _dq = new THREE.Quaternion(), _pq = new THREE.Quaternion();
 function faceCamera(f) {
   if (!f.head) return;
+  if (game && game.ult && game.ult.key === 'lyra' && game.ult.o === f && game.ult.t >= 0.40) return; // let the photo head follow the authored recoil
   f.head.getWorldPosition(_hp);
   const yaw = Math.atan2(camera.position.x - _hp.x, camera.position.z - _hp.z) * 0.85 + (f.facing > 0 ? 0.25 : -0.25);
   let pitch = 0, roll = 0;
@@ -2312,15 +2408,41 @@ function trailBuild(f) {
   }
   pos.needsUpdate = true; col.needsUpdate = true;
 }
+// Sample both ends of the actual blade: this ribbon traces its swept surface.
+function bladeTrailStep(f) {
+  if (!f.swordTip || !f.swordBase || game.hitstop > 0) return;
+  const t=f.t, u=game.ult?.f===f ? game.ult.t : -1;
+  const cut=f.state==='atk' && ['jab','cross','upper','dashpunch','lowpunch'].includes(f.moveName);
+  const active=cut ? t>f.move.a*.64 && t<f.move.b+.035 : f.state==='super' ? t>.18&&t<.48 : f.state==='riposte' ? t>.10&&t<.29 : u>=0 && [.40,.85,1.15,1.45,1.90].some(k=>u>k-.13&&u<k+.08);
+  if(active&&!f.bladeActive)sfx('blade'); f.bladeActive=active;
+  if(!f.bladeTrail&&!active)return;
+  if(!f.bladeTrail){
+    const g=new THREE.BufferGeometry(),N=18;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*6),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*6),3));
+    const ix=[];for(let i=0;i<N-1;i++)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);g.setIndex(ix);
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.72,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.frustumCulled=false;scene.add(m);f.bladeTrail={mesh:m,points:[],clock:0};
+  }
+  const T=f.bladeTrail;T.clock+=poseDT;T.points=T.points.filter(p=>T.clock-p.time<.115);
+  if(active){const a=f.swordBase.getWorldPosition(new THREE.Vector3()),b=f.swordTip.getWorldPosition(new THREE.Vector3());
+    if(T.points.length&&b.distanceTo(T.points[0].b)>1.8)T.points=[];
+    T.points.unshift({a:a.lerp(b,.08),b,time:T.clock});if(T.points.length>18)T.points.length=18;
+  }
+  const P=T.points,n=P.length;T.mesh.visible=n>1;if(n<2)return;
+  const pos=T.mesh.geometry.attributes.position,col=T.mesh.geometry.attributes.color;
+  for(let i=0;i<18;i++){const p=P[Math.min(i,n-1)],k=i<n?Math.pow(1-(T.clock-p.time)/.115,1.5):0;
+    pos.setXYZ(i*2,p.a.x,p.a.y,p.a.z);pos.setXYZ(i*2+1,p.b.x,p.b.y,p.b.z);
+    col.setXYZ(i*2,.09*k,.38*k,.23*k);col.setXYZ(i*2+1,.88*k,k,.92*k);
+  }pos.needsUpdate=true;col.needsUpdate=true;
+}
 function fighterFX(f) {
   if (!game || game.paused) return;
   const s = f.state;
+  if(f.key==='lyra')bladeTrailStep(f);
   if (s === 'atk' && f.move && f.t > f.move.a * 0.4 && f.t < f.move.b + 0.06) {          // streak behind the fist or foot
     const an = f.move.anim, src = mxLimb(f) || (an === 'kick' || an === 'flykick' || an === 'sweep') ? (mxLimb(f) || f.bones.RightFoot) : (f.gloves ? f.gloves[f.move.hand === 'L' ? 0 : 1] : f.bones[f.move.hand === 'L' ? 'LeftHand' : 'RightHand']);
     const sword = f.swordTip && ['jab', 'cross', 'upper', 'dashpunch', 'lowpunch'].includes(f.moveName);
-    if (sword || src) { (sword ? f.swordTip : src).getWorldPosition(_wp); trailPush(f, _wp, sword ? 0.14 : an === 'punch' ? 0.065 : 0.095); }
+    if (!sword && src) { src.getWorldPosition(_wp); trailPush(f, _wp, an === 'punch' ? 0.065 : 0.095); }
   } else if (f.trail && f.trail.pts.length && !(game.hitstop > 0)) { f.trail.pts.pop(); f.trail.pts.pop(); trailBuild(f); }
-  if (s === 'super') {                                                                   // power-up aura
+  if (s === 'super' && f.key !== 'lyra') {                                               // power-up aura
     { const a = Math.random() * 6.28; fxStreak(f.x + Math.cos(a) * 0.5, 0.1 + Math.random() * 0.5, Math.sin(a) * 0.3, Math.random() < 0.3 ? '#ffffff' : f.c.ui, Math.PI / 2, 0.5 + Math.random() * 0.7, 0.035, 0, 4.5 + Math.random() * 3.5, 0.28); if ((f.anim % 8) === 0) fxRing(f.x, 0.04, 0, f.c.ui, 0.4, 0.3, 5, 'y'); }
     if (!f.sLight && LPOOL.length > 3) { const sl = LPOOL[f === game.p1 ? 2 : 3]; if (!sl.userData.busy) { f.sLight = poolLight(f === game.p1 ? 2 : 3, f.c.ui, 7, 2); f.sLight.userData.busy = 2; } } if (f.sLight) f.sLight.position.set(f.x, f.y + 1.5, 0.9);
   }
@@ -2369,7 +2491,7 @@ function updateFace(f) {
 }
 // ---------------------------------------------------------------- domain expansions: each fighter's own world, with a summon
 const DOMAIN = {
-  lyra: { name: 'WHISPERING GROVE', tint: '#69e6ae', floor: '#04110d', line: '#4bc78b', hemi: '#96c9b3', wa: '#03150d', wb: '#52c28d', wo: 0.38, grove: true },
+  lyra: { name: 'RIPOSTE', tint: '#69e6ae', floor: '#04110d', line: '#4bc78b', hemi: '#96c9b3', wa: '#03150d', wb: '#52c28d', wo: 0.38 },
   himanshu: { name: 'FINAL QC TRIBUNAL', tint: '#ff2a1f', floor: '#070102', line: '#c1121f', dark: true, hemi: '#58b4e6', wa: '#01080f', wb: '#3fd4ff', wo: 0.45 },
   aman:     { name: 'COSINE VOID', tint: '#d9ffe6', floor: '#020403', line: '#9dffc4', maho: true, hemi: '#8fa89a', wa: '#010302', wb: '#c8ffe0', wo: 0.45 },
   big_vegas: { name: 'THE CASINO', tint: '#f0c050', floor: '#0a0702', line: '#e8b730', hemi: '#8a7a5a', wa: '#050402', wb: '#e8b730', wo: 0.45, casino: true },
@@ -2381,11 +2503,7 @@ const DOM_SIGN = 0.8, DOM_STR = [2.0, 3.45, 4.9, 6.3, 7.7], DOM_MARK = 0.55, DOM
 function domainTex(key) {
   if (_domTex[key]) return _domTex[key];
   const t = canvasTex(1024, 512, (g, w, h) => {
-    if (key === 'lyra') {
-      const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#071b20'); sky.addColorStop(0.7, '#154b35'); sky.addColorStop(1, '#03150d'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 20; i++) { const x = i * 57 - 30, crown = 85 + (i * 43) % 110; g.fillStyle = i % 2 ? '#0c3026' : '#08251e'; g.fillRect(x - 7, crown, 14, h - crown); for (let j = 0; j < 3; j++) { g.beginPath(); g.ellipse(x + (j - 1) * 35, crown + j * 14, 65, 90 - j * 12, 0, 0, Math.PI * 2); g.fill(); } }
-      for (let i = 0; i < 60; i++) { g.fillStyle = i % 3 ? '#75c99b' : '#d6ffe0'; g.globalAlpha = 0.2 + (i % 4) * 0.12; g.beginPath(); g.ellipse((i * 173) % w, 130 + (i * 79) % 340, 2, 3, i, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1;
-    } else if (key === 'himanshu') {            // black space, a band of red cloud across the top, a faint cold glow at the horizon
+    if (key === 'himanshu') {            // black space, a band of red cloud across the top, a faint cold glow at the horizon
       g.fillStyle = '#020104'; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 150; i++) { const x = (i * 173.3) % w, y = 205 + ((i * 97.1) % 150) * (0.5 + 0.5 * Math.sin(i)), r = 40 + (i * 37) % 90; const gr = g.createRadialGradient(x, y, 0, x, y, r); const a = 0.09 + ((i * 13) % 10) / 34; gr.addColorStop(0, `rgba(${150 + (i % 5) * 20},${6 + (i % 3) * 6},${14 + (i % 4) * 5},${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); if (x < r) g.fillRect(x - r + w, y - r, r * 2, r * 2); }
       for (let i = 0; i < 40; i++) { const x = (i * 311.7) % w, y = 215 + (i * 53) % 130, r = 18 + (i * 29) % 40; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,0.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
@@ -2416,12 +2534,6 @@ function domainTex(key) {
 const _sealTex = {};
 function sealTex(key) {
   if (_sealTex[key]) return _sealTex[key];
-  if (key === 'lyra') return _sealTex[key] = canvasTex(512, 512, g => {
-    g.translate(256, 256); g.strokeStyle = '#75dda6'; g.lineWidth = 5;
-    [145, 230].forEach(r => { g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke(); });
-    for (let i = 0; i < 12; i++) { g.save(); g.rotate(i * Math.PI / 6); g.fillStyle = i % 2 ? '#b9f5c9' : '#4bc78b'; g.beginPath(); g.ellipse(0, -185, 15, 32, 0.4, 0, Math.PI * 2); g.fill(); g.restore(); }
-    for (let i = 0; i < 3; i++) { g.beginPath(); g.arc((i - 1) * 25, 0, 65, -1.2, 1.2); g.stroke(); }
-  });
   if (key === 'big_vegas') return _sealTex[key] = canvasTex(512, 512, g => {     // a roulette wheel: red and black pockets, one green, a gold rim
     g.translate(256, 256); for (let i = 0; i < 37; i++) { const a0 = i * 6.2832 / 37, a1 = (i + 1) * 6.2832 / 37; g.fillStyle = i === 0 ? '#1a8a3a' : i % 2 ? '#b3121a' : '#111111'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 240, a0, a1); g.fill(); }
     g.fillStyle = '#3a2410'; g.beginPath(); g.arc(0, 0, 150, 0, 6.3); g.fill(); g.strokeStyle = '#e8b730'; g.lineWidth = 10; g.beginPath(); g.arc(0, 0, 244, 0, 6.3); g.stroke(); g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 150, 0, 6.3); g.stroke();
@@ -2532,11 +2644,7 @@ function reviveFX(f) {
 const tm = (geo, color) => new THREE.Mesh(geo, new THREE.MeshToonMaterial({ color, gradientMap: toonRamp() }));
 function buildSummon(key) {
   const G = new THREE.Group();
-  if (key === 'lyra') {                 // an ancient tree spirit watches from behind the fighters
-    const trunk = tm(new THREE.CylinderGeometry(0.19, 0.48, 3.6, 9), '#3e5140'); trunk.position.y = 1.8; G.add(trunk);
-    for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5, branch = tm(new THREE.CylinderGeometry(0.06, 0.14, 1.8, 7), '#466747'); branch.position.set(Math.cos(a) * 0.6, 2.7, Math.sin(a) * 0.45); branch.rotation.z = -Math.cos(a) * 0.75; branch.rotation.x = Math.sin(a) * 0.75; G.add(branch); const leaves = tm(new THREE.IcosahedronGeometry(1.05, 1), i % 2 ? '#246b49' : '#368553'); leaves.position.set(Math.cos(a) * 1.05, 3.5 + (i % 2) * 0.35, Math.sin(a) * 0.65); leaves.scale.set(1.1, 0.65, 0.8); G.add(leaves); }
-    [-0.13, 0.13].forEach(x => { const eye = glowSprite('#c1ffd6', 0.14); eye.position.set(x, 2.3, 0.29); G.add(eye); });
-  } else if (key === 'himanshu') {              // the Final QC Judge: a towering hood with no face, only two burning eyes, a spiked crown, and a black iron gavel
+  if (key === 'himanshu') {              // the Final QC Judge: a towering hood with no face, only two burning eyes, a spiked crown, and a black iron gavel
     const robe = tm(new THREE.ConeGeometry(1.15, 3.1, 28), '#0b0508'); robe.position.y = 1.55; G.add(robe);
     const inner = tm(new THREE.ConeGeometry(0.6, 2.6, 16), '#5a0810'); inner.position.set(0, 1.35, 0.42); G.add(inner);
     [-1, 1].forEach(sd => { const sh = tm(new THREE.SphereGeometry(0.5, 16, 12), '#0b0508'); sh.scale.set(1.25, 0.7, 0.9); sh.position.set(sd * 0.55, 2.75, 0); G.add(sh); });
@@ -2601,24 +2709,56 @@ function clashEnd(G, win) {
   else { domainEnd(G, true); startDomain(win, first); }                          // it breaks, and the answer takes its place
   floatText(lose, 'DOMAIN BROKEN', '#ffffff', 28);
 }
+function lyraParry(att, def, opts) {
+  const d = game.dom;
+  if (!d || d.key !== 'lyra' || d.f !== def || def.state !== 'domain' || d.t > 1.0 || d.fired.counter || opts.grab || opts.unblock) return false;
+  if (Math.sign(att.x - def.x) !== def.facing) return false;
+  d.fired.counter = true; d.counterTravel = 0;
+  def.state = 'riposte'; def.t = 0; def.vx = 0; def.invT = 0; def.buf = null;
+  // A distant projectile can be deflected, but does not teleport its owner into the counter.
+  if (Math.abs(att.x - def.x) <= 3.2) { att.state = 'hit'; att.t = 0; att.stun = 0.38; att.vx = 0; att.buf = null; }
+  hitSpark(def.x + def.facing * 0.35, def.y + 1.2, def.facing, 3, 0);
+  floatText(def, 'RIPOSTE', '#c8ffe9', 24); sfx('block'); game.shake = Math.max(game.shake, 0.1); game.hitstop = 0.08;
+  return true;
+}
+function lyraDomainStep(G, d, host) {
+  const { f, o } = d; d.t += DT;
+  if (G.phase !== 'fight' || (host && !['domain', 'riposte'].includes(f.state)) || (!host && d.t > 0.15 && !f.inDom)) { domainEnd(G, true); return false; }
+  if (!d.guard) { d.guard = windBlade('#a5f5d5'); d.guard.scale.setScalar(0.8); scene.add(d.guard); d.objs.push(d.guard); }
+  d.guard.position.set(f.x + f.facing * 0.28, f.y + 1.1, 0.3); d.guard.rotation.z = f.facing > 0 ? 0 : Math.PI;
+  d.guard.material.opacity = f.state === 'riposte' ? Math.max(0, 0.65 - f.t) : 0.35 + 0.15 * Math.sin(d.t * 9);
+  if (f.state === 'riposte') {
+    if (host && f.t >= 0.05 && f.t < 0.20) {
+      const travel = Math.max(0, Math.min(12 * DT, 1.8 - (d.counterTravel || 0), (o.x - f.x) * f.facing - 0.7));
+      const previous = f.x; f.x = clamp(f.x + f.facing * travel, -ARENA_X, ARENA_X); d.counterTravel = (d.counterTravel || 0) + Math.abs(f.x - previous);
+    }
+    if (host && f.t >= 0.20 && !d.fired.returnCut) {
+      d.fired.returnCut = true;
+      const reach = (o.x - f.x) * f.facing;
+      if (reach > 0 && reach <= 1.35 && Math.abs(o.y - f.y) < 1.1) hit(f, o, 18, 2.0, { super: true, unblock: true, name: 'RIPOSTE' });
+    }
+    if (f.t >= 0.55) domainEnd(G, true);
+  } else if (d.t >= (host ? 1.0 : 1.3)) domainEnd(G, true);
+  return false;
+}
 function startDomain(f, o) {
   if (!game || game.dom || game.phase !== 'fight') return;
   if (netGate(['dm', f === game.p1 ? 0 : 1])) return;
   const D = DOMAIN[f.key], isGuest = net && net.role === 'guest';
-  if (!isGuest) { f.inDom = 1; f.domUsed = true; f.meter = 0; f.state = 'domain'; f.t = 0; f.vx = 0; f.invT = DOM_SIGN; }
+  if (!isGuest) { f.inDom = 1; f.domUsed = true; f.meter = 0; f.state = 'domain'; f.t = 0; f.vx = 0; f.invT = f.key === 'lyra' ? 0 : DOM_SIGN; }
   game.dom = { f, o, t: 0, key: f.key, objs: [], fired: {}, marks: {}, cx: clamp((f.x + o.x) / 2, -2.2, 2.2) };
-  game.cine = { f, t: DOM_SIGN }; sfx('domain'); say(f, f.c.lines.super);
+  game.cine = { f, t: DOM_SIGN }; sfx(f.key === 'lyra' ? 'block' : 'domain'); say(f, f.key === 'lyra' ? L('Riposte!', 'Riposte!') : f.c.lines.super);
   if (!isGuest && o.meter >= 100 && !o.domUsed) { if (!net && o.cpu) { if (!window.__cpuOff && Math.random() < { easy: 0.35, normal: 0.6, hard: 0.9 }[diff]) game.dom.clashAt = 0.6; } else floatText(o, COARSE ? 'TAP DOMAIN: CLASH!' : 'PRESS O: CLASH!', '#ffe08a', 24); }   // the other fighter may answer with his own domain
+  if (f.key === 'lyra') { game.cine = null; floatText(f, 'RIPOSTE · COUNTER', D.tint, 22); return; }
   { const c = $('cut'); c.classList.add('hidden'); void c.offsetWidth; c.style.setProperty('--cc', D.tint); $('cutImg').src = window.FACE_PORTRAIT[f.key]; $('cutName').textContent = D.name; $('cutSub').textContent = 'DOMAIN EXPANSION'; c.classList.remove('hidden'); fitCut(); setTimeout(() => c.classList.add('hidden'), 1500); }
 }
 function domainEnd(G, quiet) {
   const d = G.dom; if (!d) return; G.dom = null;
-  if (d.key === 'lyra' && d.sum) d.sum.traverse(q => { if (q.isMesh && q.geometry && !q.geometry.userData.keep) q.geometry.dispose(); if (q.material) q.material.dispose(); });
   { const dk = $('dark'); dk.style.transition = 'opacity .35s'; dk.style.background = '#000'; dk.style.opacity = 0; } d.f.emI = d.o.emI = undefined;
   d.objs.forEach(trash); poolFree(); [d.f, d.o].forEach(x => { x.sLight = null; }); window.__hemi.color.set(HEMI_COL); if (d.hidArena) stageShow(true); clearTimeout(impactFrame.t); $('c').style.filter = ''; { const v = $('vig'); v.style.opacity = 0; v.style.boxShadow = 'inset 0 0 140px 40px #ff2a2a'; }
   if (!(net && net.role === 'guest')) d.f.inDom = 0;
-  if (d.f.state === 'domain') { d.f.state = 'idle'; d.f.t = 0; } if (d.o.state === 'domheld') { d.o.state = 'idle'; d.o.t = 0; }
-  if (quiet) return;
+  if (d.f.state === 'domain' || d.f.state === 'riposte') { d.f.state = 'idle'; d.f.t = 0; } if (d.o.state === 'domheld') { d.o.state = 'idle'; d.o.t = 0; }
+  if (quiet || d.key === 'lyra') return;
   flash(0.5); game.shake = 0.3; sfx('bell');
   for (let i = 0; i < 34; i++) {                                    // the world breaks like glass
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.18 + Math.random() * 0.3, 0.14 + Math.random() * 0.26), new THREE.MeshBasicMaterial({ color: i % 3 ? DOMAIN[d.key].tint : '#ffffff', transparent: true, side: THREE.DoubleSide })); sh.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
@@ -2651,13 +2791,13 @@ function domStrikeFx(i, res) {                                     // what every
   if (d.key === 'himanshu') { if (d.slash) slashVolley(d.slash, body.x, 1.15, 0.5, last); bolt(lx, 0.2, '#ffffff'); if (last) { bolt(lx + 0.3, 0.1, '#ff2a1f'); bolt(lx - 0.35, 0, '#ff2a1f'); } }
   if (d.key === 'big_vegas') for (let k = 0; k < (last ? 30 : 14); k++) { const a = Math.PI * (0.1 + Math.random() * 0.8), sp = 2 + Math.random() * 4; PFX(glowSprite(k % 2 ? '#ffd25a' : '#ff5a4a', 0.09), new THREE.Vector3(lx, 0.3, 0.2), new THREE.Vector3(Math.cos(a) * sp, Math.sin(a) * sp, 0), 0.7, { g: 12 }); }      // chips fly out of the pocket
   if (d.key === 'ortiz') { fxRing(lx, 0.05, 0, '#c9b0ff', 0.4, 0.4, 8, 'y'); flip('dust', lx, 0.4, 0.3, 2.2, { col: '#ddd2ff', op: 0.35, dur: 0.8, grow: 0.6 }); }      // the mat shakes
-  if (d.key === 'lyra') { for (let k = 0; k < (last ? 5 : 3); k++) { const arc = windBlade(k % 2 ? '#d9ffe6' : '#69e6ae'), side = k % 2 ? 1 : -1; arc.rotation.z = side * (0.5 + k * 0.4); PFX(arc, new THREE.Vector3(lx - side * 1.2, 0.45 + k * 0.35, 0.35), new THREE.Vector3(side * 7, 0.5, 0), 0.35, { fade: true }); } }
   if (d.hands && last && window.HANDS_PALM) [-1, 1].forEach(sd => { const m = new THREE.Mesh(window.HANDS_PALM, new THREE.MeshBasicMaterial({ color: '#b9a2ff', transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false })); m.scale.setScalar(1.25); m.rotation.set(0, sd > 0 ? Math.PI : 0, sd * Math.PI / 2); PFX(m, new THREE.Vector3(lx + sd * 3.4, 1.25, 0.2), new THREE.Vector3(-sd * 19, 0, 0), 0.34, {}); });
   if (last) game.slowT = Math.max(game.slowT || 0, 0.6);
 }
 function domainStep(G) {
   if (G.clashHold) return true;
   const d = G.dom, { f, o } = d, D = DOMAIN[d.key], host = !(net && net.role === 'guest');
+  if (d.key === 'lyra') return lyraDomainStep(G, d, host);
   if (d.breakNow) { const own = d.f; domainEnd(G); if (host) { own.state = 'hit'; own.t = 0; own.stun = 0.9; own.hitHi = 1; own.vx = -own.facing * 2.5; floatText(own, 'DOMAIN BROKEN', '#ffffff', 30); G.shake = 0.4; flash(0.3); sfx('thud'); } return false; }   // three strikes parried: the domain shatters early
   const cin = false;                                                 // 28 Nov: no cutscene freeze; both fighters keep control
   d.t += DT;
@@ -2667,7 +2807,7 @@ function domainStep(G) {
   if (once('act', DOM_SIGN) && host && f.state === 'domain') { f.state = 'idle'; f.t = 0; }      // the sign is made: fight on
   if (once('dome', 0.55)) {                                          // the world closes in
     const wall = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.4, 9, 64, 1, true), new THREE.MeshBasicMaterial({ map: domainTex(d.key), side: THREE.BackSide, transparent: true }));
-    wall.position.set(d.cx, 4.3, 4.7); wall.scale.set(0.02, 1, 0.02); wall.material.color.set(D.grove ? '#b6cbbb' : '#4a4d56'); d.wall = wall;
+    wall.position.set(d.cx, 4.3, 4.7); wall.scale.set(0.02, 1, 0.02); wall.material.color.set('#4a4d56'); d.wall = wall;
     const fl = new THREE.Mesh(new THREE.CircleGeometry(6.4, 64), waterMat(D)); fl.rotation.x = -Math.PI / 2; fl.position.set(d.cx, 0.012, 4.7); fl.scale.setScalar(0.02); fl.renderOrder = 1; d.floor = fl;
     const rings = [1.0, 1.9, 2.8].map(r => { const m = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.05, 64), new THREE.MeshBasicMaterial({ color: D.line, transparent: true, opacity: 0.25, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(d.cx, 0.02, 0); m.scale.setScalar(0.02); m.renderOrder = 2; return m; }); d.rings = rings;
     [wall, fl, ...rings].forEach(m => { scene.add(m); d.objs.push(m); });
@@ -2715,7 +2855,6 @@ function domainStep(G) {
       let m;
       if (d.key === 'himanshu') { m = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.4), new THREE.MeshBasicMaterial({ color: i % 3 ? '#ff5a3a' : '#ffd0a0', side: THREE.DoubleSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); }       // burning task sheets, circling the court
       else if (d.key === 'aman') { m = glowSprite(i % 2 ? '#7dff9b' : '#ffd23f', 0.22); }
-      else if (D.grove) { m = new THREE.Mesh(sharedGeo('lyra-leaf', () => new THREE.CircleGeometry(1, 6)), new THREE.MeshBasicMaterial({ color: i % 2 ? '#b6f5b6' : '#58b986', side: THREE.DoubleSide })); m.scale.set(0.065, 0.13, 1); m.rotation.z = i * 0.7; m.userData.own = true; }
       else if (D.casino) { m = new THREE.Mesh(sharedGeo('chip', () => new THREE.CylinderGeometry(1, 1, 0.22, 24)), new THREE.MeshStandardMaterial({ color: ['#e8b730', '#b3121a', '#151515', '#2f6fed'][i % 4], roughness: 0.4, metalness: 0.3 })); m.scale.setScalar(0.14); }      // poker chips drifting round the table                                                                                                              // points of the vector space
       else { m = buildSummon('charan'); m.scale.setScalar(0.11); }                                                                                                                                   // little bugs, everywhere
       scene.add(m); d.objs.push(m); d.orb.push({ m, r: 2.4 + (i % 4) * 0.75, h: d.key === 'charan' ? 0.12 : 0.8 + (i * 0.37) % 2.8, sp: (i % 2 ? 1 : -1) * (0.5 + (i % 3) * 0.25), ph: i * 1.7 });
@@ -2749,10 +2888,7 @@ function domainStep(G) {
     slashStep(d.slash);
   }
   if (S && u >= -0.6) {
-    if (d.key === 'lyra') {
-      const rise = smooth(clamp((u + 0.5) / 0.9, 0, 1)); S.position.set(d.cx, -3.6 * (1 - rise), -0.75); S.scale.setScalar(0.82); S.rotation.z = Math.sin(t * 1.4) * 0.025;
-      if (d.seal) { d.seal.position.x = tgx; d.seal.material.opacity = d.soon ? 0.52 : 0.24; }
-    } else if (d.key === 'himanshu') {                                     // rises behind him, then three strikes of the gavel
+    if (d.key === 'himanshu') {                                     // rises behind him, then three strikes of the gavel
       const mx = (f.x + tgx) / 2; const rise = smooth(clamp((u + 0.55) / 1.1, 0, 1)); S.position.set(mx, lerp(-4.5, 0, rise), -2.05); S.scale.setScalar(0.84);
       if (d.shrine) {
         d.shrine.position.y = lerp(-4.2, 0, rise) + (rise > 0.99 ? Math.sin(t * 1.6) * 0.025 : 0); d.shrine.position.x = d.cx;
@@ -3031,6 +3167,23 @@ function poolFree() { LPOOL.forEach(l => { l.intensity = 0; l.userData.busy = 0;
 function updateCamera(time) {
   if (window.__camFreeze) return;
   if (hub && !game) { camera.position.lerp(new THREE.Vector3(hub.p.x * 0.8, 5.4, hub.p.z + 7.4), 0.07); camTarget.lerp(new THREE.Vector3(hub.p.x * 0.9, 1.0, hub.p.z - 0.8), 0.1); camera.lookAt(camTarget); return; }
+  if (game && game.ult && game.ult.key === 'lyra') {
+    const u = game.ult, f = u.f, o = u.o;
+    // Follow Skyfall's airborne pair inside the unobscured viewport. Reserve
+    // head/blade room above both bodies instead of using the grounded finisher zoom.
+    if (!u.cameraSafe || u.cameraSafe.w !== innerWidth || u.cameraSafe.h !== innerHeight) {
+      u.cameraSafe = { w: innerWidth, h: innerHeight, top: clamp(($('hud').getBoundingClientRect().bottom + 10) / innerHeight, 0.14, 0.32) };
+    }
+    const top = Math.max(f.y + 2.55, o.y + 2.30), bottom = Math.min(f.y, o.y) - 0.15;
+    const bottomMargin = 0.10, visible = 1 - u.cameraSafe.top - bottomMargin;
+    const viewHeight = (top - bottom) / visible, halfFov = Math.tan(camera.fov * Math.PI / 360);
+    const z = Math.max(6.6, viewHeight / (2 * halfFov) + 0.60, (Math.abs(f.x - o.x) + 3.2) / (2 * halfFov * camera.aspect * 0.86) + 0.60);
+    const mid = (f.x + o.x) / 2, y = (top + bottom) / 2 + viewHeight * (u.cameraSafe.top - bottomMargin) / 2;
+    const blend = poseBlend(0.24);
+    camera.position.lerp(new THREE.Vector3(mid, y + 0.5, z), blend);
+    camTarget.lerp(new THREE.Vector3(mid, y, 0), blend);
+    camera.lookAt(camTarget); return;
+  }
   if (game && game.fin && game.fin.t > 0) { game.fin.t -= 1 / 60; camera.position.lerp(new THREE.Vector3(game.fin.x, 1.75, 5.9), 0.14); camTarget.lerp(new THREE.Vector3(game.fin.x, 1.45, 0), 0.2); camera.lookAt(camTarget); return; }   // the finisher: the camera stays wide on the one going down
   const cf = game && (game.cine ? game.cine.f : (game.slowT > 0 && game.winner ? game.winner : null));
   if (cf) { const side = cf.facing; camera.position.lerp(new THREE.Vector3(cf.x + side * 1.3, 1.5, 3.1), 0.2); camTarget.lerp(new THREE.Vector3(cf.x, 1.3, 0), 0.25); camera.lookAt(camTarget); return; }
@@ -3267,7 +3420,7 @@ function guestStep() {
     else if (G.phase === 'fight' && (inp.punch || inp.kick) && !inp.grab && me.y <= 0.01 && NEU.includes(me.state)) {
       const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0), fwd = dir !== 0 && dir === me.facing, k = inp.kick ? 'K' : 'P';
       const name = inp.down ? (k === 'K' ? 'sweep' : 'lowpunch') : fwd ? (k === 'K' ? 'flykick' : 'dashpunch') : (k === 'K' ? 'kick' : 'jab');
-      if (name !== 'flykick') { me.state = 'atk'; me.moveName = name; me.move = MOVES[name]; me.t = 0; net.pred = { name, at: now }; net.predN = (net.predN || 0) + 1; }
+      if (name !== 'flykick') { me.state = 'atk'; me.moveName = name; me.move = moveFor(me,name); me.t = 0; net.pred = { name, at: now }; net.predN = (net.predN || 0) + 1; }
     }
     if (net.pred && now - net.pred.at > 450) net.pred = null; }
   if (G.ult) ultStep(G);
@@ -3283,7 +3436,7 @@ function guestStep() {
     [G.p1, G.p2].forEach((f, i) => { const o = s.f[i], was = f.state, wasMv = f.moveName, lt = f.t, la = f.anim, x0 = f.x, y0 = f.y, pr = i === 1 ? net.pred : null;
       const keep = pr && was === 'atk' && wasMv === pr.name && ['idle', 'walk', 'crouch', 'block'].includes(o.state);      // the host has not seen the press yet: keep showing the swing we started
       if (pr && !keep) net.pred = null;                                                                                    // the host has caught up (or something else happened to him): the host wins
-      SNAP.forEach(k => f[k] = o[k]); if (keep) { f.state = 'atk'; f.moveName = pr.name; f.t = lt; } f.move = f.moveName ? MOVES[f.moveName] : null; if (f.state === 'super' && was !== 'super') f.fired = {};
+      SNAP.forEach(k => f[k] = o[k]); if (keep) { f.state = 'atk'; f.moveName = pr.name; f.t = lt; } f.move = f.moveName ? moveFor(f,f.moveName) : null; if (f.state === 'super' && was !== 'super') f.fired = {};
       if (f.state === was && f.moveName === wasMv && lt !== undefined && Math.abs(o.t - lt) < 0.2) f.t = lt; if (la !== undefined && f.it !== undefined) f.anim = la;      // same move as before: keep our own smooth clock
       const jump = f.it === undefined || Math.abs(o.x - x0) > 1.6 || Math.abs(o.y - y0) > 1.6; f.ix1 = o.x; f.iy1 = o.y; f.ivx = o.vx || 0; f.ivy = o.vy || 0; f.it = now; f.x = jump ? o.x : x0; f.y = jump ? o.y : y0; });
   }
