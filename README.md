@@ -2,7 +2,39 @@
 
 A 3D fighting game about our team, played in the browser on a computer or a phone.
 
-Fighters: **Himanshu** ("bhaiya bhaiya"), **Aman** ("cosine similarity") and **Charan** ("galti ho gayi... of course").
+Fighters: **Himanshu**, **Aman**, **Charan**, **Big Vegas**, **Ortiz**, and **Lyra**, the emerald wind ranger.
+
+## Lyra
+
+Lyra carries a bronze-hilted short sword and keeps her white cape, chestnut braid,
+and green eyes. SLASH/J performs sword cuts; kicks, grabs and movement use the
+existing controls. She walks slightly faster than the standard fighter.
+
+- **Wind Cutter** (SUPER/L): three forward wind blades, 8 damage each before
+  modifiers. Opponents can block or jump them.
+- **Whispering Grove** (DOMAIN/O): a forest spirit marks five leaf-storm strikes;
+  opponents can dodge or parry using the existing domain rules.
+- **Emerald Tempest** (ULT/U): six wind slashes and a rising finish, once per match.
+
+The model is an independent screenshot-inspired recreation, not a Meshy download.
+Its 418 KB GLB has about 79,000 triangles and uses the shared animation system.
+The cape follows the torso; the sword hand has a fixed grip rather than finger
+or cloth simulation. Face and iris vertex colors are preserved.
+
+To rebuild with Blender (tested with 5.3):
+
+```bash
+mkdir -p tools/lyra_source/previews
+blender --background --python tools/lyra_source/build_model.py
+blender --background --python tools/lyra_source/prepare_mobile.py
+blender --background --python tools/rig_lyra.py -- tools/lyra_source/adventurer-mobile.glb
+```
+
+The first two steps create editable source geometry and its reduced export;
+the last creates the rigged game GLB, portrait, posed preview, and validation JSON.
+Run the game on a local relay server, then check desktop, phone controls and
+two-player selection with `uv run --python 3.12 --with playwright python
+tests/lyra_character.py http://127.0.0.1:8821/`.
 
 ## Play it
 
