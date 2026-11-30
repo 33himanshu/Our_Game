@@ -35,7 +35,7 @@ async def main():
   }''')
   result['errors']=errors;print(json.dumps(result,indent=2),flush=True)
   assert not errors
-  assert 0<=result['blocked']['damage']<24 and result['blocked']['ended']
+  assert result['blocked']['damage']==17 and result['blocked']['ended']
   assert result['parried']['parries']==3 and result['parried']['damage']==0 and result['parried']['ended'] and result['parried']['stageRestored']
   assert all(result['control'].values()) and all(result['pause'].values())
   for name in ['ko','menu']:

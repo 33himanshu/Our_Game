@@ -1423,13 +1423,14 @@ const MOVES = {
   sweep:    { anim: 'sweep', special: true, low: true, knockdown: true, a: 0.12, b: 0.25, dur: 0.46, range: 1.38, dmg: 7, kb: 2.0, lunge: 0.08 },
   grab:     { anim: 'grab', special: true, grab: true, a: 0.08, b: 0.15, dur: 0.5, range: 0.95, dmg: 12, kb: 3.0, lunge: 0.15 },
 };
-// Sword attacks keep authored anticipation/recovery and a longer blade reach.
+// Sword normals trade slower close-range startup for reach and stronger confirmed hits.
+// Authored clips map their contact/recovery to these gameplay windows.
 const LYRA_MOVES = {
- jab: {...MOVES.jab, hand:'R', a:.18,b:.29,dur:.55,range:1.36,lunge:.10},
- cross: {...MOVES.cross,a:.20,b:.32,dur:.60,range:1.40,lunge:.12},
- upper: {...MOVES.upper,a:.38,b:.53,dur:.90,range:1.32,lunge:.10},
- lowpunch: {...MOVES.lowpunch,a:.18,b:.29,dur:.55,range:1.32},
- dashpunch: {...MOVES.dashpunch,a:.24,b:.38,dur:.70,range:1.48,push:3.2},
+ jab: {...MOVES.jab, hand:'R', a:.10,b:.20,dur:.36,range:1.48,dmg:6,lunge:.10},
+ cross: {...MOVES.cross,a:.12,b:.23,dur:.40,range:1.52,dmg:7,lunge:.12},
+ upper: {...MOVES.upper,a:.18,b:.31,dur:.56,range:1.45,dmg:11,lunge:.10},
+ lowpunch: {...MOVES.lowpunch,a:.10,b:.20,dur:.36,range:1.42,dmg:5},
+ dashpunch: {...MOVES.dashpunch,a:.15,b:.28,dur:.48,range:1.56,dmg:11,push:3.2},
 };
 function moveFor(f,name) { return f.key === 'lyra' && LYRA_MOVES[name] || MOVES[name]; }
 const NAMES = {
@@ -1599,10 +1600,12 @@ function update(f, o, inp) {
     const bufferedKey = inp.kick ? 'K' : inp.punch ? 'P' : null;
     if (bufferedKey) {
       const ttl = f.key === 'lyra' && !mv.special && CHAIN[f.chain]?.[bufferedKey]
-        ? Math.max(0.25, (mv.a + 0.04 - f.t) / (f.tired ? 0.58 : 1) + 2 * DT) : 0.25;
+        ? Math.max(0.25, (mv.b - f.t) / (f.tired ? 0.58 : 1) + 2 * DT) : 0.25;
       f.buf = { k: bufferedKey, t: ttl };
     }
-    const next = f.buf && f.t > mv.a + 0.04 && !mv.special && CHAIN[f.chain] && CHAIN[f.chain][f.buf.k];
+    // Keep an unconnected sword swing active through its tip-range contact window.
+    const bladeCanChain = f.key !== 'lyra' || !LYRA_MOVES[f.moveName] || f.hitDone || f.t > mv.b;
+    const next = bladeCanChain && f.buf && f.t > mv.a + 0.04 && !mv.special && CHAIN[f.chain] && CHAIN[f.chain][f.buf.k];
     if (next) { f.chain += f.buf.k; startMove(f, next); physics(f); return; }
     if (f.t >= mv.dur && (grounded || !mv.air)) { f.state = 'idle'; f.t = 0; f.chain = ''; }
     else attackCheck(f, o, mv);
@@ -2803,7 +2806,7 @@ function lyraDomainStep(G, d, host) {
     if(host&&once('wind'+i,at)){
       const lx=d.marks[i],valid=!['down','ko'].includes(o.state)&&o.invT<=0&&Math.abs(o.x-lx)<=.85&&o.y<=.9;
       domStrikeFx(i,valid?1:0);
-      if(valid)hit(f,o,i===4?8:4,1.1,{super:true,dom:true,name:'TEMPEST CUT'});
+      if(valid)hit(f,o,i===4?12:8,1.1,{super:true,dom:true,name:'TEMPEST CUT'});
       else floatText(o,'DODGED','#c8ffe9',18);
     }
   });
@@ -3469,7 +3472,7 @@ $('tickText').textContent = TICKER.join('      ●      ');
 
 // ================================================================== online: play with a friend (PeerJS room code; the host runs the fight)
 let net = null;
-const GAME_VERSION = '2026.11.30.2';
+const GAME_VERSION = '2026.11.30.3';
 const SNAP = ['x', 'y', 'vx', 'vy', 'facing', 'hp', 'meter', 'state', 't', 'moveName', 'chain', 'stun', 'flash', 'tauntCd', 'crouchBlock', 'anim', 'hits', 'air', 'domUsed', 'inDom', 'stam'];
 function netGate(ev) {            // true = do not run locally
   if (!net || !game) return false;

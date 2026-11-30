@@ -15,7 +15,7 @@ OUT=Path(os.environ.get('QA_OUT','/tmp/qc-live-release'))
 OUT.mkdir(parents=True,exist_ok=True)
 BASE='https://33himanshu.github.io/Our_Game/'
 RELAY='https://qc-showdown-relay.qc-showdown-relay.workers.dev'
-QUERY='?v=2026.11.30.2&nodirect=1&q=low&relay='+RELAY
+QUERY='?v=2026.11.30.3&nodirect=1&q=low&relay='+RELAY
 
 async def main():
  errors=[];sockets=[];checks=[];evidence={};assets={}
@@ -35,7 +35,7 @@ async def main():
    page=await context.new_page()
    if not PREVIEW:
     for relative in ['index.html','models/lyra.glb']:
-     response=await page.request.get(BASE+relative+'?v=2026.11.30.2')
+     response=await page.request.get(BASE+relative+'?v=2026.11.30.3')
      assert response.ok,(relative,response.status)
      data=await response.body();expected=(ROOT/relative).read_bytes()
      assert hashlib.sha256(data).digest()==hashlib.sha256(expected).digest(),'Published asset differs: '+relative
@@ -83,6 +83,14 @@ async def main():
    assert state['keys']==['lyra','lyra'] and all(state['tips']) and all(state['real']),state
    evidence[label+'Rig']=state
   record('Two compatible touch clients use release LYRA rigs at GitHub Pages origin and production Cloudflare WebSockets; direct transport disabled')
+  await fixture(-.7,.7)
+  await guest.locator('#tP').tap()
+  await host.wait_for_function('__dbg.game.p1.hp<100',timeout=10000)
+  await host.wait_for_function('__dbg.game.p2.state==="idle"',timeout=10000)
+  slash_hp=await host.evaluate('__dbg.game.p1.hp')
+  assert slash_hp in [94,90],slash_hp  # Base six or the existing rounded critical hit.
+  evidence['rangedSlash']=await synchronized_hp([slash_hp,100])
+  record('Guest touch slash connects at sword range for six base damage (or critical), synchronized on both clients')
   await fixture(meter2=100)
   await guest.locator('#tS').tap();await host.wait_for_function('__dbg.game.p2.state==="super"',timeout=10000)
   await host.wait_for_function('__dbg.game.p2.state!=="super"',timeout=12000)
@@ -95,15 +103,15 @@ async def main():
   await guest.locator('#tP').tap()
   await host.wait_for_function('__dbg.game.p1.state==="riposte"',timeout=5000)
   for page in [host,guest]:await page.wait_for_function('!__dbg.game.dom',timeout=10000)
-  evidence['riposteCounter']=await synchronized_hp([100,58])
-  record('Guest sword strike triggers host RIPOSTE: attack parried,18-damage return cut plus24wind damage, identical health and cleared domain')
+  evidence['riposteCounter']=await synchronized_hp([100,38])
+  record('Guest sword strike triggers host RIPOSTE: attack parried,18-damage return cut plus44wind damage, identical health and cleared domain')
   await fixture(-.45,.45,meter1=100)
   await host.locator('#tD').tap();await guest.wait_for_function('__dbg.game.p1.inDom===1',timeout=10000)
   await host.wait_for_function('__dbg.game.dom?.t>=1.4')
   await host.screenshot(path=str(OUT/'domain-host.png'));await guest.screenshot(path=str(OUT/'domain-guest.png'))
   for page in [host,guest]:await page.wait_for_function('!__dbg.game.dom && !__dbg.game.p1.inDom',timeout=10000)
-  evidence['riposteTimeout']=await synchronized_hp([100,76])
-  record('EMERALD TEMPEST applies five marked wind hits for24 and clears on both clients')
+  evidence['riposteTimeout']=await synchronized_hp([100,56])
+  record('EMERALD TEMPEST applies five marked wind hits for44 and clears on both clients')
   await fixture(meter1=100)
   await host.locator('#tU').tap()
   for page in [host,guest]:await page.wait_for_function('__dbg.game.ult?.key==="lyra"',timeout=10000)

@@ -39,7 +39,7 @@ async def main():
         async def host(page):
             await page.locator('#friendBtn').tap(); await page.locator('#hostBtn').tap()
             await page.locator('#roomLink').wait_for()
-            assert 'v=2026.11.30.2' in await page.locator('#roomLink').inner_text()
+            assert 'v=2026.11.30.3' in await page.locator('#roomLink').inner_text()
             return await page.evaluate('__dbg.net.code')
 
         async def join(page, code):
