@@ -15,7 +15,7 @@ OUT=Path(os.environ.get('QA_OUT','/tmp/qc-live-release'))
 OUT.mkdir(parents=True,exist_ok=True)
 BASE='https://33himanshu.github.io/Our_Game/'
 RELAY='https://qc-showdown-relay.qc-showdown-relay.workers.dev'
-QUERY='?v=2026.11.30.3&nodirect=1&q=low&relay='+RELAY
+QUERY='?v=2026.11.30.4&nodirect=1&q=low&relay='+RELAY
 
 async def main():
  errors=[];sockets=[];checks=[];evidence={};assets={}
@@ -28,14 +28,14 @@ async def main():
     path=(ROOT/relative).resolve()
     if not path.is_relative_to(ROOT) or not path.is_file():return await route.fulfill(status=404,body='Not found')
     data=path.read_bytes()
-    if relative in ['index.html','models/lyra.glb']:
+    if relative in ['index.html','models/lyra.glb','anim_lyra.js']:
      assets.setdefault(label,{})[relative]={'sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data)}
     await route.fulfill(body=data,content_type=mimetypes.guess_type(path.name)[0] or 'application/octet-stream')
    if PREVIEW:await context.route(BASE+'**',local_preview)
    page=await context.new_page()
    if not PREVIEW:
-    for relative in ['index.html','models/lyra.glb']:
-     response=await page.request.get(BASE+relative+'?v=2026.11.30.3')
+    for relative in ['index.html','models/lyra.glb','anim_lyra.js']:
+     response=await page.request.get(BASE+relative+'?v=2026.11.30.4')
      assert response.ok,(relative,response.status)
      data=await response.body();expected=(ROOT/relative).read_bytes()
      assert hashlib.sha256(data).digest()==hashlib.sha256(expected).digest(),'Published asset differs: '+relative
@@ -79,8 +79,9 @@ async def main():
   await host.locator('#fightBtn').tap()
   for page in [host,guest]:await page.wait_for_function('__dbg.game?.phase==="fight"',timeout=60000)
   for label,page in [('host',host),('guest',guest)]:
-   state=await page.evaluate('({keys:[__dbg.game.p1.key,__dbg.game.p2.key],tips:[!!__dbg.game.p1.swordTip,!!__dbg.game.p2.swordTip],real:[__dbg.game.p1.real,__dbg.game.p2.real],hemi:__hemi.color.getHexString(),metadata:MODEL_META.lyra})')
+   state=await page.evaluate('({keys:[__dbg.game.p1.key,__dbg.game.p2.key],tips:[!!__dbg.game.p1.swordTip,!!__dbg.game.p2.swordTip],real:[__dbg.game.p1.real,__dbg.game.p2.real],hemi:__hemi.color.getHexString(),metadata:MODEL_META.lyra,animationProviders:LYRA_ANIM_META.providers,slashSource:ANIM.clips.lyra_slash_a.source})')
    assert state['keys']==['lyra','lyra'] and all(state['tips']) and all(state['real']),state
+   assert 'Adobe Mixamo' in state['animationProviders'] and state['slashSource']==['Outward Slashing With A Sword Standing Stable'],state
    evidence[label+'Rig']=state
   record('Two compatible touch clients use release LYRA rigs at GitHub Pages origin and production Cloudflare WebSockets; direct transport disabled')
   await fixture(-.7,.7)
@@ -136,6 +137,7 @@ async def main():
   assert len(sockets)==2 and all(s['url'].startswith(RELAY.replace('https:','wss:')+'/ws?') and s['sentFrames']>10 and s['receivedFrames']>10 and not s['errors'] for s in sockets),sockets
   assert assets['host']['index.html']['sha256']==assets['guest']['index.html']['sha256']
   assert assets['host']['models/lyra.glb']['sha256']==assets['guest']['models/lyra.glb']['sha256']
+  assert assets['host']['anim_lyra.js']['sha256']==assets['guest']['anim_lyra.js']['sha256']
   result={'checks':checks,'evidence':evidence,'browserErrors':errors,'sockets':sockets,'servedAssets':assets,'invite':invite,'relay':RELAY,'localAssetRouting':PREVIEW,'deployed':not PREVIEW,'configurationChanged':False}
   (OUT/'results.json').write_text(json.dumps(result,indent=2));print(json.dumps(result,indent=2),flush=True)
   await browser.close()

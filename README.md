@@ -25,8 +25,11 @@ a missed slash keeps its full active window before the follow-up starts.
   finish for 36 base damage. Once per match.
 
 The model is an independent screenshot-inspired recreation, not a Meshy download.
-Its 600 KB GLB has about 87,000 triangles. Authored Quaternius sword clips drive
-her idle, three-cut combo, dash and guard; the KayKit sword follows her right hand.
+Its 600 KB GLB has about 87,000 triangles. Eight directly downloaded Adobe Mixamo
+clips drive her sword cuts, low attack, dash, idle, walking and hit reaction.
+The counter and ultimate reuse the new cuts, aligned to their existing damage beats.
+Her raised-sword guard remains a Quaternius clip; the KayKit sword follows her right hand.
+Blade trails form a thin, short-lived arc and reset between swings.
 The cape follows the torso; the sword hand has a fixed grip rather than finger
 or cloth simulation. Face, eyelid and iris vertex colors are preserved. Skin eyelids blink over fixed eyes;
 blinking freezes with the fighter during pause and hit-stop.
@@ -41,9 +44,13 @@ blender --background --python tools/rig_lyra.py -- tools/lyra_source/adventurer-
 ```
 
 The selected free weapon source and license are included under
-`tools/assets/kaykit-sword/`. To regenerate animation data from the free Quaternius
-Standard packs, see `tools/export_lyra_animation.py`; the shipped clip data includes
-source hashes and credits.
+`tools/assets/kaykit-sword/`. To regenerate the animation pack, first use `tools/export_lyra_animation.py` for
+the retained Quaternius guard, then run `python3 tools/build_lyra_mixamo.py
+--source-dir /path/to/local/mixamo-downloads`. Download the clips listed in
+`tools/lyra_mixamo_manifest.json` from Mixamo using FBX Binary, Without Skin,
+30 fps and no keyframe reduction, and name the local files as listed. The build
+uses Blender to retarget the animations and retains each source hash and credit
+in `LYRA_ANIM_META`. Original Mixamo FBXs are not included in the repository.
 
 The first two steps create editable source geometry and its reduced export;
 the last creates the rigged game GLB, portrait, posed preview, and validation JSON.
@@ -60,7 +67,7 @@ Both profiles are rendered from the exported game GLB with
 
 ## Play it
 
-Online game: **https://33himanshu.github.io/Our_Game/?v=2026.11.30.3**.
+Online game: **https://33himanshu.github.io/Our_Game/?v=2026.11.30.4**.
 Friend matches verify both players have the same version before starting. Choose **PLAY WITH A
 FRIEND**, open a room, and send its link to your friend. Online rooms use the
 Cloudflare relay configured in `relay.json`; the owner's laptop can be off.

@@ -326,7 +326,7 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
 <script src="mocap.js?v=1795767587"></script>
 <script src="anim.js?v=1795767587"></script>
 <script src="anim_mx.js?v=1795788880"></script>
-<script src="anim_lyra.js?v=20261130-authored1"></script>
+<script src="anim_lyra.js?v=20261130-mixamo1"></script>
 <script src="faces.js?v=1795840531"></script>
 <script src="faces_real.js?v=1795767587"></script>
 <script src="models/bodies.js?v=1795840845"></script>
@@ -1113,7 +1113,7 @@ function animFor(f) {
   }
   return null;
 }
-// Authored CC0 sword clips retain their whole-body turns and follow-through.
+// Authored sword clips retain their whole-body turns and follow-through.
 // Only their playback phase is fitted to the authoritative contact windows.
 function lyraAnimation(f, C, st) {
   if (!C.lyra_ready) return null;
@@ -1131,30 +1131,30 @@ function lyraAnimation(f, C, st) {
     const u = ultimate.t;
     if (u < 0.55) return pose(C.lyra_slash_a, strikeTime(C.lyra_slash_a, u, 0.40, 0.47, 0.55));
     if (u < 1.65) {
-      const c = C.lyra_combo, hits = c.strikes;
-      const time = u < 0.85 ? phase(u, 0.55, 0.85, 0, hits[0])
-        : u < 1.15 ? phase(u, 0.85, 1.15, hits[0], hits[1])
-        : u < 1.45 ? phase(u, 1.15, 1.45, hits[1], hits[2])
-        : phase(u, 1.45, 1.65, hits[2], 2.2);
-      return pose(c, time);
+      // Alternate authored Mixamo cuts, with each blade contact on its damage beat.
+      const start = u < 1.0 ? 0.55 : u < 1.3 ? 1.0 : 1.3;
+      const hit = u < 1.0 ? 0.85 : u < 1.3 ? 1.15 : 1.45;
+      const end = u < 1.0 ? 1.0 : u < 1.3 ? 1.3 : 1.65;
+      const c = u < 1.0 || u >= 1.3 ? C.lyra_slash_b : C.lyra_slash_a;
+      return pose(c, strikeTime(c, u - start, hit - start, hit - start + 0.05, end - start));
     }
     return pose(C.lyra_finisher, strikeTime(C.lyra_finisher, u - 1.65, 0.25, 0.36, 0.70));
   }
   if (s === 'atk' && mv) {
-    const c = f.moveName === 'jab' || f.moveName === 'lowpunch' ? C.lyra_slash_a
+    const c = f.moveName === 'lowpunch' ? C.lyra_low : f.moveName === 'jab' ? C.lyra_slash_a
       : f.moveName === 'cross' ? C.lyra_slash_b : f.moveName === 'upper' ? C.lyra_slash_c
       : f.moveName === 'dashpunch' ? C.lyra_dash : null;
     if (!c) return null; // kicks, sweeps and grabs keep their existing authored clips
     const u = strikeTime(c, t, mv.a, mv.b, mv.dur);
-    return mv.low ? { base: { c: C.crouch, u: 0 }, over: { c, u }, mask: A_UPPER, fast: 1 } : pose(c, u);
+    return pose(c, u); // The low slash includes its own authored crouch and planted legs.
   }
   if (s === 'riposte') return pose(C.lyra_slash_b, strikeTime(C.lyra_slash_b, t, 0.20, 0.30, 0.55));
   if (s === 'super') {
     const c = C.lyra_dash;
-    const u = t < 0.20 ? phase(t, 0, 0.20, 0, 0.20)
-      : t < 0.33 ? phase(t, 0.20, 0.33, 0.20, c.strike)
-      : t < 0.46 ? phase(t, 0.33, 0.46, c.strike, 0.65)
-      : phase(t, 0.46, 0.82, 0.65, aLen(c));
+    const u = t < 0.20 ? phase(t, 0, 0.20, 0, c.windupEnd)
+      : t < 0.33 ? phase(t, 0.20, 0.33, c.windupEnd, c.strike)
+      : t < 0.46 ? phase(t, 0.33, 0.46, c.strike, c.recoveryStart)
+      : phase(t, 0.46, 0.82, c.recoveryStart, aLen(c));
     return pose(c, u);
   }
   if (s === 'domain' || s === 'block') {
@@ -1162,11 +1162,13 @@ function lyraAnimation(f, C, st) {
     return s === 'block' && f.crouchBlock ? { base: { c: C.crouch, u: 0 }, over: guard, mask: A_UPPER, fast: 1 } : { base: guard, fast: 1 };
   }
   if (s === 'idle' || s === 'walk') {
-    if (s === 'walk') f.walkU = (f.walkU || 0) + poseDT * 1.3 * (f.vx * f.facing >= 0 ? 1 : -1);
-    if (s === 'walk' || (f.locoW || 0) > 0.001) return { base: { c: C.lyra_ready, u: 0 }, over: { c: C.walk, u: f.walkU || 0 }, mask: A_LEGS, overWeight: f.locoW || 0 };
+    const walk = C.lyra_walk;
+    if (s === 'walk') f.walkU = (f.walkU || 0) + poseDT * f.vx * f.facing / Math.max(0.1, walk.groundSpeed * f.aSc);
+    if (s === 'walk' || (f.locoW || 0) > 0.001) return { base: { c: C.lyra_idle, u: (f.anim || 0) / 60 }, over: { c: walk, u: f.walkU || 0 }, mask: A_LEGS, overWeight: f.locoW || 0 };
     return pose(C.lyra_idle, (f.anim || 0) / 60, 0);
   }
   if (s === 'jump' || s === 'crouch') return { base: { c: s === 'jump' ? C.jump : C.crouch, u: t }, over: { c: C.lyra_ready, u: 0 }, mask: A_UPPER };
+  if (s === 'hit') return pose(C.lyra_hit, Math.min(t * 2.2 + 0.04, aLen(C.lyra_hit) * 0.8));
   if (s === 'win') return pose(C.lyra_ready, 0, 0);
   return null;
 }
@@ -2070,6 +2072,8 @@ function contactPoint(att, def, hp, toAtt, opts) {       // where the fist or th
     const sword = att.swordTip && ['jab', 'cross', 'upper', 'dashpunch', 'lowpunch'].includes(att.moveName);
     if (sword || b) { (sword ? att.swordTip : b).getWorldPosition(_cp); y = clamp(_cp.y, def.y + 0.25, def.y + 1.72); }
     if (att.moveName === 'upper') y = def.y + 1.6;
+    // Combat resolves before the next render: a stale raised blade must not put a low-cut spark on the chest.
+    if (sword && att.move.low) y = Math.min(y, def.y + 0.65);
   }
   return { x: def.x + toAtt * 0.2, y };
 }
@@ -2420,27 +2424,43 @@ function trailBuild(f) {
 }
 // Sample both ends of the actual blade: this ribbon traces its swept surface.
 function bladeTrailStep(f) {
-  if (!f.swordTip || !f.swordBase || game.hitstop > 0) return;
+  if (!f.swordTip || !f.swordBase) return;
   const t=f.t, u=game.ult?.f===f ? game.ult.t : -1;
+  // Sample the new contact pose once, then preserve it through hitstop.
+  const previous=f.bladeTrail;
+  if(game.hitstop>0&&previous?.lastT===t&&previous.lastU===u&&previous.lastState===f.state)return;
   const cut=f.state==='atk' && ['jab','cross','upper','dashpunch','lowpunch'].includes(f.moveName);
-  const active=cut ? t>f.move.a*.64 && t<f.move.b+.035 : f.state==='super' ? t>.18&&t<.48 : f.state==='riposte' ? t>.10&&t<.29 : u>=0 && [.40,.85,1.15,1.45,1.90].some(k=>u>k-.13&&u<k+.08);
+  const beat=u>=0 ? [.40,.85,1.15,1.45,1.90].findIndex(k=>u>k-.13&&u<k+.08) : -1;
+  const active=cut ? t>f.move.a*.64 && t<f.move.b+.035 : f.state==='super' ? t>.18&&t<.48 : f.state==='riposte' ? t>.10&&t<.29 : beat>=0;
   if(active&&!f.bladeActive)sfx('blade'); f.bladeActive=active;
   if(!f.bladeTrail&&!active)return;
+  const phase=u<0 ? -1 : u<.55 ? 0 : u<1.0 ? 1 : u<1.3 ? 2 : u<1.65 ? 3 : 4;
+  const N=12,life=.075,key=phase>=0 ? 'ult:'+phase : cut ? 'atk:'+f.moveName : f.state;
   if(!f.bladeTrail){
-    const g=new THREE.BufferGeometry(),N=18;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*6),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*6),3));
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*6),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*6),3));
     const ix=[];for(let i=0;i<N-1;i++)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);g.setIndex(ix);
-    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.72,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.frustumCulled=false;scene.add(m);f.bladeTrail={mesh:m,points:[],clock:0};
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.frustumCulled=false;scene.add(m);f.bladeTrail={mesh:m,points:[],clock:0};
   }
-  const T=f.bladeTrail;T.clock+=poseDT;T.points=T.points.filter(p=>T.clock-p.time<.115);
-  if(active){const a=f.swordBase.getWorldPosition(new THREE.Vector3()),b=f.swordTip.getWorldPosition(new THREE.Vector3());
-    if(T.points.length&&b.distanceTo(T.points[0].b)>1.8)T.points=[];
-    T.points.unshift({a:a.lerp(b,.08),b,time:T.clock});if(T.points.length>18)T.points.length=18;
+  const T=f.bladeTrail;T.clock+=poseDT;T.points=T.points.filter(p=>T.clock-p.time<life);
+  if(phase>=0&&T.key!==key)T.points.length=0; // The authored ultimate clip changed, even between hit windows.
+  if(active&&poseDT>0){
+    // Each cut has its own ribbon; animation resets and network corrections never bridge.
+    if(!T.active||T.key!==key||t<T.lastT-.0001||T.facing!==f.facing||poseDT>life)T.points.length=0;
+    const a=f.swordBase.getWorldPosition(new THREE.Vector3()),b=f.swordTip.getWorldPosition(new THREE.Vector3());
+    const length=a.distanceTo(b);a.lerp(b,1-Math.min(.11,length*.16)/Math.max(length,.001));
+    const last=T.points[0],maxStep=Math.min(2.4,Math.max(1.6,poseDT*55));
+    if(last&&(b.distanceToSquared(last.b)>maxStep*maxStep||a.distanceToSquared(last.a)>maxStep*maxStep||Math.abs(f.x-last.x)>.45||Math.abs(f.y-last.y)>.45))T.points.length=0;
+    // Only the outer blade leaves light: a narrow arc instead of the entire swept blade surface.
+    if(!T.points.length||b.distanceToSquared(T.points[0].b)>.000004){
+      T.points.unshift({a,b,time:T.clock,x:f.x,y:f.y});if(T.points.length>N)T.points.length=N;
+    }
   }
-  const P=T.points,n=P.length;T.mesh.visible=n>1;if(n<2)return;
+  T.active=active;T.key=key;T.lastT=t;T.lastU=u;T.lastState=f.state;T.facing=f.facing;
+  const P=T.points,n=P.length;T.mesh.visible=n>1;T.mesh.geometry.setDrawRange(0,Math.max(0,n-1)*6);if(n<2)return;
   const pos=T.mesh.geometry.attributes.position,col=T.mesh.geometry.attributes.color;
-  for(let i=0;i<18;i++){const p=P[Math.min(i,n-1)],k=i<n?Math.pow(1-(T.clock-p.time)/.115,1.5):0;
+  for(let i=0;i<n;i++){const p=P[i],k=Math.pow(Math.max(0,1-(T.clock-p.time)/life),2);
     pos.setXYZ(i*2,p.a.x,p.a.y,p.a.z);pos.setXYZ(i*2+1,p.b.x,p.b.y,p.b.z);
-    col.setXYZ(i*2,.09*k,.38*k,.23*k);col.setXYZ(i*2+1,.88*k,k,.92*k);
+    col.setXYZ(i*2,.02*k,.10*k,.065*k);col.setXYZ(i*2+1,.80*k,k,.90*k);
   }pos.needsUpdate=true;col.needsUpdate=true;
 }
 function fighterFX(f) {
@@ -3472,7 +3492,7 @@ $('tickText').textContent = TICKER.join('      ●      ');
 
 // ================================================================== online: play with a friend (PeerJS room code; the host runs the fight)
 let net = null;
-const GAME_VERSION = '2026.11.30.3';
+const GAME_VERSION = '2026.11.30.4';
 const SNAP = ['x', 'y', 'vx', 'vy', 'facing', 'hp', 'meter', 'state', 't', 'moveName', 'chain', 'stun', 'flash', 'tauntCd', 'crouchBlock', 'anim', 'hits', 'air', 'domUsed', 'inDom', 'stam'];
 function netGate(ev) {            // true = do not run locally
   if (!net || !game) return false;
