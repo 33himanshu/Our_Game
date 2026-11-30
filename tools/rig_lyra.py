@@ -14,6 +14,65 @@ meshes=[o for o in bpy.context.scene.objects if o.type=='MESH']
 for o in meshes:
  bpy.context.view_layer.objects.active=o;o.select_set(True)
  bpy.ops.object.transform_apply(location=True,rotation=True,scale=True);o.select_set(False)
+def add_blink_morphs(meshes, face_source):
+ """Close the existing skin lids over fixed eyes; keep iris/pupil geometry rigid.
+ A half-close corrective follows the cornea before the final closed seam.
+ """
+ import ast
+ namespace={'exp':math.exp,'sqrt':math.sqrt}
+ wanted={'PROFILE','EX','EZ','EW','UP','LOW','TILT'}
+ functions={'face_dims','smile_z','face_y','eye_bounds','eye_surface'}
+ tree=ast.parse(Path(face_source).read_text())
+ selected=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in functions or isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id in wanted for t in n.targets)]
+ exec(compile(ast.Module(body=selected,type_ignores=[]),str(face_source),'exec'),namespace)
+ EX,EZ,EW,UP,LOW,TILT=[namespace[n] for n in ['EX','EZ','EW','UP','LOW','TILT']]
+ surface=namespace['eye_surface'];face_surface=namespace['face_y'];report=[]
+ def smooth01(t):
+  t=max(0,min(1,t));return t*t*(3-2*t)
+ def lid_surface(s,x,z):
+  u=(x-s*EX)/EW;arch=max(0,1-u*u)**.68;fade=max(.001,max(0,1-u*u)**.275)
+  center=EZ+TILT*(x-s*EX)*s;high=center+UP*arch;low=center-LOW*arch
+  coverage=smooth01((high+.008*fade-z)/(.010*fade))*smooth01((z-low+.003*fade)/(.005*fade))
+  bulge=max(0,1-u*u-((z-center)/UP)**2)
+  return face_surface(x,z)-(.0040+.004*bulge)*coverage
+ kinds={'Warm sculpted lids':'skin','Soft umber lashes':'lash','Warm lid crease':'crease'}
+ for o in meshes:
+  kind=next((kinds[m.name] for m in o.data.materials if m and m.name in kinds),None)
+  if not kind:continue
+  if o.data.shape_keys:raise RuntimeError('Blink prototype expects a mesh without existing morphs: '+o.name)
+  o.shape_key_add(name='Basis',from_mix=False)
+  for keyname,amount in [('BlinkHalf',.5),('Blink',1.)]:
+   key=o.shape_key_add(name=keyname,from_mix=False);key.slider_min=0;key.slider_max=1;key.value=0
+   moved=0
+   for v,out in zip(o.data.vertices,key.data):
+    x,y,z=v.co;s=1 if x>=0 else -1;u=(x-s*EX)/EW
+    if abs(u)>1.18 or y>0 or abs(z-EZ)>.085:continue
+    arch=max(0,1-u*u)**.68;fade=max(0,1-u*u)**.275
+    if arch<1e-6:continue
+    center=EZ+TILT*(x-s*EX)*s;high=center+UP*arch;low=center-LOW*arch
+    closed=center-.55*LOW*arch
+    if kind=='skin':
+     upper=z>center;edge=high if upper else low;width=(.008 if upper else .003)*fade
+     outward=(z-edge) if upper else (edge-z)
+     blend=max(0,min(1,1-outward/max(width,.00001)))
+     nz=z+amount*(closed-edge)*blend
+     # Push the moving skin just in front of cornea, iris and catchlight layers.
+     cover=smooth01(blend/.45)
+     ny=y*(1-cover)+lid_surface(s,x,nz)*cover
+    elif kind=='lash':
+     nz=z+amount*(closed-high)
+     radial=y-(surface(s,x,z)-.0018)
+     ny=lid_surface(s,x,nz)-.0005+radial
+    else:
+     nz=z+amount*(closed-high)*.43
+     ny=y*(1-amount)+(lid_surface(s,x,nz)-.0002)*amount
+    out.co=Vector((x,ny,nz));moved+=1
+   assert moved>0,'No eyelid vertices moved for '+o.name
+   report.append({'mesh':o.name,'morph':keyname,'vertices':moved})
+  o.data.update()
+ return report
+
+blink_report=add_blink_morphs(meshes,ROOT/'tools/lyra_source/face_v2.py')
 # Rest joints in the approved mesh's Z-up / -Y-forward coordinates.
 joints={
  'Hips':((0,0,.78),(0,0,.91),None),
@@ -106,9 +165,12 @@ assert report['zero_weight_vertices']==0 and report['max_weight_error']<1e-5 and
 bpy.ops.object.select_all(action='DESELECT');arm.select_set(True)
 for o in meshes:o.select_set(True)
 bpy.context.view_layer.objects.active=arm
-bpy.ops.export_scene.gltf(filepath=str(OUT/'lyra.glb'),export_format='GLB',use_selection=True,export_animations=False,export_skins=True,export_yup=True,export_draco_mesh_compression_enable=True,export_draco_mesh_compression_level=6,export_draco_position_quantization=14,export_draco_color_quantization=10)
+bpy.ops.export_scene.gltf(filepath=str(OUT/'lyra.glb'),export_format='GLB',use_selection=True,export_animations=False,export_skins=True,export_morph=True,export_yup=True,export_draco_mesh_compression_enable=True,export_draco_mesh_compression_level=6,export_draco_position_quantization=14,export_draco_color_quantization=10)
 raw=(OUT/'lyra.glb').read_bytes();n=struct.unpack_from('<I',raw,12)[0];gltf=json.loads(raw[20:20+n]);report['bytes']=len(raw);report['exported_skins']=len(gltf.get('skins',[]));report['color_primitives']=sum('COLOR_0' in p['attributes'] for m in gltf['meshes'] for p in m['primitives']);report['materials']=len(gltf['materials']);assert report['color_primitives']>=2
-metadata={'src':'models/lyra.glb','portrait':'models/lyra-portrait.png','own':True,'full':True,'preserveMaterials':True,'nativeFace':True,'swordTip':'LyraSwordTip','swordBone':'RightHand','height':1.82258,'hipHeight':.78,'animationScale':.75,'swordRestGrip':[-.79,1.235,0],'swordRestTip':[-.79,1.235,.80],'swordBase':'LyraSwordBase','weaponSource':'KayKit Fantasy Weapons Bits FREE / sword_B / CC0','notes':'Mixamo-named custom rig; no independent cloth/finger simulation; cape follows torso only. Rest coordinates use game Y-up/+Z-forward axes.'}
+report['blink_default_weights']=[m.get('weights',[]) for m in gltf['meshes'] if any(p.get('targets') for p in m['primitives'])]
+assert len(report['blink_default_weights'])==3 and all(len(w)==2 and all(v==0 for v in w) for w in report['blink_default_weights']), 'Exported blink must start with open eyes'
+model_height=max((o.matrix_world@v.co).z for o in meshes for v in o.data.vertices)
+metadata={'src':'models/lyra.glb','portrait':'models/lyra-portrait.png','own':True,'full':True,'preserveMaterials':True,'nativeFace':True,'swordTip':'LyraSwordTip','swordBone':'RightHand','height':model_height,'hipHeight':.78,'animationScale':.75,'swordRestGrip':[-.79,1.235,0],'swordRestTip':[-.79,1.235,.80],'swordBase':'LyraSwordBase','weaponSource':'KayKit Fantasy Weapons Bits FREE / sword_B / CC0','notes':'Mixamo-named custom rig; no independent cloth/finger simulation; cape follows torso only. Rest coordinates use game Y-up/+Z-forward axes.'}
 (OUT/'lyra-meta.json').write_text(json.dumps(metadata,indent=2));(OUT/'lyra-validation.json').write_text(json.dumps(report,indent=2))
 # Independently decode the exported GLB, then render that decoded mesh.
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -120,6 +182,13 @@ assert 'LyraSwordTip' in arm.data.bones
 report['reimport']={'meshes':len(meshes),'bones':len(arm.data.bones),'finite':all(math.isfinite(c) for o in meshes for v in o.data.vertices for c in v.co),'unweighted':sum(not v.groups for o in meshes for v in o.data.vertices),'color_meshes':[o.name for o in meshes if o.data.color_attributes]}
 print('REIMPORT', report['reimport'],flush=True)
 assert report['reimport']['finite'] and report['reimport']['unweighted']==0 and len(report['reimport']['color_meshes'])>=2
+report['blink_reimport']=[{'mesh':o.name,'keys':list(o.data.shape_keys.key_blocks.keys())} for o in meshes if o.data.shape_keys]
+assert not blink_report or len(report['blink_reimport'])==3, 'Blink targets lost on GLB re-import'
+for o in meshes:
+ if o.data.shape_keys:
+  assert {'BlinkHalf','Blink'}.issubset(o.data.shape_keys.key_blocks.keys())
+  assert all(o.data.shape_keys.key_blocks[n].value==0 for n in ['BlinkHalf','Blink']), 'Reimported blink must start with open eyes'
+  assert all(m.name in {'Warm sculpted lids','Soft umber lashes','Warm lid crease'} for m in o.data.materials), 'Eye geometry must remain fixed'
 (OUT/'lyra-validation.json').write_text(json.dumps(report,indent=2))
 # Studio renders of the exported asset's actual geometry and retained materials.
 scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=24;scene.cycles.use_denoising=True

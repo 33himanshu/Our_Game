@@ -7,7 +7,7 @@ bpy.ops.wm.open_mainfile(filepath=str(OUT/'adventurer.blend'))
 col=bpy.data.collections['Adventurer • independent recreation']
 budget={
     'Warm porcelain skin':4500,'Face skin with blush':18000,'Midnight undersuit':4000,'Deep olive trousers':2800,
-    'Chestnut hair':7000,'Chestnut raised strands':4500,'Deep hair channels':3500,
+    'Chestnut hair':10500,'Chestnut raised strands':4500,'Deep hair channels':3500,
     'Ivory cape':6000,'Scarf highlights':2800,'Honey saddle leather':5500,
     'Dark leather armor':3200,'Leather edge piping':3500,'Antique bronze':4000,
     'Shadow bronze':3000,'Worn steel fittings':4000,'Boot soles':2200,

@@ -19,10 +19,11 @@ existing controls. She walks slightly faster than the standard fighter.
   finish for 36 base damage. Once per match.
 
 The model is an independent screenshot-inspired recreation, not a Meshy download.
-Its 432 KB GLB has about 88,000 triangles. Authored Quaternius sword clips drive
+Its 600 KB GLB has about 87,000 triangles. Authored Quaternius sword clips drive
 her idle, three-cut combo, dash and guard; the KayKit sword follows her right hand.
 The cape follows the torso; the sword hand has a fixed grip rather than finger
-or cloth simulation. Face and iris vertex colors are preserved.
+or cloth simulation. Face, eyelid and iris vertex colors are preserved. Skin eyelids blink over fixed eyes;
+blinking freezes with the fighter during pause and hit-stop.
 
 To rebuild with Blender (tested with 5.3):
 
@@ -46,7 +47,7 @@ tests/lyra_character.py http://127.0.0.1:8821/`.
 
 [Watch the mobile gameplay preview](docs/lyra-gameplay.mp4) or
 [inspect the rigged character](models/lyra-posed.png).
-[Right profile](docs/lyra-profile-right.png) · [Left profile](docs/lyra-profile-left.png).
+[Front face](docs/lyra-face-front.png) · [Right profile](docs/lyra-profile-right.png) · [Left profile](docs/lyra-profile-left.png).
 Both profiles are rendered from the exported game GLB with
 `tools/render_lyra_profile.py`; the complete face is bound to the head.
 

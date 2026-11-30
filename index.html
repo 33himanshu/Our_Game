@@ -330,7 +330,7 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
 <script src="faces.js?v=1795840531"></script>
 <script src="faces_real.js?v=1795767587"></script>
 <script src="models/bodies.js?v=1795840845"></script>
-<script src="models/lyra.js?v=20261130-profile5"></script>
+<script src="models/lyra.js?v=20261130-face6"></script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
@@ -2455,7 +2455,36 @@ function fighterFX(f) {
   if (s !== 'down' && s !== 'ko') f.dusted = false;
 }
 function updateFace(f) {
-  if ((window.MODEL_META[f.key] || {}).nativeFace) return; // Preserve the sculpted face, eyes and head proportions.
+  if ((window.MODEL_META[f.key] || {}).nativeFace) {
+    if (!f.nativeBlink) {
+      const targets = [];
+      f.model.traverse(o => {
+        const d = o.morphTargetDictionary;
+        if (d && Number.isInteger(d.BlinkHalf) && Number.isInteger(d.Blink) && o.morphTargetInfluences) {
+          o.morphTargetInfluences = o.morphTargetInfluences.slice(); // each fighter owns its facial weights
+          o.morphTargetInfluences[d.BlinkHalf] = 0;
+          o.morphTargetInfluences[d.Blink] = 0;
+          targets.push({ o, half: d.BlinkHalf, full: d.Blink });
+        }
+      });
+      f.nativeBlink = { targets, clock: f.cpu ? 1.1 : 0, cycle: 0, weight: 0, intervals: [3.8, 4.35, 3.55, 4.05] };
+    }
+    const b = f.nativeBlink;
+    if (!b.targets.length || poseDT <= 0) return;
+    b.clock += poseDT;
+    let wait = b.intervals[b.cycle % b.intervals.length];
+    while (b.clock >= wait + 0.208) { b.clock -= wait + 0.208; b.cycle++; wait = b.intervals[b.cycle % b.intervals.length]; }
+    const age = b.clock - wait;
+    const weight = age <= 0 ? 0 : age < 0.070 ? smooth(age / 0.070) : age < 0.088 ? 1 : 1 - smooth(clamp((age - 0.088) / 0.120, 0, 1));
+    if (weight !== b.weight) {
+      for (const { o, half, full } of b.targets) {
+        o.morphTargetInfluences[half] = Math.min(weight * 2, (1 - weight) * 2);
+        o.morphTargetInfluences[full] = Math.max(0, weight * 2 - 1);
+      }
+      b.weight = weight;
+    }
+    return; // Native facial geometry changes only through its authored lid morphs.
+  }
   if (!f.faceA) return;
   const s = f.state, E = f.faceA.eyes, now = performance.now() / 1000;
   if (!f.fx) {
@@ -3614,7 +3643,7 @@ function frame(now) {
   }
   if (game) { syncFighter(game.p1); syncFighter(game.p2); if (game.cameo) syncFighter(game.cameo); updateHUD(); }
   else if (hub) [hub.p, ...hub.npcs.map(n => n.f)].forEach(syncFighter);
-  else previews.forEach(f => { f.root.position.set(f.x, 0, 0); f.mixer.update(el); f.guardW = 1; applyPose(f); faceCamera(f); });
+  else previews.forEach(f => { f.root.position.set(f.x, 0, 0); f.mixer.update(el); f.guardW = 1; applyPose(f); faceCamera(f); if ((window.MODEL_META[f.key] || {}).nativeFace) updateFace(f); });
   if (centerTimer > 0 && centerTimer < 1e8 && (centerTimer -= activeEl) <= 0) $('center').textContent = '';
   { const sup = game && (game.p1.state === 'super' || game.p2.state === 'super' || game.cine || (game.dom && game.dom.wall && DOMAIN[game.dom.key].dark)); const lightBlend = 1 - Math.exp(-10 * el); window.__hemi.intensity = lerp(window.__hemi.intensity, sup ? 0.22 : 0.62, lightBlend); window.__key.intensity = lerp(window.__key.intensity, sup ? 0.5 : 1.95, lightBlend); window.__fill.intensity = lerp(window.__fill.intensity, sup ? 0.85 : 1.08, lightBlend); }   // reuse the existing rig; no extra lights or shadow passes on phones
   if (game && window.__rims) [game.p1, game.p2].forEach((f, i) => { const r = window.__rims[i]; r.color.set(f.c.ui); r.position.set(f.x - f.facing * 1.6, 4.2, -3.6); if (r.target) { r.target.position.set(f.x, 1.2, 0); r.target.updateMatrixWorld(); } });      // a thin rim of each fighter's own colour, from behind him

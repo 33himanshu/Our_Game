@@ -10,5 +10,5 @@ s=bpy.context.scene;s.render.engine='CYCLES';s.cycles.samples=20;s.cycles.use_de
 for loc,power in [((-3,-4,5),450),((3,-2,3),300),((0,3,4),350)]:
  bpy.ops.object.light_add(type='AREA',location=loc);o=bpy.context.object;o.data.energy=power;o.data.size=4;o.rotation_euler=(Vector((0,0,1.55))-o.location).to_track_quat('-Z','Y').to_euler()
 bpy.ops.object.camera_add();c=bpy.context.object;s.camera=c;c.data.type='ORTHO';c.data.ortho_scale=.62;s.render.resolution_x=700;s.render.resolution_y=800;s.render.resolution_percentage=100
-for name,loc in [('side-right',(4,-.02,1.58)),('side-left',(-4,-.02,1.58)),('angle',(3,-4,1.58))]:
+for name,loc in [('side-right',(4,-.02,1.58)),('side-left',(-4,-.02,1.58)),('angle',(3,-4,1.58)),('front',(0,-4,1.58))]:
  c.location=loc;c.rotation_euler=(Vector((0,0,1.58))-c.location).to_track_quat('-Z','Y').to_euler();s.render.filepath=str(OUT/(name+'.png'));bpy.ops.render.render(write_still=True)

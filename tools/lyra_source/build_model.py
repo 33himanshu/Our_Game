@@ -26,7 +26,7 @@ skin = material('Warm porcelain skin', (.72,.395,.235), .56)
 earmat = material('Ear and lip warmth', (.52,.205,.12), .6)
 lip = material('Rose peach lips', (.58,.22,.135), .5)
 lipLight = material('Lower lip', (.72,.32,.20), .53)
-hair = material('Chestnut hair', (.070,.028,.013), .55)
+hair = material('Chestnut hair', (.078,.030,.013), .51)
 hairLight = material('Chestnut raised strands', (.105,.043,.019), .5)
 hairDark = material('Deep hair channels', (.059,.022,.010), .55)
 for m in [hair,hairLight,hairDark]:m.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value=.28
@@ -148,7 +148,7 @@ def buckle(name, center,w,h,angle=0):
 # Body and fitted dark clothing.
 loft('Fitted midnight tunic',[(.76,.13,.082,0,0),(.81,.155,.092,0,0),(.91,.118,.078,0,0),(1.02,.128,.086,0,0),(1.13,.167,.104,0,0),(1.23,.182,.09,0,0),(1.28,.17,.072,0,0)],cloth)
 loft('Shaped leather cuirass',[(.86,.126,.085,0,0),(.91,.124,.086,0,0),(1.02,.14,.097,-.002,0),(1.12,.176,.115,-.002,0),(1.22,.182,.1,0,0),(1.265,.15,.075,0,0)],leatherDark)
-limb('Neck',(0,0,1.24),(0,0,1.40),.06,.065,skin)
+limb('Neck',(0,0,1.24),(0,-.008,1.455),.055,.058,skin)
 ring('Dark stand collar',1.32,.071,.064,cloth,.018)
 # Armor panel lines follow the front breastplate.
 for s in [-1,1]:
@@ -263,56 +263,91 @@ uv('Cape clasp bronze center',(.187,-.114,1.295),(.012,.004,.013),gold,20,12)
 # Revised continuous face and integrated eyes.
 exec((OUT/'face_v2.py').read_text(), globals())
 
-# Chestnut scalp shell. Front hairline high, long side/back silhouette.
+# Sculpted hair flows from an offset crown and gathers at the braid-side nape.
+# These broad channels are geometry, not separate painted strands or scalp dots.
 def hair_cap(phi,t):
     front=(1+cos(phi))/2
-    end=2.40-1.80*front**2
+    end=2.35-1.73*front**2
     a=.025+(end-.025)*t
-    ridge=.0007*sin(phi*12+.8*t)*sin(pi*t)
-    return ((.203+ridge)*sin(a)*sin(phi),.014-(.181+ridge)*sin(a)*cos(phi),1.59+(.233+ridge)*cos(a))
-vs=[];fs=[];NP=80;NL=26
+    flow=phi+.44*sin(pi*t)*(1-front)+.24*t*t*sin(phi)
+    envelope=sin(pi*t)**.75
+    ridge=(.0075*((1+cos(11*flow))*.5)**2-.0015)*envelope
+    gather=max(0,(t-.64)/.36)**2*(1-front)
+    x=(.202+ridge)*sin(a)*sin(phi)+.035*(1-t)**3+.058*gather
+    back_flat=.026*(1-front)**2*sin(pi*t)**.5
+    y=.014-(.184-back_flat+ridge)*sin(a)*cos(phi)-.035*gather
+    z=1.59+(.232+ridge*.7)*cos(a)+.012*gather
+    # Keep a skin clearance even where the asymmetric nape pulls inward.
+    if PROFILE[0][0]<z<PROFILE[-1][0]:
+        rx,ry,cy=face_dims(z);rx+=.012;ry+=.012
+        q=(x/rx)**2+((y-cy)/ry)**2
+        if q<1 and q>1e-8:
+            k=q**-.5;x*=k;y=cy+(y-cy)*k
+    return (x,y,z)
+vs=[];fs=[];NP=144;NL=56
 for j in range(NL+1):
     for i in range(NP):vs.append(hair_cap(2*pi*i/NP,j/NL))
 for j in range(NL):
     for i in range(NP):
         a=j*NP+i;b=j*NP+(i+1)%NP;fs.append((a,a+NP,b+NP,b))
 fs.append(tuple(range(NP)))
-o=mesh('Chestnut swept scalp',vs,fs,hair,1)
-m=o.modifiers.new('Hair shell body','SOLIDIFY');m.thickness=.010
-# Long shallow ridges are part of the scalp surface; no intersecting hair tubes.
+o=mesh('Swept crown and gathered back locks',vs,fs,hair,1)
+m=o.modifiers.new('Protective hair shell','SOLIDIFY');m.thickness=.010
 
-# Broad swept locks make the asymmetric fringe, instead of a helmet-like edge.
-def lock(name,pts,widths,depth=.012):
-    verts=[];faces=[]
-    for i,p in enumerate(pts):
-        prev=Vector(pts[max(0,i-1)]);nxt=Vector(pts[min(len(pts)-1,i+1)])
-        v=nxt-prev;n=Vector((-v.z,0,v.x)).normalized()
-        for k in range(9):
-            u=-1+2*k/8
-            q=Vector(p)+n*widths[i]*u/2;q.y-=depth*(1-u*u)*sin(pi*i/(len(pts)-1))**.5;verts.append(q)
-    for i in range(len(pts)-1):
-        for k in range(8):
-            a=i*9+k;faces.append((a,a+1,a+10,a+9))
-    o=mesh(name,verts,faces,hair,2);m=o.modifiers.new('Lock thickness','SOLIDIFY');m.thickness=.009
-    return o
+# Closed, rounded lock volumes. The old open ribbons made hard flange seams.
+def lock(name,pts,widths,depth=.018,facing=(0,-1,0)):
+    centers=[];ww=[]
+    def cat(p0,p1,p2,p3,t):
+        return .5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t)
+    pp=[Vector(p) for p in pts]
+    for i in range(len(pp)-1):
+        for j in range(8):
+            t=j/8;centers.append(cat(pp[max(0,i-1)],pp[i],pp[i+1],pp[min(len(pp)-1,i+2)],t))
+            ww.append(max(.002,cat(widths[max(0,i-1)],widths[i],widths[i+1],widths[min(len(pp)-1,i+2)],t)))
+    centers.append(pp[-1]);ww.append(widths[-1]);verts=[];faces=[];N=16
+    for i,p in enumerate(centers):
+        tangent=(centers[min(i+1,len(centers)-1)]-centers[max(0,i-1)]).normalized()
+        side=tangent.cross(Vector(facing))
+        if side.length<.01:side=tangent.cross(Vector((0,0,1)))
+        side.normalize();out=side.cross(tangent).normalized()
+        thick=max(.0015,depth*(ww[i]/max(widths))**.7)
+        for j in range(N):
+            ang=2*pi*j/N;verts.append(p+side*(ww[i]*.5*cos(ang))+out*(thick*sin(ang)))
+    for i in range(len(centers)-1):
+        for j in range(N):
+            a=i*N+j;b=i*N+(j+1)%N;faces.append((a,a+N,b+N,b))
+    faces.extend([tuple(range(N)),tuple((len(centers)-1)*N+j for j in range(N-1,-1,-1))])
+    return mesh(name,verts,faces,hair,1)
 
-lock('Long swept fringe',[(.065,.002,1.798),(.012,-.135,1.742),(-.085,-.147,1.692),(-.153,-.120,1.615),(-.185,-.085,1.518),(-.166,-.080,1.43),(-.119,-.073,1.391)],[.018,.080,.090,.078,.07,.057,.006],.018)
-lock('Right swept fringe',[(.066,.004,1.800),(.112,-.104,1.742),(.153,-.106,1.684),(.177,-.080,1.637),(.188,-.065,1.585)],[.025,.075,.075,.060,.008],.013)
-lock('Left framing curl',[(-.172,-.061,1.633),(-.199,-.065,1.543),(-.183,-.05,1.447),(-.14,-.034,1.399),(-.115,-.037,1.416)],[.039,.062,.057,.048,.006])
-lock('Braid side gather',[(.176,.022,1.538),(.181,-.01,1.444),(.144,-.07,1.385),(.157,-.11,1.344)],[.062,.066,.06,.045])
-# Three interwoven, tapered braid strands carried over the left shoulder.
+# Broad, shallow clumps overlap the shell; root cross-sections stay buried.
+# Reduced depth keeps the sweep from reading as separate cylindrical pieces.
+lock('Main diagonal fringe',[(.062,.006,1.797),(.012,-.103,1.764),(-.080,-.132,1.696),(-.150,-.111,1.618),(-.182,-.083,1.524),(-.169,-.075,1.443),(-.133,-.063,1.397)],[.010,.080,.092,.080,.066,.045,.003],.012)
+lock('Outer swept temple wave',[(.045,.022,1.799),(-.065,-.070,1.755),(-.148,-.070,1.675),(-.188,-.039,1.580),(-.192,-.029,1.487),(-.173,-.031,1.425),(-.148,-.038,1.405)],[.008,.078,.081,.073,.064,.040,.002],.009)
+# Upper right-side locks follow the cap surface instead of floating above it.
+def cap_lock_point(phi,t):
+    x,y,z=hair_cap(phi,t)
+    # Bury the crown start fully, then let only a shallow crest emerge.
+    # This avoids a near-tangent intersection that produces a bright split seam.
+    root=max(0,1-(t-.22)/.33)**2
+    return (x*.955,.014+(y-.014)*.955,z-.005-.014*root)
+lock('Right parted wave',[cap_lock_point(.2,.22),cap_lock_point(.7,.55),cap_lock_point(1.,.78),cap_lock_point(1.3,.88),cap_lock_point(1.55,.96)],[.003,.058,.061,.046,.003],.008,facing=(1,-.55,0))
+# A single descending gather exits behind the right ear and enters the plait.
+# Its tiny root is inside the cap; no standalone horizontal nape loop remains.
+lock('Braid side gather',[(.171,.047,1.599),(.184,.025,1.545),(.184,-.004,1.482),(.172,-.059,1.413),(.158,-.114,1.351)],[.006,.046,.044,.038,.032],.012,facing=(1,-.5,0))
+# Three continuous rounded plait volumes, with enough depth to read the weave.
+# One material lets the union blend their junctions and avoids a striped zipper.
 for strand in range(3):
     pts=[];rr=[]
-    for j in range(65):
-        t=j/64;a=t*5.5*2*pi+strand*2*pi/3
+    for j in range(81):
+        t=j/80;a=t*4.5*2*pi+strand*2*pi/3
         cx=.157+.016*sin(t*pi);cy=-.115-.043*t;z=1.373-.239*t
-        r=.016*(1-.38*t)
-        pts.append((cx+r*sin(a),cy+.006*cos(2*a),z));rr.append(1-.38*t)
-    tube('Woven braid strand '+str(strand),pts,.017,hair if strand!=1 else hairLight,rr)
+        r=.0175*(1-.38*t)
+        pts.append((cx+r*sin(a),cy+.011*cos(2*a),z));rr.append(1-.38*t)
+    tube('Woven braid volume '+str(strand),pts,.0135,hair,rr)
 ring('Braid tie',1.132,.020,.017,gold,.004,.157,-.158)
-for j in range(7):
-    a=2*pi*j/7
-    tube('Loose braid tassel',[(.158+.011*cos(a),-.158+.01*sin(a),1.133),(.163+.023*cos(a),-.162+.013*sin(a),1.087),(.160+.023*cos(a),-.164+.016*sin(a),1.062+.01*sin(a))],.006,hairLight if j%3==0 else hair,[1,.8,.1])
+for j in range(5):
+    a=2*pi*j/5
+    lock('Braid tapered end '+str(j),[(.158+.010*cos(a),-.158+.008*sin(a),1.133),(.162+.018*cos(a),-.161+.012*sin(a),1.090),(.160+.019*cos(a),-.164+.012*sin(a),1.065+.008*sin(a))],[.012,.014,.002],.005)
 
 # Apply geometry modifiers and convert curves so the GLB has the same shape.
 bpy.ops.object.select_all(action='DESELECT')
@@ -337,7 +372,7 @@ for mat in bpy.data.materials:
         o=bpy.context.object
         rem=o.modifiers.new('Seamless hair clumps','REMESH');rem.mode='VOXEL';rem.voxel_size=.0018;rem.use_smooth_shade=True
         bpy.ops.object.modifier_apply(modifier=rem.name)
-        sm=o.modifiers.new('Soften hair transitions','SMOOTH');sm.factor=.65;sm.iterations=12
+        sm=o.modifiers.new('Soften hair transitions','SMOOTH');sm.factor=.5;sm.iterations=4
         bpy.ops.object.modifier_apply(modifier=sm.name)
 bpy.ops.object.select_all(action='DESELECT')
 

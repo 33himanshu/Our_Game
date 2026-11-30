@@ -24,28 +24,70 @@
     "RightFoot",
     "RightToeBase"
   ],
-  "vertices": 49444,
-  "triangles": 88142,
+  "vertices": 48608,
+  "triangles": 87147,
   "zero_weight_vertices": 0,
   "max_weight_error": 5.960464477539063e-08,
   "cape_arm_weight_vertices": 0,
   "face_or_eye_nonhead_vertices": 0,
   "color_meshes": [
     "Emerald iris gradient",
-    "Face skin with blush"
+    "Face skin with blush",
+    "Warm sculpted lids"
   ],
-  "bytes": 431540,
+  "bytes": 599960,
   "exported_skins": 1,
-  "color_primitives": 2,
-  "materials": 25,
+  "color_primitives": 3,
+  "materials": 24,
+  "blink_default_weights": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ]
+  ],
   "reimport": {
-    "meshes": 25,
+    "meshes": 24,
     "bones": 24,
     "finite": true,
     "unweighted": 0,
     "color_meshes": [
       "Emerald iris gradient",
-      "Face skin with blush"
+      "Face skin with blush",
+      "Warm sculpted lids"
     ]
-  }
+  },
+  "blink_reimport": [
+    {
+      "mesh": "Soft umber lashes",
+      "keys": [
+        "Basis",
+        "BlinkHalf",
+        "Blink"
+      ]
+    },
+    {
+      "mesh": "Warm lid crease",
+      "keys": [
+        "Basis",
+        "BlinkHalf",
+        "Blink"
+      ]
+    },
+    {
+      "mesh": "Warm sculpted lids",
+      "keys": [
+        "Basis",
+        "BlinkHalf",
+        "Blink"
+      ]
+    }
+  ]
 }
