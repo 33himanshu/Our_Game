@@ -24,7 +24,7 @@ async def main():
     const rates=[30,60,120].map(hz=>{q.resetFighter(f,-1,1);f.state='walk';f.vx=2;f.walkU=0;f.locoW=0;f.anim=0;f.root.rotation.y=0;const mt=f.mixer.time;
       for(let n=0;n<hz;n++){q.setDT(1/hz);f.t=(n+1)/hz;f.anim=f.t*60;q.syncFighter(f)}
       return {hz,walkU:f.walkU,mixer:f.mixer.time-mt,loco:f.locoW,yaw:f.root.rotation.y};});
-    const snap=()=>JSON.stringify({mixer:f.mixer.time,walk:f.walkU,pos:f.root.position.toArray(),rot:f.root.quaternion.toArray(),bones:Object.values(f.bones).map(b=>b.quaternion.toArray())});
+    const snap=()=>JSON.stringify({mixer:f.mixer.time,walk:f.walkU,pos:f.root.position.toArray(),rot:f.root.quaternion.toArray(),bones:Object.values(f.bones).map(b=>[...b.quaternion.toArray(),...b.scale.toArray()])});
     const before=snap();g.paused=true;for(let n=0;n<60;n++)q.syncFighter(f);const pause=before===snap();g.paused=false;g.hitstop=.15;const hitBefore=snap();for(let n=0;n<60;n++)q.syncFighter(f);const hitstop=hitBefore===snap();
     f.state='hit';f.t=0;q.syncFighter(f);const contactApplied=hitBefore!==snap();const contact=snap();for(let n=0;n<60;n++)q.syncFighter(f);const contactFrozen=contact===snap();
     f.flash=.12;q.syncFighter(f);const flashBefore=JSON.stringify(f.mats.map(m=>[m.emissive.getHex(),m.emissiveIntensity]));f.flash=0;q.syncFighter(f);const flashDecays=flashBefore!==JSON.stringify(f.mats.map(m=>[m.emissive.getHex(),m.emissiveIntensity]));

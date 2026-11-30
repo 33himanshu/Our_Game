@@ -2078,11 +2078,11 @@ function syncFighter(f) {
     applyPose(f);
   }
   // red flash on the photo head when hit
-  if (f.head) { const face = f.head.children[1].material; face.color.set(f.flash > 0 ? '#ff7070' : '#ffffff'); faceCamera(f); }
+  if (f.head) { const face = f.head.children[1].material; face.color.set(f.flash > 0 ? '#ff7070' : '#ffffff'); if (!holdPose) faceCamera(f); }
   if (f.full) f.mats.forEach(m => { m.emissive.set('#ffffff'); m.emissiveIntensity = f.flash > 0.06 ? 0.45 : (f.emI ? f.emI * 0.4 : (f.emBase ?? (LOOK ? 0 : 0.12))); });
   if (f.tmats) f.tmats.forEach(m => m.emissive.set(f.flash > 0 ? '#5a1414' : '#000000'));
   else if (f.real) f.mats.forEach(m => { m.emissive.set(f.flash > 0.06 ? '#ffffff' : '#000000'); m.emissiveIntensity = f.flash > 0.06 ? 0.35 : 0; });
-  updateFace(f); if (!holdPose) fighterFX(f);
+  if (!holdPose) { updateFace(f); fighterFX(f); }
 }
 
 // the photo head always turns toward the camera (like the reference games), with a little tilt for hits and falls
