@@ -8,13 +8,16 @@ Fighters: **Himanshu**, **Aman**, **Charan**, **Big Vegas**, **Ortiz**, and **Ly
 
 Lyra carries a broad steel sword with a wrapped grip and keeps her white cape, chestnut braid,
 and green eyes. SLASH/J performs sword cuts; kicks, grabs and movement use the
-existing controls. She walks slightly faster than the standard fighter.
+existing controls. She walks slightly faster than the standard fighter. Her three
+confirmed sword cuts deal 6/7/11 base damage, with longer reach and slightly
+slower startup than ordinary punches. Buffer the next cut during a swing;
+a missed slash keeps its full active window before the follow-up starts.
 
 - **Gale Step** (SUPER/L): a brief windup, then a short dash into one 24-damage
   sword strike. It can be blocked and misses outside its reach.
 - **Emerald Tempest** (DOMAIN/O): a 6.6-second wind arena. Its opening Riposte
   counters the first frontal strike for 18 damage; grabs beat the opening.
-  Five marked wind strikes deal 24 total damage if all hit. Dodge the rings,
+  Five marked wind strikes deal 44 total damage if all hit. Dodge the rings,
   hold back to reduce damage, or parry three strikes to break the arena.
   Both fighters regain normal control after the opening. Once per round;
   opponents can answer with a domain clash.
@@ -57,7 +60,7 @@ Both profiles are rendered from the exported game GLB with
 
 ## Play it
 
-Online game: **https://33himanshu.github.io/Our_Game/?v=2026.11.30.2**.
+Online game: **https://33himanshu.github.io/Our_Game/?v=2026.11.30.3**.
 Friend matches verify both players have the same version before starting. Choose **PLAY WITH A
 FRIEND**, open a room, and send its link to your friend. Online rooms use the
 Cloudflare relay configured in `relay.json`; the owner's laptop can be off.
