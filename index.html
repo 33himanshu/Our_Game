@@ -3161,7 +3161,9 @@ function relayConn(code, role, onReady, onOpen, onNoRoom, onFail) {
   ws.onerror = () => {};
   return c;
 }
-function roomMsg(code, base) { const link = base.replace(/\/$/, '') + (base.includes('trycloudflare') ? '/' : location.pathname.replace(/[^\/]*$/, '')) + '?room=' + code;
+function roomMsg(code, base) { const invite = new URL(base);
+  if (invite.pathname === '/' && !invite.hostname.endsWith('.trycloudflare.com')) invite.pathname = location.pathname.replace(/[^\/]*$/, '');
+  invite.search = new URLSearchParams({ room: code }).toString(); invite.hash = ''; const link = invite.href;
   $('netMsg').innerHTML = 'ROOM CODE: <b style="font-size:44px;letter-spacing:6px;color:#fff">' + code + '</b><br>Send your friend this link:<br><span id="roomLink" style="color:#fff;user-select:all;-webkit-user-select:all;word-break:break-all">' + link + '</span><br><button id="copyLink" style="margin-top:8px">COPY LINK</button><br>Waiting for your friend…';
   $('copyLink').onclick = () => { try { navigator.clipboard.writeText(link); $('copyLink').textContent = 'COPIED'; } catch (e) {} }; }
 function hostRoom() { RELAY_READY.then(hostRoom0); }
