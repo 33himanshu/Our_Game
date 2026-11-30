@@ -12,9 +12,12 @@ existing controls. She walks slightly faster than the standard fighter.
 
 - **Gale Step** (SUPER/L): a brief windup, then a short dash into one 24-damage
   sword strike. It can be blocked and misses outside its reach.
-- **Riposte** (DOMAIN/O): a one-second counter stance. It parries the first
-  frontal strike and returns an 18-damage cut nearby; grabs beat it. Once per
-  round, with the existing domain clash available to the opponent.
+- **Emerald Tempest** (DOMAIN/O): a 6.6-second wind arena. Its opening Riposte
+  counters the first frontal strike for 18 damage; grabs beat the opening.
+  Five marked wind strikes deal 24 total damage if all hit. Dodge the rings,
+  hold back to reduce damage, or parry three strikes to break the arena.
+  Both fighters regain normal control after the opening. Once per round;
+  opponents can answer with a domain clash.
 - **Skyfall** (ULT/U): a launcher, three airborne sword cuts, and a grounded
   finish for 36 base damage. Once per match.
 
@@ -45,7 +48,8 @@ Run the game on a local relay server, then check desktop, phone controls and
 two-player selection with `uv run --python 3.12 --with playwright python
 tests/lyra_character.py http://127.0.0.1:8821/`.
 
-[Watch the mobile gameplay preview](docs/lyra-gameplay.mp4) or
+[View Emerald Tempest](docs/lyra-domain.png) or
+[watch the mobile gameplay preview](docs/lyra-gameplay.mp4) or
 [inspect the rigged character](models/lyra-posed.png).
 [Front face](docs/lyra-face-front.png) · [Right profile](docs/lyra-profile-right.png) · [Left profile](docs/lyra-profile-left.png).
 Both profiles are rendered from the exported game GLB with
@@ -53,7 +57,8 @@ Both profiles are rendered from the exported game GLB with
 
 ## Play it
 
-Online game: **https://33himanshu.github.io/Our_Game/**. Choose **PLAY WITH A
+Online game: **https://33himanshu.github.io/Our_Game/?v=2026.11.30.2**.
+Friend matches verify both players have the same version before starting. Choose **PLAY WITH A
 FRIEND**, open a room, and send its link to your friend. Online rooms use the
 Cloudflare relay configured in `relay.json`; the owner's laptop can be off.
 See [relay deployment and tests](server/cloudflare/README.md).

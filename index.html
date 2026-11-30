@@ -421,7 +421,7 @@ const CHARS = {
 CHARS.lyra = {
   name: 'LYRA', ui: '#59d9a0', pitch: 1.1, rate: 1.0, superName: 'GALE STEP', ownHands: true,
   catch: '"Follow the wind."', superDesc: 'Super: a fast, close-range dash slash', build: 1.0, team: 'The Emerald Ranger',
-  superLong: 'GALE STEP winds up, then dashes into one sword strike. Block it or stay beyond her reach. RIPOSTE counters the first frontal strike for one second; grabs beat it. SKYFALL launches the opponent into three airborne cuts and a grounded finish.',
+  superLong: 'GALE STEP winds up, then dashes into one sword strike. Block it or stay beyond her reach. EMERALD TEMPEST opens with a one-second RIPOSTE counter, then fills the arena with five marked wind strikes. Move out of the rings or block; grabs beat the opening counter. SKYFALL launches the opponent into three airborne cuts and a grounded finish.',
   outfit: { top: '#226e53', pants: '#283e36', shoe: '#493c2f', sole: '#b4a885', skin: '#d4a17e' },
   lines: { start: L('Follow the wind.', 'Follow the wind.'), super: L('Gale Step!', 'Gale Step!'), win: L('One clean opening.', 'One clean opening.'), lose: L('Even the wind must rest.', 'Even the wind must rest.'), taunt: [L('Try to keep up.', 'Try to keep up.')], hit: [L('Still standing.', 'Still standing.')] }
 };
@@ -1594,7 +1594,14 @@ function update(f, o, inp) {
   if (f.state === 'hit') { f.vx *= 0.88; if ((f.stun -= DT) <= 0) { f.state = 'idle'; f.t = 0; f.chain = ''; } }
   else if (f.state === 'atk') {
     const mv = f.move;
-    if (inp.punch) f.buf = { k: 'P', t: 0.25 }; if (inp.kick) f.buf = { k: 'K', t: 0.25 };
+    // Lyra's longer anticipation can outlast the normal buffer when tired.
+    // Preserve a valid chain press until its cancel window opens, including slow swings.
+    const bufferedKey = inp.kick ? 'K' : inp.punch ? 'P' : null;
+    if (bufferedKey) {
+      const ttl = f.key === 'lyra' && !mv.special && CHAIN[f.chain]?.[bufferedKey]
+        ? Math.max(0.25, (mv.a + 0.04 - f.t) / (f.tired ? 0.58 : 1) + 2 * DT) : 0.25;
+      f.buf = { k: bufferedKey, t: ttl };
+    }
     const next = f.buf && f.t > mv.a + 0.04 && !mv.special && CHAIN[f.chain] && CHAIN[f.chain][f.buf.k];
     if (next) { f.chain += f.buf.k; startMove(f, next); physics(f); return; }
     if (f.t >= mv.dur && (grounded || !mv.air)) { f.state = 'idle'; f.t = 0; f.chain = ''; }
@@ -1955,7 +1962,7 @@ function superStep(f, o) {
       const gap = (o.x - f.x) * dir, travel = Math.max(0, Math.min(12 * DT, 2.8 - (f.galeTravel || 0), gap - 0.7));
       const previous = f.x; f.x = clamp(f.x + dir * travel, -ARENA_X, ARENA_X); f.galeTravel = (f.galeTravel || 0) + Math.abs(f.x - previous);
       const reach = (o.x - f.x) * dir;
-      if (f.t >= 0.24 && reach > 0 && reach <= 1.2 && Math.abs(o.y - f.y) < 1.0) {
+      if (f.t >= 0.33 && reach > 0 && reach <= 1.2 && Math.abs(o.y - f.y) < 1.0) {
         f.fired.contact = true;
         hit(f, o, 24, 2.2, { super: true, name: 'GALE STEP' });
       }
@@ -2520,7 +2527,7 @@ function updateFace(f) {
 }
 // ---------------------------------------------------------------- domain expansions: each fighter's own world, with a summon
 const DOMAIN = {
-  lyra: { name: 'RIPOSTE', tint: '#69e6ae', floor: '#04110d', line: '#4bc78b', hemi: '#96c9b3', wa: '#03150d', wb: '#52c28d', wo: 0.38 },
+  lyra: { name: 'EMERALD TEMPEST', tint: '#69e6ae', floor: '#04110d', line: '#4bc78b', hemi: '#96c9b3', wa: '#03150d', wb: '#52c28d', wo: 0.38 },
   himanshu: { name: 'FINAL QC TRIBUNAL', tint: '#ff2a1f', floor: '#070102', line: '#c1121f', dark: true, hemi: '#58b4e6', wa: '#01080f', wb: '#3fd4ff', wo: 0.45 },
   aman:     { name: 'COSINE VOID', tint: '#d9ffe6', floor: '#020403', line: '#9dffc4', maho: true, hemi: '#8fa89a', wa: '#010302', wb: '#c8ffe0', wo: 0.45 },
   big_vegas: { name: 'THE CASINO', tint: '#f0c050', floor: '#0a0702', line: '#e8b730', hemi: '#8a7a5a', wa: '#050402', wb: '#e8b730', wo: 0.45, casino: true },
@@ -2528,11 +2535,17 @@ const DOMAIN = {
   charan:   { name: 'GALTI NAGAR', tint: '#b49cff', floor: '#05021a', line: '#8f6bff', hands: true, hemi: '#6f5ad0', wa: '#04021a', wb: '#8f6bff', wo: 0.5 },
 };
 const _domTex = {};
+const LYRA_DOM_STR = [1.8, 2.8, 3.8, 4.8, 5.8], LYRA_DOM_END = 6.6;
 const DOM_SIGN = 0.8, DOM_STR = [2.0, 3.45, 4.9, 6.3, 7.7], DOM_MARK = 0.55, DOM_END = 8.5;      // 28 Nov: nobody is held; the owner makes the sign (cannot be hit), then both fight on while the summon strikes 5 marked spots
 function domainTex(key) {
   if (_domTex[key]) return _domTex[key];
   const t = canvasTex(1024, 512, (g, w, h) => {
-    if (key === 'himanshu') {            // black space, a band of red cloud across the top, a faint cold glow at the horizon
+    if (key === 'lyra') {
+      const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#061d25'); sky.addColorStop(.6, '#123a37'); sky.addColorStop(1, '#081e22'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#bee7d1'; g.beginPath(); g.arc(w*.66, h*.58, 24, 0, Math.PI*2); g.fill();
+      for (let i=0;i<24;i++) { if(i>=14&&i<=16)continue; const x=i*47-30, y=h*(.42+(i%5)*.055), tall=h-y; g.fillStyle=i%2?'#092d2a':'#071f24'; g.beginPath(); g.moveTo(x,y); for(let k=1;k<=4;k++){g.lineTo(x+9+k*7,y+tall*k/5);g.lineTo(x+3+k*3,y+tall*k/5);} g.lineTo(x+38,h);g.lineTo(x-38,h);for(let k=4;k>=1;k--){g.lineTo(x-3-k*3,y+tall*k/5);g.lineTo(x-9-k*7,y+tall*k/5);}g.closePath();g.fill(); }
+      for (let i=0;i<8;i++) { g.strokeStyle=i%2?'#58a99b':'#8bcab5'; g.globalAlpha=.22; g.lineWidth=2; g.beginPath(); g.moveTo(-30,70+i*49); g.bezierCurveTo(w*.3,-40+i*52,w*.6,190+i*34,w+30,60+i*48); g.stroke(); } g.globalAlpha=1;
+    } else if (key === 'himanshu') {            // black space, a band of red cloud across the top, a faint cold glow at the horizon
       g.fillStyle = '#020104'; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 150; i++) { const x = (i * 173.3) % w, y = 205 + ((i * 97.1) % 150) * (0.5 + 0.5 * Math.sin(i)), r = 40 + (i * 37) % 90; const gr = g.createRadialGradient(x, y, 0, x, y, r); const a = 0.09 + ((i * 13) % 10) / 34; gr.addColorStop(0, `rgba(${150 + (i % 5) * 20},${6 + (i % 3) * 6},${14 + (i % 4) * 5},${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); if (x < r) g.fillRect(x - r + w, y - r, r * 2, r * 2); }
       for (let i = 0; i < 40; i++) { const x = (i * 311.7) % w, y = 215 + (i * 53) % 130, r = 18 + (i * 29) % 40; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,0.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
@@ -2558,7 +2571,7 @@ function domainTex(key) {
       g.globalAlpha = 1; for (let x = -60; x < w; x += 60) { g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(x, h); g.lineTo(x + 30, h - 56); g.lineTo(x + 60, h - 56); g.lineTo(x + 30, h); g.fill(); } g.fillStyle = '#0a0a0a'; g.fillRect(0, h - 60, w, 4);
     }
   });
-  t.wrapS = THREE.RepeatWrapping; t.repeat.set(3, 1); return _domTex[key] = t;
+  t.wrapS = THREE.RepeatWrapping; t.repeat.set(key === 'lyra' ? 1 : 3, 1); return _domTex[key] = t;
 }
 const _sealTex = {};
 function sealTex(key) {
@@ -2751,23 +2764,50 @@ function lyraParry(att, def, opts) {
   return true;
 }
 function lyraDomainStep(G, d, host) {
-  const { f, o } = d; d.t += DT;
-  if (G.phase !== 'fight' || (host && !['domain', 'riposte'].includes(f.state)) || (!host && d.t > 0.15 && !f.inDom)) { domainEnd(G, true); return false; }
-  if (!d.guard) { d.guard = windBlade('#a5f5d5'); d.guard.scale.setScalar(0.8); scene.add(d.guard); d.objs.push(d.guard); }
-  d.guard.position.set(f.x + f.facing * 0.28, f.y + 1.1, 0.3); d.guard.rotation.z = f.facing > 0 ? 0 : Math.PI;
-  d.guard.material.opacity = f.state === 'riposte' ? Math.max(0, 0.65 - f.t) : 0.35 + 0.15 * Math.sin(d.t * 9);
+  const { f, o } = d, t = (d.t += DT), D = DOMAIN.lyra;
+  const once = (key, at) => { if (t >= at && !d.fired[key]) { d.fired[key] = true; return true; } return false; };
+  if (G.phase !== 'fight' || d.breakNow || (host && t < 1 && !d.fired.counter && !['domain','riposte'].includes(f.state)) || (!host && t > .2 && !f.inDom)) { domainEnd(G, true); return false; }
+  if (!d.guard) { d.guard = windBlade('#c8ffe9'); d.guard.scale.setScalar(.8); scene.add(d.guard); d.objs.push(d.guard); }
+  d.guard.position.set(f.x + f.facing*.28, f.y+1.1, .3); d.guard.rotation.z = f.facing > 0 ? 0 : Math.PI;
+  d.guard.material.opacity = t < 1 ? .3+.15*Math.sin(t*9) : 0;
+  if (once('arena', .25)) {
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(18,8), new THREE.MeshBasicMaterial({map:domainTex('lyra'),side:THREE.DoubleSide,transparent:true,opacity:0}));
+    wall.position.set(d.cx,3.5,-5.5); d.wall=wall;
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(6.4,PHONE?32:48), waterMat(D)); floor.rotation.x=-Math.PI/2; floor.position.set(d.cx,.014,4.7); floor.renderOrder=1; d.floor=floor;
+    d.rings=[1.2,2.1,3.2].map(r=>{ const m=new THREE.Mesh(new THREE.RingGeometry(r,r+.035,PHONE?40:64),new THREE.MeshBasicMaterial({color:'#92edc8',transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(d.cx,.04,0);return m; });
+    d.winds=Array.from({length:PHONE?5:8},(_,i)=>{const m=windBlade(i%2?'#70cbb5':'#d3ffdf');m.scale.set(2.8+i*.25,.24,1);m.renderOrder=2;return m;});
+    [wall,floor,...d.rings,...d.winds].forEach(m=>{m.userData.own=true;scene.add(m);d.objs.push(m);});
+    stageShow(false);d.hidArena=true;fxRing(f.x,.05,0,D.tint,.4,.5,6,'y');sfx('whoosh');
+  }
+  if (d.wall) {
+    const fade=smooth(clamp((t-.25)/.6,0,1))*smooth(clamp((LYRA_DOM_END-t)/.6,0,1));
+    d.wall.material.opacity=fade;
+    d.floor.material.uniforms.uT.value=t;d.floor.material.uniforms.uG.value=.65*fade;d.floor.material.uniforms.uO.value=.5*fade;
+    d.rings.forEach((m,i)=>{m.material.opacity=(.22+.1*Math.sin(t*2+i))*fade;m.rotation.z=t*(i%2?.3:-.2);});
+    d.winds.forEach((m,i)=>{const a=t*(.5+i*.05)+i*2.4;m.position.set(d.cx+Math.cos(a)*(2.4+i*.17),1.4+(i%3)*.65+Math.sin(a)*.2,-1.4+Math.sin(a)*.7);m.rotation.set(.25,0,.15*Math.sin(a));m.material.opacity=.12*fade;});
+  }
   if (f.state === 'riposte') {
-    if (host && f.t >= 0.05 && f.t < 0.20) {
-      const travel = Math.max(0, Math.min(12 * DT, 1.8 - (d.counterTravel || 0), (o.x - f.x) * f.facing - 0.7));
-      const previous = f.x; f.x = clamp(f.x + f.facing * travel, -ARENA_X, ARENA_X); d.counterTravel = (d.counterTravel || 0) + Math.abs(f.x - previous);
+    if (host && f.t >= .05 && f.t < .20) {
+      const travel=Math.max(0,Math.min(12*DT,1.8-(d.counterTravel||0),(o.x-f.x)*f.facing-.7)),previous=f.x;
+      f.x=clamp(f.x+f.facing*travel,-ARENA_X,ARENA_X);d.counterTravel=(d.counterTravel||0)+Math.abs(f.x-previous);
     }
-    if (host && f.t >= 0.20 && !d.fired.returnCut) {
-      d.fired.returnCut = true;
-      const reach = (o.x - f.x) * f.facing;
-      if (reach > 0 && reach <= 1.35 && Math.abs(o.y - f.y) < 1.1) hit(f, o, 18, 2.0, { super: true, unblock: true, name: 'RIPOSTE' });
+    if (host && f.t >= .20 && !d.fired.returnCut) {
+      d.fired.returnCut=true;const reach=(o.x-f.x)*f.facing;
+      if(reach>0&&reach<=1.35&&Math.abs(o.y-f.y)<1.1)hit(f,o,18,2,{super:true,unblock:true,name:'RIPOSTE'});
     }
-    if (f.t >= 0.55) domainEnd(G, true);
-  } else if (d.t >= (host ? 1.0 : 1.3)) domainEnd(G, true);
+    if(host&&f.t>=.55){f.state='idle';f.t=0;}
+  } else if (host && t >= 1 && f.state === 'domain') { f.state='idle';f.t=0; }
+  d.soon=LYRA_DOM_STR.some(at=>t>at-DOM_MARK&&t<at+.03);
+  LYRA_DOM_STR.forEach((at,i)=>{
+    if(host&&once('mark'+i,at-DOM_MARK))domMark(i,clamp(o.x,-ARENA_X+.2,ARENA_X-.2));
+    if(host&&once('wind'+i,at)){
+      const lx=d.marks[i],valid=!['down','ko'].includes(o.state)&&o.invT<=0&&Math.abs(o.x-lx)<=.85&&o.y<=.9;
+      domStrikeFx(i,valid?1:0);
+      if(valid)hit(f,o,i===4?8:4,1.1,{super:true,dom:true,name:'TEMPEST CUT'});
+      else floatText(o,'DODGED','#c8ffe9',18);
+    }
+  });
+  if(t>=LYRA_DOM_END)domainEnd(G,true);
   return false;
 }
 function startDomain(f, o) {
@@ -2776,10 +2816,10 @@ function startDomain(f, o) {
   const D = DOMAIN[f.key], isGuest = net && net.role === 'guest';
   if (!isGuest) { f.inDom = 1; f.domUsed = true; f.meter = 0; f.state = 'domain'; f.t = 0; f.vx = 0; f.invT = f.key === 'lyra' ? 0 : DOM_SIGN; }
   game.dom = { f, o, t: 0, key: f.key, objs: [], fired: {}, marks: {}, cx: clamp((f.x + o.x) / 2, -2.2, 2.2) };
-  game.cine = { f, t: DOM_SIGN }; sfx(f.key === 'lyra' ? 'block' : 'domain'); say(f, f.key === 'lyra' ? L('Riposte!', 'Riposte!') : f.c.lines.super);
+  game.cine = { f, t: DOM_SIGN }; sfx(f.key === 'lyra' ? 'block' : 'domain'); say(f, f.key === 'lyra' ? L('Emerald Tempest!', 'Emerald Tempest!') : f.c.lines.super);
   if (!isGuest && o.meter >= 100 && !o.domUsed) { if (!net && o.cpu) { if (!window.__cpuOff && Math.random() < { easy: 0.35, normal: 0.6, hard: 0.9 }[diff]) game.dom.clashAt = 0.6; } else floatText(o, COARSE ? 'TAP DOMAIN: CLASH!' : 'PRESS O: CLASH!', '#ffe08a', 24); }   // the other fighter may answer with his own domain
-  if (f.key === 'lyra') { game.cine = null; floatText(f, 'RIPOSTE · COUNTER', D.tint, 22); return; }
-  { const c = $('cut'); c.classList.add('hidden'); void c.offsetWidth; c.style.setProperty('--cc', D.tint); $('cutImg').src = window.FACE_PORTRAIT[f.key]; $('cutName').textContent = D.name; $('cutSub').textContent = 'DOMAIN EXPANSION'; c.classList.remove('hidden'); fitCut(); setTimeout(() => c.classList.add('hidden'), 1500); }
+  if (f.key === 'lyra') { game.cine = null; floatText(f, 'RIPOSTE · COUNTER READY', D.tint, 20); }
+  { const c = $('cut'); c.classList.add('hidden'); void c.offsetWidth; c.style.setProperty('--cc', D.tint); $('cutImg').src = window.FACE_PORTRAIT[f.key]; $('cutName').textContent = D.name; $('cutSub').textContent = 'DOMAIN EXPANSION'; c.classList.remove('hidden'); fitCut(); setTimeout(() => c.classList.add('hidden'), f.key === 'lyra' ? 550 : 1500); }
 }
 function domainEnd(G, quiet) {
   const d = G.dom; if (!d) return; G.dom = null;
@@ -2812,6 +2852,13 @@ function domStrikeFx(i, res) {                                     // what every
   if (netGate(['dsx', i, res])) return;
   const d = game && game.dom; if (!d) return;
   const D = DOMAIN[d.key], last = i === DOM_STR.length - 1, lx = d.marks[i] ?? d.o.x, col = new THREE.Color(D.tint).lerp(new THREE.Color('#ffffff'), 0.3), body = new THREE.Vector3(res ? d.o.x : lx, 1.15, 0.5);
+  if (d.key === 'lyra') {
+    const cut=windBlade(i%2?'#dffff0':D.tint);cut.scale.setScalar(last?1.5:1.1);cut.rotation.z=(i%2?-1:1)*.7;
+    PFX(cut,new THREE.Vector3(lx,1.05,.4),new THREE.Vector3(i%2?-1.8:1.8,.2,0),.25,{fade:true});
+    fxRing(lx,.05,0,D.tint,.35,.3,3,'y');sfx('blade');
+    if(res){hitSpark(lx,1.1,d.f.facing,1,0);sfx('bladeHit');game.shake=Math.max(game.shake,.10);}
+    return;
+  }
   flip('dust', lx, 0.5, 0.25, last ? 2.6 : 1.8, { col: '#d9d1c4', op: 0.42, dur: 0.95, grow: 0.6 });
   for (let k = 0; k < (last ? 28 : 16); k++) { const a = Math.PI * (0.15 + Math.random() * 0.7), sp = 3 + Math.random() * 4; PFX(glowSprite(k % 3 ? '#ffd9a0' : '#ffffff', 0.06 + Math.random() * 0.05), new THREE.Vector3(lx, 0.15, 0.2), new THREE.Vector3(Math.cos(a) * sp, Math.sin(a) * sp, (Math.random() - .5) * 2), 0.6, { g: 14 }); }
   fxRing(lx, 0.05, 0, '#d8d8d8', 0.3, 0.35, last ? 9 : 6, 'y');
@@ -3135,7 +3182,7 @@ function updateHUD() {
     { const mw = Math.round(f.meter) + '%', mb = $('mb' + i); if (mb._w !== mw) { mb._w = mw; mb.style.width = mw; } } $('mt' + i).classList.toggle('full', f.meter >= 100);
     { const sv = Math.round(Math.max(0, f.stam ?? 100)), sb = $('sb' + i); if (sb._w !== sv) { sb._w = sv; sb.style.width = sv + '%'; } $('st' + i).classList.toggle('low', sv < 26); }
     let rdT = f.meter >= 100 ? ((f.cpu || COARSE) ? 'SUPER READY' : 'SUPER (L)' + (f.domUsed ? '' : '  ·  DOMAIN (O)') + ((G.ultUsed && G.ultUsed[i]) ? '' : '  ·  ULTIMATE (U)')) : '';
-    if (G.dom && G.dom.f === f) rdT = 'DOMAIN  ' + Math.max(0, Math.ceil((G.dom.key === 'himanshu' ? 1.95 : 1.6) + 10.6 + 0.75 - G.dom.t)) + 's';
+    if (G.dom && G.dom.f === f) rdT = 'DOMAIN  ' + Math.max(0, Math.ceil((G.dom.key === 'lyra' ? LYRA_DOM_END : DOM_END) - G.dom.t)) + 's';
     setT($('rd' + i), rdT); setC($('dm' + i), 'dm' + (f.domUsed ? ' used' : f.meter >= 100 ? ' on' : ''));
     if (i === ((net && net.role === 'guest') ? 1 : 0) && $('tS')) { $('tS').classList.toggle('on', f.meter >= 100); $('tD').classList.toggle('on', f.meter >= 100 && !f.domUsed); $('tD').classList.toggle('used', !!f.domUsed); if ($('tU')) { const uu = !!(G.ultUsed && G.ultUsed[i]); $('tU').classList.toggle('on', f.meter >= 100 && !uu); $('tU').classList.toggle('used', uu); } }
     setT($('nm' + i), (i ? '★'.repeat(G.wins[1]) + '  ' : '') + f.c.name + '  (' + f.tag + ')' + (i ? '' : '  ' + '★'.repeat(G.wins[0])));
@@ -3422,13 +3469,33 @@ $('tickText').textContent = TICKER.join('      ●      ');
 
 // ================================================================== online: play with a friend (PeerJS room code; the host runs the fight)
 let net = null;
+const GAME_VERSION = '2026.11.30.2';
 const SNAP = ['x', 'y', 'vx', 'vy', 'facing', 'hp', 'meter', 'state', 't', 'moveName', 'chain', 'stun', 'flash', 'tauntCd', 'crouchBlock', 'anim', 'hits', 'air', 'domUsed', 'inDom', 'stam'];
 function netGate(ev) {            // true = do not run locally
   if (!net || !game) return false;
   if (net.role === 'guest') return !net.replay;
   net.ev.push(ev); return false;
 }
-function netSend(m) { try { if (net && net.conn && net.conn.open) net.conn.send(m); } catch (e) {} }
+function netSend(m) { try { if (net && net.conn && net.conn.open && (net.compatible || m.t === 'hello')) net.conn.send(m); } catch (e) {} }
+function netHandshakeClear(session) { clearInterval(session.helloRetry); clearTimeout(session.helloTimeout); }
+function netVersionFail(session) {
+  if (net !== session) return;
+  netHandshakeClear(session); net = null;
+  try { session.conn.close(); session.peer && session.peer.destroy(); } catch (e) {}
+  if (game) toMenu();
+  refreshCards(); refreshPreview(); refreshPause();
+  $('fightBtn').textContent = 'FIGHT!';
+  netStatus('Game versions differ. Both players: refresh the game, then open a new room.');
+  $('netPanel').classList.remove('hidden');
+}
+// Menu refreshes can enable these buttons while a connection is pending.
+// Keep host simulation stopped until the peer has confirmed the same build.
+['fightBtn', 'rematch'].forEach(id => $(id).addEventListener('click', e => {
+  if (net && !net.compatible) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    $('netPanel').classList.remove('hidden');
+  }
+}, true));
 function remoteInput() {
   const r = net.remote, inp = { left: r.left, right: r.right, down: r.down, up: r.up, punch: r.punch, kick: r.kick, grab: r.grab, super: r.super, taunt: r.taunt, domain: r.domain, ult: r.ult };
   r.up = r.punch = r.kick = r.grab = r.super = r.taunt = r.domain = r.ult = false; return inp;
@@ -3484,6 +3551,26 @@ function guestStep() {
 }
 function netStatus(t) { $('netStatus').textContent = t; $('netMsg').textContent = t; $('hostBtn').disabled = false; $('joinBtn').disabled = false; $('codeIn').disabled = false; }
 function netOnData(m) {
+  if (!net || !m || typeof m !== 'object') return;
+  if (m.t === 'hello') {
+    if (m.version !== GAME_VERSION) return netVersionFail(net);
+    if (!m.ack) netSend({ t: 'hello', version: GAME_VERSION, ack: true });
+    if (net.compatible) {
+      // A retried hello may mean the first acknowledgement or pick arrived
+      // before the peer attached its listener (notably the direct fallback).
+      if (!m.ack && !game) netSend({ t: 'pick', side: net.role === 'host' ? 'p1' : 'p2', k: sel[net.role === 'host' ? 'p1' : 'p2'] });
+      return;
+    }
+    net.compatible = true; netHandshakeClear(net);
+    const role = net.role;
+    $('netPanel').classList.add('hidden');
+    netStatus(role === 'host' ? 'FRIEND CONNECTED. Pick your fighter, then press FIGHT.' : 'CONNECTED. Pick your fighter. The host starts the fight.');
+    $('fightBtn').textContent = role === 'host' ? 'FIGHT!' : 'WAITING FOR HOST';
+    picking = role === 'host' ? 'p1' : 'p2'; refreshCards();
+    netSend({ t: 'pick', side: role === 'host' ? 'p1' : 'p2', k: sel[role === 'host' ? 'p1' : 'p2'] });
+    return;
+  }
+  if (!net.compatible) return;
   if (m.t === 'in' && net.role === 'host') { const r = net.remote, i = m.i; r.left = !!i.left; r.right = !!i.right; r.down = !!i.down; ['up', 'punch', 'kick', 'grab', 'super', 'taunt', 'domain', 'ult'].forEach(k => { if (i[k]) r[k] = true; }); }
   else if (m.t === 's' && game) { net.evq.push(...m.ev); if (m.n === undefined || !(m.n < (net.gotN || 0)) || m.n < 5) { net.gotN = m.n || 0; net.last = m; net.fresh = true; } }   // effects always count; an older state arriving late is ignored
   else if (m.t === 'em') emote(m.i ? 1 : 0, m.k | 0, true);
@@ -3494,14 +3581,15 @@ function netOnData(m) {
 }
 function netReady(role, conn) {
   refreshPause();
-  net.conn = conn; net.remote = {}; net.ev = []; net.evq = []; net.last = null; net.gotN = 0; net.sn = 0; net.fresh = false; net.sentT = 0;
-  conn.on('data', netOnData);
-  conn.on('close', () => { net = null; if (game) toMenu(); refreshCards(); refreshPreview(); netStatus('Your friend left the room.'); $('fightBtn').textContent = 'FIGHT!'; });
-  $('netPanel').classList.add('hidden');
-  netStatus(role === 'host' ? 'FRIEND CONNECTED. Pick your fighter, then press FIGHT.' : 'CONNECTED. Pick your fighter. The host starts the fight.');
-  $('fightBtn').textContent = role === 'host' ? 'FIGHT!' : 'WAITING FOR HOST';
-  picking = role === 'host' ? 'p1' : 'p2'; refreshCards();
-  netSend({ t: 'pick', side: role === 'host' ? 'p1' : 'p2', k: sel[role === 'host' ? 'p1' : 'p2'] });
+  const session = net;
+  net.conn = conn; net.compatible = false; net.remote = {}; net.ev = []; net.evq = []; net.last = null; net.gotN = 0; net.sn = 0; net.fresh = false; net.sentT = 0;
+  conn.on('data', m => { if (net === session) netOnData(m); });
+  conn.on('close', () => { netHandshakeClear(session); if (net !== session) return; net = null; if (game) toMenu(); refreshCards(); refreshPreview(); netStatus('Your friend left the room.'); $('fightBtn').textContent = 'FIGHT!'; });
+  netStatus('Checking your friend’s game version…');
+  showFriendPanel(); $('fightBtn').textContent = 'CHECKING VERSION';
+  session.helloRetry = setInterval(() => { if (net === session) netSend({ t: 'hello', version: GAME_VERSION }); }, 500);
+  session.helloTimeout = setTimeout(() => netVersionFail(session), 8000);
+  netSend({ t: 'hello', version: GAME_VERSION });
 }
 // Friend play goes through the game's own server (a relay), so it works on any network; the old direct link is only a fallback.
 let RELAY_HTTP = location.port === '8777' ? 'http://127.0.0.1:8788' : location.origin;
@@ -3538,7 +3626,7 @@ function relayConn(code, role, onReady, onOpen, onNoRoom, onFail) {
 }
 function roomMsg(code, base) { const invite = new URL(base);
   if (invite.pathname === '/' && !invite.hostname.endsWith('.trycloudflare.com')) invite.pathname = location.pathname.replace(/[^\/]*$/, '');
-  invite.search = new URLSearchParams({ room: code }).toString(); invite.hash = ''; const link = invite.href;
+  invite.search = new URLSearchParams({ room: code, v: GAME_VERSION }).toString(); invite.hash = ''; const link = invite.href;
   $('netMsg').innerHTML = 'ROOM CODE: <b style="font-size:44px;letter-spacing:6px;color:#fff">' + code + '</b><br>Send your friend this link:<br><span id="roomLink" style="color:#fff;user-select:all;-webkit-user-select:all;word-break:break-all">' + link + '</span><br><button id="copyLink" style="margin-top:8px">COPY LINK</button><br>Waiting for your friend…';
   $('copyLink').onclick = () => { try { navigator.clipboard.writeText(link); $('copyLink').textContent = 'COPIED'; } catch (e) {} }; }
 function hostRoom() { RELAY_READY.then(hostRoom0); }
@@ -3575,7 +3663,7 @@ function showFriendPanel() {
   // Back only closes this view: an existing room remains available to share.
   const waiting = !!net;
   $('hostBtn').disabled = waiting; $('joinBtn').disabled = waiting; $('codeIn').disabled = waiting;
-  if (net && net.conn && net.conn.open) $('netMsg').textContent = 'FRIEND CONNECTED. Go back to select your fighter.';
+  if (net && net.conn && net.conn.open) $('netMsg').textContent = net.compatible ? 'FRIEND CONNECTED. Go back to select your fighter.' : 'Checking your friend’s game version…';
   $('netPanel').classList.remove('hidden');
 }
 $('friendBtn').addEventListener('click', showFriendPanel);

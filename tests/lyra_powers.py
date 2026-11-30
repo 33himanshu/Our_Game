@@ -70,7 +70,7 @@ async def main():
         assert await page.evaluate('__dbg.game.p2.hp') == 76
         assert all(t['x'] < t['x2'] for t in trace)
         assert max(t['x'] for t in trace)-trace[0]['x'] <= 2.801
-        assert all(t['hp2']==100 for t in trace if t['state']=='super' and t['t']<.2)
+        assert all(t['hp2']==100 for t in trace if t['state']=='super' and t['t']<.33)
         record('GALE STEP: readable windup, one 24-damage hit, capped travel, no crossing')
         await fixture(page,-4,4);await trace_start(page)
         await ui.press(page,'#tS');await super_end(page);trace=await trace_stop(page)
@@ -79,20 +79,31 @@ async def main():
         record('GALE STEP: out-of-range slash whiffs',travel=round(max(t['x'] for t in trace)-trace[0]['x'],3))
         await fixture(page,-.45,.45);await trace_start(page)
         await ui.press(page,'#tD');await page.wait_for_function('!!__dbg.game.dom')
-        await page.wait_for_function('!__dbg.game.dom',timeout=5000);trace=await trace_stop(page)
-        assert await page.evaluate('__dbg.game.p1.hp===100 && __dbg.game.p2.hp===100 && __dbg.game.p1.domUsed && !__dbg.game.p1.inDom && __dbg.game.p1.state==="idle"')
-        assert max(t['domObjects'] for t in trace)==1
+        await page.wait_for_function('!__dbg.game.dom',timeout=10000);trace=await trace_stop(page)
+        assert await page.evaluate('__dbg.game.p1.hp===100 && __dbg.game.p2.hp===76 && __dbg.game.p1.domUsed && !__dbg.game.p1.inDom && __dbg.game.p1.state==="idle"')
+        assert max(t['domObjects'] for t in trace)>=10
+        assert any(t['dom'] and t['state']=='idle' for t in trace)
         await page.evaluate('__dbg.game.p1.meter=100');await page.keyboard.press('o');await page.wait_for_timeout(200)
         assert not await page.evaluate('!!__dbg.game.dom')
-        record('RIPOSTE: no-hit stance expires cleanly, one guard arc, once per round')
+        record('EMERALD TEMPEST: five marked strikes deal24, owner regains control, arena expires, once per round')
         await fixture(page,-.45,.45);await trace_start(page)
         await ui.press(page,'#tD');await page.wait_for_function('!!__dbg.game.dom')
         await page.evaluate('__dbg.startMove(__dbg.game.p2,"jab")')
         await page.wait_for_function('__dbg.game.p1.state==="riposte"')
-        await page.wait_for_function('!__dbg.game.dom',timeout=5000);trace=await trace_stop(page)
-        assert await page.evaluate('__dbg.game.p1.hp===100 && __dbg.game.p2.hp===82')
+        await page.wait_for_function('!__dbg.game.dom',timeout=10000);trace=await trace_stop(page)
+        assert await page.evaluate('__dbg.game.p1.hp===100 && __dbg.game.p2.hp===58')
         assert any(t['state']=='riposte' for t in trace)
-        record('RIPOSTE: first frontal jab parried, single 18-damage return cut, cleanup')
+        record('EMERALD TEMPEST: opening parry returns18 plus24 wind damage, clean expiry')
+        # Each marked location stays fixed: stepping away avoids every wind strike.
+        await fixture(page,-2,1)
+        await ui.press(page,'#tD');await page.wait_for_function('!!__dbg.game.dom')
+        for i in range(5):
+            await page.wait_for_function(f'__dbg.game.dom?.marks[{i}] !== undefined')
+            await page.evaluate('(i)=>{const g=__dbg.game;g.p2.x=g.dom.marks[i]+(i%2?-1.3:1.3);g.p2.vx=0;}',i)
+            await page.wait_for_function(f'__dbg.game.dom?.fired.wind{i}')
+        await page.wait_for_function('!__dbg.game.dom',timeout=10000)
+        assert await page.evaluate('__dbg.game.p2.hp')==100
+        record('EMERALD TEMPEST: all five announced strikes can be dodged')
         await fixture(page,-.4,.4)
         await ui.press(page,'#tD');await page.wait_for_function('!!__dbg.game.dom')
         await page.evaluate('__dbg.startMove(__dbg.game.p2,"grab")')
@@ -135,8 +146,8 @@ async def main():
         await guest.wait_for_function('__dbg.game.p1.inDom===1')
         await ui.press(guest,'#tP');await host.wait_for_function('__dbg.game.p1.state==="riposte"')
         await host.wait_for_function('!__dbg.game.dom');await guest.wait_for_function('!__dbg.game.dom')
-        await guest.wait_for_function('__dbg.game.p2.hp===82')
-        assert await host.evaluate('[__dbg.game.p1.hp,__dbg.game.p2.hp]') == await guest.evaluate('[__dbg.game.p1.hp,__dbg.game.p2.hp]') == [100,82]
+        await guest.wait_for_function('__dbg.game.p2.hp===58')
+        assert await host.evaluate('[__dbg.game.p1.hp,__dbg.game.p2.hp]') == await guest.evaluate('[__dbg.game.p1.hp,__dbg.game.p2.hp]') == [100,58]
         record('Two phones: real guest jab triggers host RIPOSTE and identical health')
         await fixture(host)
         await host.evaluate('__dbg.game.p2.meter=100')
@@ -149,8 +160,8 @@ async def main():
         for _ in range(18):
             if not await host.evaluate('!!__dbg.game.clash'):break
             await host.keyboard.press('j');await host.wait_for_timeout(70)
-        await host.wait_for_function('!__dbg.game.clash && !__dbg.game.dom',timeout=6000)
-        await guest.wait_for_function('!__dbg.game.clashHold && !__dbg.game.dom',timeout=6000)
+        await host.wait_for_function('!__dbg.game.clash && !__dbg.game.dom',timeout=12000)
+        await guest.wait_for_function('!__dbg.game.clashHold && !__dbg.game.dom',timeout=12000)
         assert await host.locator('#clash').is_hidden() and await guest.locator('#clash').is_hidden()
         assert await host.evaluate('__dbg.game.p1.domUsed && __dbg.game.p2.domUsed')
         record('Two phones: RIPOSTE participates in existing domain clash and both overlays clear')
