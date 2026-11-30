@@ -2981,7 +2981,8 @@ function hubBuild() {
 }
 function enterHub() {
   if (game || hub || net) return; hubGroup = hubGroup || hubBuild(); previews.forEach(p => p.dispose()); previews = [];
-  const S0 = wallet(), pool = KEYS.filter(k => k !== sel.p1).sort(() => Math.random() - 0.5), others = [...pool.filter(k => !(S0.beat || {})[k]), ...pool.filter(k => (S0.beat || {})[k])].slice(0, 2), P = new Fighter(sel.p1, 0, 1, false);      // two desks: the ones you have not beaten yet come first P.z = 2.6; P.yaw = Math.PI; P.tag = '';
+  const S0 = wallet(), pool = KEYS.filter(k => k !== sel.p1).sort(() => Math.random() - 0.5), others = [...pool.filter(k => !(S0.beat || {})[k]), ...pool.filter(k => (S0.beat || {})[k])].slice(0, 2), P = new Fighter(sel.p1, 0, 1, false);      // two desks: the ones you have not beaten yet come first
+  P.z = 2.6; P.yaw = Math.PI; P.tag = '';
   const sts = hubGroup.userData.st, npcs = others.map((k, i) => { const s2 = sts.find(q => q.id === 'npc' + i), f = new Fighter(k, s2.x, 1, true); f.z = s2.z - 0.85; f.yaw = 0; f.tag = ''; f.state = 'idle'; s2.key = k; s2.label.material.map.dispose(); const c = textCanvas(CHARS[k].name, { size: 64, bg: null, fg: s2.col === '#7dffb0' ? '#7dffb0' : '#ff8f8f', stroke: '#05060f' }); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; s2.label.material.map = tx; s2.label.scale.set(0.34 * c.width / c.height, 0.34, 1); return { f, key: k }; });
   hub = { p: P, npcs, near: null, t: 0 }; hubGroup.visible = true; stageShow(false); document.body.classList.add('inhub');
   ['menu', 'end', 'hud', 'topbtns'].forEach(id => $(id).classList.add('hidden')); ['hubHud', 'hubExit'].forEach(id => $(id).classList.remove('hidden')); if (hubPrevDiff) { diff = hubPrevDiff; hubPrevDiff = null; } if (hubWatch) { watch = false; hubWatch = false; }
