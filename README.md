@@ -2,11 +2,63 @@
 
 A 3D fighting game about our team, played in the browser on a computer or a phone.
 
-Fighters: **Himanshu** ("bhaiya bhaiya"), **Aman** ("cosine similarity") and **Charan** ("galti ho gayi... of course").
+Fighters: **Himanshu**, **Aman**, **Charan**, **Big Vegas**, **Ortiz**, and **Lyra**, the emerald wind ranger.
+
+## Lyra
+
+Lyra carries a broad steel sword with a wrapped grip and keeps her white cape, chestnut braid,
+and green eyes. SLASH/J performs sword cuts; kicks, grabs and movement use the
+existing controls. She walks slightly faster than the standard fighter.
+
+- **Gale Step** (SUPER/L): a brief windup, then a short dash into one 24-damage
+  sword strike. It can be blocked and misses outside its reach.
+- **Emerald Tempest** (DOMAIN/O): a 6.6-second wind arena. Its opening Riposte
+  counters the first frontal strike for 18 damage; grabs beat the opening.
+  Five marked wind strikes deal 24 total damage if all hit. Dodge the rings,
+  hold back to reduce damage, or parry three strikes to break the arena.
+  Both fighters regain normal control after the opening. Once per round;
+  opponents can answer with a domain clash.
+- **Skyfall** (ULT/U): a launcher, three airborne sword cuts, and a grounded
+  finish for 36 base damage. Once per match.
+
+The model is an independent screenshot-inspired recreation, not a Meshy download.
+Its 600 KB GLB has about 87,000 triangles. Authored Quaternius sword clips drive
+her idle, three-cut combo, dash and guard; the KayKit sword follows her right hand.
+The cape follows the torso; the sword hand has a fixed grip rather than finger
+or cloth simulation. Face, eyelid and iris vertex colors are preserved. Skin eyelids blink over fixed eyes;
+blinking freezes with the fighter during pause and hit-stop.
+
+To rebuild with Blender (tested with 5.3):
+
+```bash
+mkdir -p tools/lyra_source/previews
+blender --background --python tools/lyra_source/build_model.py
+blender --background --python tools/lyra_source/prepare_mobile.py
+blender --background --python tools/rig_lyra.py -- tools/lyra_source/adventurer-mobile.glb
+```
+
+The selected free weapon source and license are included under
+`tools/assets/kaykit-sword/`. To regenerate animation data from the free Quaternius
+Standard packs, see `tools/export_lyra_animation.py`; the shipped clip data includes
+source hashes and credits.
+
+The first two steps create editable source geometry and its reduced export;
+the last creates the rigged game GLB, portrait, posed preview, and validation JSON.
+Run the game on a local relay server, then check desktop, phone controls and
+two-player selection with `uv run --python 3.12 --with playwright python
+tests/lyra_character.py http://127.0.0.1:8821/`.
+
+[View Emerald Tempest](docs/lyra-domain.png) or
+[watch the mobile gameplay preview](docs/lyra-gameplay.mp4) or
+[inspect the rigged character](models/lyra-posed.png).
+[Front face](docs/lyra-face-front.png) · [Right profile](docs/lyra-profile-right.png) · [Left profile](docs/lyra-profile-left.png).
+Both profiles are rendered from the exported game GLB with
+`tools/render_lyra_profile.py`; the complete face is bound to the head.
 
 ## Play it
 
-Online game: **https://33himanshu.github.io/Our_Game/**. Choose **PLAY WITH A
+Online game: **https://33himanshu.github.io/Our_Game/?v=2026.11.30.2**.
+Friend matches verify both players have the same version before starting. Choose **PLAY WITH A
 FRIEND**, open a room, and send its link to your friend. Online rooms use the
 Cloudflare relay configured in `relay.json`; the owner's laptop can be off.
 See [relay deployment and tests](server/cloudflare/README.md).

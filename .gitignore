@@ -6,3 +6,9 @@ __pycache__/
 node_modules/
 .wrangler/
 .dev.vars*
+tools/lyra_source/*.glb
+tools/lyra_source/*.blend*
+tools/lyra_source/*.json
+tools/lyra_source/previews/
+
+tools/lyra_source/*.log

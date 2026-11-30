@@ -8,6 +8,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 ROOT=Path(__file__).resolve().parents[1]
 URL=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8000/').rstrip('/')+'/'
+FIGHTER=sys.argv[2] if len(sys.argv)>2 else 'charan'
 HOOK='''window.__qa={syncFighter,animFor,aWarp,aLen,resetFighter,MOVES,frame,refreshPreview,get previews(){return previews},toMenu,setDT(v){poseDT=v},setLast(v){last=v},getTimers(){return {slowT:game.slowT,cine:game.cine?.t,center: centerTimer}},setCenter(v){centerTimer=v}};'''
 async def main():
  async with async_playwright() as p:
@@ -17,7 +18,7 @@ async def main():
   source=(ROOT/'index.html').read_text().replace('window.__dbg =',HOOK+'\nwindow.__dbg =')
   await page.route(URL,lambda route:route.fulfill(body=source,content_type='text/html'))
   await page.goto(URL);await page.wait_for_function('window.__ready',timeout=120000)
-  await page.locator('.tile[data-k="charan"]').tap();await page.locator('.tile[data-k="aman"]').tap();await page.locator('#fightBtn').tap();await page.wait_for_function('__dbg.game?.phase==="fight"',timeout=60000)
+  await page.locator(f'.tile[data-k="{FIGHTER}"]').tap();await page.locator('.tile[data-k="aman"]').tap();await page.locator('#fightBtn').tap();await page.wait_for_function('__dbg.game?.phase==="fight"',timeout=60000)
   await page.evaluate('requestAnimationFrame=()=>0;window.__cpuOff=true');await page.wait_for_timeout(200)
   result=await page.evaluate('''() => {
     const q=__qa,g=__dbg.game,f=g.p1;g.paused=false;g.hitstop=0;
