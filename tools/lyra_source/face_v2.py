@@ -1,9 +1,10 @@
 """Sculpted ranger face with inset almond eyes, modeled lids and a soft smile."""
 from math import exp, sqrt
 
-# A heart silhouette: broad cheekbones taper into a small rounded pointed chin.
-PROFILE=[(1.367,.008,.019,-.014),(1.382,.042,.052,-.019),
-         (1.408,.084,.085,-.012),(1.448,.126,.117,-.004),
+# A heart silhouette with a forward rounded chin and a distinct jaw/throat angle.
+# Low face ring centres preserve a human profile instead of receding to the neck.
+PROFILE=[(1.367,.008,.019,-.080),(1.382,.042,.052,-.065),
+         (1.408,.084,.085,-.040),(1.448,.126,.117,-.012),
          (1.490,.164,.140,.003),(1.532,.183,.155,.006),
          (1.578,.187,.160,.008),(1.650,.181,.157,.010),
          (1.715,.158,.140,.014),(1.766,.114,.107,.016),
@@ -17,24 +18,25 @@ def face_dims(z):
             return tuple(h0*a[k]+h1*dz*(b[k]-p[k])/(b[0]-p[0])+h2*b[k]+h3*dz*(q[k]-a[k])/(q[0]-a[0]) for k in range(1,4))
     return PROFILE[-1][1:]
 def smile_z(x):
-    return 1.461+.010*(x/.043)**2+.0025*x/.043
+    return 1.475+.010*(x/.043)**2+.0025*x/.043
 
 def face_y(x,z):
     rx,ry,cy=face_dims(z)
     surface=cy-ry*max(0,1-(x/rx)**2)**.46
     # Continuous cheek planes, philtrum, nose bridge and small upturned tip.
-    nose=.014*max(0,1-(x/.019)**2-((z-1.523)/.023)**2)**1.3
-    nose+=.010*exp(-(x/.012)**2-((z-1.551)/.028)**2)
+    nose=.019*max(0,1-(x/.020)**2-((z-1.529)/.021)**2)**1.25
+    nose+=.014*exp(-(x/.012)**2-((z-1.556)/.030)**2)
     nose+=.004*exp(-((abs(x)-.017)/.009)**2-((z-1.511)/.011)**2)
     cheeks=.011*exp(-((abs(x)-.108)/.043)**2-((z-1.525)/.027)**2)
-    socket=.006*exp(-((abs(x)-.076)/.049)**4-((z-1.583)/.032)**4)
+    socket=.009*exp(-((abs(x)-.076)/.049)**4-((z-1.583)/.032)**4)
     brow=.003*exp(-((abs(x)-.082)/.052)**4-((z-1.625)/.019)**2)
-    muzzle=.007*exp(-(x/.043)**2-((z-1.470)/.026)**2)
-    chin=.003*exp(-(x/.033)**2-((z-1.411)/.017)**2)
+    muzzle=.015*exp(-(x/.043)**2-((z-1.482)/.027)**2)
+    lowerface=.010*exp(-(x/.045)**4-((z-1.442)/.030)**4)
+    chin=.009*exp(-(x/.033)**2-((z-1.410)/.021)**2)
     fade=exp(-(abs(x)/.041)**6);seam=smile_z(x)
     lips=fade*(.003*exp(-((z-seam-.003)/.003)**2)+.004*exp(-((z-seam+.005)/.0045)**2))
     crease=.0018*fade*exp(-((z-seam)/.0016)**2)
-    return surface-nose-cheeks-brow-muzzle-chin-lips+socket+crease
+    return surface-nose-cheeks-brow-muzzle-lowerface-chin-lips+socket+crease
 
 faceMat=material('Face skin with blush',(.72,.395,.235),.67)
 principled=faceMat.node_tree.nodes.get('Principled BSDF')
@@ -81,7 +83,7 @@ def eye_bounds(s,x):
 def eye_surface(s,x,z):
     u=(x-s*EX)/EW;v=(z-EZ-TILT*(x-s*EX)*s)/UP
     # A quiet convex cornea embedded in the socket, not a sphere pasted onto it.
-    return face_y(x,z)-.0018-.012*max(0,1-u*u-v*v)
+    return face_y(x,z)-.0018-.006*max(0,1-u*u-v*v)
 def eye_outline(s,a,r=1):
     u=cos(a);x=s*EX+EW*u*r
     h=UP if sin(a)>=0 else LOW

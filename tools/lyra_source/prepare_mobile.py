@@ -32,7 +32,7 @@ scene.cycles.samples=32
 bpy.ops.render.render(write_still=True)
 # Inspect the reduced face too: attractive full-resolution renders alone are not enough.
 cam=scene.camera;scene.render.resolution_x=900;scene.render.resolution_y=1000
-for name,loc,scale in [('mobile-face-front',(0,-6,1.57),.60),('mobile-face-angle',(2.7,-7,1.9),.64)]:
+for name,loc,scale in [('mobile-face-side-right',(6,-.03,1.565),.62),('mobile-face-side-left',(-6,-.03,1.565),.62),('mobile-face-front',(0,-6,1.57),.60),('mobile-face-angle',(2.7,-7,1.9),.64)]:
     cam.location=loc;cam.rotation_euler=(Vector((0,0,1.565))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=scale
     scene.render.filepath=str(OUT/'previews'/f'{name}.png');bpy.ops.render.render(write_still=True)
 report={}

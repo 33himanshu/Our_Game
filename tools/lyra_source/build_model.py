@@ -378,7 +378,7 @@ counts={'mesh_objects':len(character.objects),'vertices':sum(len(o.data.vertices
 (OUT/'model-info.json').write_text(json.dumps(counts,indent=2))
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'adventurer.blend'))
 review = '--review' in sys.argv
-views = [('face-front',(0,-6,1.57),(0,0,1.565),.60),('face-angle',(2.7,-7,1.9),(0,0,1.565),.64)]
+views = [('face-side-right',(6,-.03,1.565),(0,0,1.565),.62),('face-side-left',(-6,-.03,1.565),(0,0,1.565),.62),('face-front',(0,-6,1.57),(0,0,1.565),.60),('face-angle',(2.7,-7,1.9),(0,0,1.565),.64)]
 if not review: views = [('three-quarter',(2.7,-6,2.45),(0,0,.95),2.23),('front',(0,-6,1.45),(0,0,.95),2.23),('back',(0,6,1.55),(0,0,.95),2.23),('side',(6,0,1.45),(0,0,.95),2.23)] + views
 if review:
     scene.render.resolution_x=900;scene.render.resolution_y=1000;scene.cycles.samples=32

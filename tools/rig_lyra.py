@@ -41,6 +41,8 @@ def torso(z):
  return blend('Spine1','Spine2',smooth(1.10,1.23,z))
 def weights(o,v):
  x,y,z=v;ax=abs(x);sd='Left' if x>=0 else 'Right';name=o.name.lower()
+ # The complete sculpted face, including the low chin, follows the head.
+ if 'face skin' in name or any(n in name for n in ['sclera','eye white','iris','lashes','lids','smile']):return {'Head':1}
  # Cape/cowl/seams never inherit arm weights even where they overlap shoulders.
  if 'cape' in name or 'scarf' in name:
   return blend('Hips','Spine2',.70+.30*smooth(.74,1.28,z)) if y>.065 else {'Spine2':1}
@@ -93,14 +95,14 @@ for o in meshes:
  if 'KayKit' not in o.name:
   for p in o.data.polygons:p.use_smooth=True
 # Validate authoring weights before export; all source material/color layers preserved.
-report={'source':SRC.name,'bones':list(joints),'vertices':sum(len(o.data.vertices) for o in meshes),'triangles':sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in meshes),'zero_weight_vertices':0,'max_weight_error':0,'cape_arm_weight_vertices':0,'eye_nonhead_vertices':0,'color_meshes':[]}
+report={'source':SRC.name,'bones':list(joints),'vertices':sum(len(o.data.vertices) for o in meshes),'triangles':sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in meshes),'zero_weight_vertices':0,'max_weight_error':0,'cape_arm_weight_vertices':0,'face_or_eye_nonhead_vertices':0,'color_meshes':[]}
 for o in meshes:
  if o.data.color_attributes:report['color_meshes'].append(o.name)
  for v in o.data.vertices:
   total=sum(g.weight for g in v.groups);report['zero_weight_vertices']+=int(total==0);report['max_weight_error']=max(report['max_weight_error'],abs(total-1))
-  if any(n in o.name.lower() for n in ['sclera','eye white','iris','lashes','lids']):report['eye_nonhead_vertices']+=int(any(o.vertex_groups[g.group].name!='mixamorig:Head' for g in v.groups if g.weight>1e-6))
+  if any(n in o.name.lower() for n in ['face skin','sclera','eye white','iris','lashes','lids','smile']):report['face_or_eye_nonhead_vertices']+=int(any(o.vertex_groups[g.group].name!='mixamorig:Head' for g in v.groups if g.weight>1e-6))
   if 'cape' in o.name.lower() or 'scarf' in o.name.lower():report['cape_arm_weight_vertices']+=int(any('Arm' in o.vertex_groups[g.group].name or 'Hand' in o.vertex_groups[g.group].name for g in v.groups))
-assert report['zero_weight_vertices']==0 and report['max_weight_error']<1e-5 and report['cape_arm_weight_vertices']==0 and report['eye_nonhead_vertices']==0
+assert report['zero_weight_vertices']==0 and report['max_weight_error']<1e-5 and report['cape_arm_weight_vertices']==0 and report['face_or_eye_nonhead_vertices']==0
 bpy.ops.object.select_all(action='DESELECT');arm.select_set(True)
 for o in meshes:o.select_set(True)
 bpy.context.view_layer.objects.active=arm
