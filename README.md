@@ -6,6 +6,11 @@ Fighters: **Himanshu** ("bhaiya bhaiya"), **Aman** ("cosine similarity") and **C
 
 ## Play it
 
+Online game: **https://33himanshu.github.io/Our_Game/**. Choose **PLAY WITH A
+FRIEND**, open a room, and send its link to your friend. Online rooms use the
+Cloudflare relay configured in `relay.json`; the owner's laptop can be off.
+See [relay deployment and tests](server/cloudflare/README.md).
+
 Open `index.html` through any local web server:
 
 ```bash
@@ -13,13 +18,15 @@ python3 -m http.server 8000
 # then open http://127.0.0.1:8000
 ```
 
-To play with a friend on another device, run the game's own server instead (it also relays the two players' moves):
+For a local development server that also relays the two players' moves:
 
 ```bash
 uv run --python 3.12 --with aiohttp python -B server/serve_share.py . 8788
 ```
 
-Then put the server on a public address (for example `cloudflared tunnel --url http://127.0.0.1:8788`), write that address into `share_url.txt`, and press **PLAY WITH A FRIEND** in the game.
+To share that local development server temporarily, run `cloudflared tunnel
+--url http://127.0.0.1:8788` and write its address into `share_url.txt`. This is
+optional and is not required for the GitHub game with the Cloudflare relay.
 
 ## Controls
 

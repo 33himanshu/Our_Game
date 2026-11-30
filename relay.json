@@ -1,4 +1,4 @@
 {
- "url": "https://spirits-proceeds-div-impose.trycloudflare.com",
- "note": "Address of the friend-play relay. It runs on a laptop behind a temporary tunnel, so this changes whenever the tunnel restarts."
+ "url": "https://qc-showdown-relay.qc-showdown-relay.workers.dev",
+ "note": "Cloudflare Workers multiplayer relay. Runs independently of the laptop; see server/cloudflare/README.md."
 }

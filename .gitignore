@@ -3,3 +3,6 @@ share_url.txt
 __pycache__/
 *.pyc
 .venv/
+node_modules/
+.wrangler/
+.dev.vars*
