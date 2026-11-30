@@ -1,0 +1,68 @@
+{
+  "provider": "Adobe Mixamo",
+  "character": "CH43_NONPBR",
+  "sourceURL": "https://www.mixamo.com/#/?query=sword",
+  "termsURL": "https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html",
+  "downloadSettings": {
+    "format": "FBX Binary",
+    "skin": false,
+    "fps": 30,
+    "keyframeReduction": "none"
+  },
+  "clips": [
+    {
+      "name": "lyra_slash_a",
+      "file": "sword_outward.fbx",
+      "title": "Outward Slashing With A Sword Standing Stable",
+      "start": 0.2,
+      "strike": 0.6916666667,
+      "recoveryStart": 0.84
+    },
+    {
+      "name": "lyra_slash_b",
+      "file": "sword_cross.fbx",
+      "title": "Sword And Shield Cross Slash",
+      "strike": 0.825,
+      "recoveryStart": 1.01
+    },
+    {
+      "name": "lyra_slash_c",
+      "file": "sword_downward.fbx",
+      "title": "Sword And Shield Downward Slash",
+      "strike": 0.625,
+      "recoveryStart": 0.8
+    },
+    {
+      "name": "lyra_low",
+      "file": "sword_low.fbx",
+      "title": "Sword And Shield Crouch Slash",
+      "strike": 0.6,
+      "recoveryStart": 0.8
+    },
+    {
+      "name": "lyra_idle",
+      "file": "sword_idle.fbx",
+      "title": "Sword And Shield Idle",
+      "loop": true
+    },
+    {
+      "name": "lyra_walk",
+      "file": "sword_walk.fbx",
+      "title": "Sword And Shield Walk",
+      "loop": true
+    },
+    {
+      "name": "lyra_hit",
+      "file": "sword_hit.fbx",
+      "title": "Sword And Shield Unblocked Impact"
+    },
+    {
+      "name": "lyra_dash",
+      "file": "sword_high.fbx",
+      "title": "Sword And Shield High Attack",
+      "strike": 0.6,
+      "recoveryStart": 0.7416666667,
+      "windupEnd": 0.45
+    }
+  ]
+}
