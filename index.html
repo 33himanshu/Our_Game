@@ -3812,7 +3812,7 @@ function buildSummon(key) {
 // Both sides get one attempt on each beat. A tied score leaves the first domain standing.
 const CLASH_LEAD = 0.7, CLASH_PERIOD = 1.24, CLASH_SWEEP = 1.02, CLASH_TAIL = 0.58;
 const CLASH_PERFECT = 0.042, CLASH_GOOD = 0.11;
-const CLASH_DELAY_LIMIT = 0.50;
+const CLASH_DELAY_LIMIT = 0.9;
 let clashSerial = 0;
 function clashBeat(c, t) {
   const elapsed = t - CLASH_LEAD;
