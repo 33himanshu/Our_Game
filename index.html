@@ -116,6 +116,12 @@ button:disabled{opacity:.35;cursor:not-allowed}
 @media (pointer:coarse) and (orientation:portrait){#rot{display:flex}}
 .touchHelp{display:none}
 @media (pointer:coarse){#pausePanel .touchHelp{display:block}}
+#trainingHud{position:fixed;top:95px;left:50%;transform:translateX(-50%);z-index:4;width:max-content;max-width:min(320px,58vw);padding:6px 12px;border:1px solid #748aa4;border-radius:8px;background:#10192bee;color:#fff;text-align:center;pointer-events:none}
+#trainingTitle,#trainingStatus{font:500 15px Oswald,Teko,system-ui,sans-serif;letter-spacing:.04em}
+#trainingHint{font:500 12px/1.25 system-ui,sans-serif;color:#dbe5f2;margin:3px 0}
+#trainingStatus{color:#ffd166}#trainingHud[data-phase="feedback"] #trainingStatus,#trainingHud[data-phase="counter"] #trainingStatus{color:#b5f5cd}
+@media (pointer:coarse){#trainingHud{top:auto;bottom:max(14px,env(safe-area-inset-bottom));left:calc(50% - 40px);max-width:clamp(130px,calc(100vw - 410px),265px)}}
+@media (max-height:520px){#trainingHud{padding:4px 8px}#trainingTitle,#trainingStatus{font-size:12px}#trainingHint{font-size:11px;margin:2px 0}}
 #hud.hidden ~ #touch{display:none!important}
 @media (pointer:coarse){body.inhub #hud.hidden ~ #touch{display:block!important}}body.inhub #acts button:not(#tP){display:none!important}body.inhub #ticker{display:none}
 @media (max-height:520px){.info,.vs,.selTitle{display:none!important}.panel{width:min(640px,94vw)!important;padding:6px 12px!important}.panel button{font-size:15px!important;padding:5px 10px!important}.tile{width:70px!important;height:78px!important}.tile img,.tile .rnd{height:54px!important}.overlay{padding:6px!important;justify-content:center!important}h1{font-size:34px!important}.sub{font-size:14px!important;margin:2px 0 6px!important}}
@@ -130,7 +136,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 #updbar{position:fixed;left:50%;top:8px;transform:translateX(-50%);background:#ffcc00;color:#111;font-family:Oswald,Teko,Impact,sans-serif;font-size:20px;letter-spacing:1px;padding:4px 14px;border-radius:8px;z-index:9}
 
 #menu.sel{background:linear-gradient(rgba(5,7,16,.15),rgba(5,7,16,0) 30%,rgba(5,7,16,0) 55%,rgba(5,7,16,.75));justify-content:flex-end;pointer-events:none;padding:10px}
-#menu.sel > *{pointer-events:auto}
+#menu.sel > .panel{pointer-events:auto}
 .selTitle{position:absolute;top:14px;left:0;right:0;font-family:Oswald,Teko,Impact,sans-serif;font-size:clamp(34px,5.4vw,72px);letter-spacing:3px;color:#ffd9a0;-webkit-text-stroke:2px #3a1c08;text-shadow:5px 5px 0 #7a2b0c;pointer-events:none}
 .vs{position:absolute;top:30%;left:50%;transform:translateX(-50%) skewX(-8deg);font-family:Oswald,Teko,Impact,sans-serif;font-size:clamp(90px,13vw,190px);color:#ff6a2b;-webkit-text-stroke:3px #2a0d02;text-shadow:8px 8px 0 #2a0d02;pointer-events:none}
 .info{position:absolute;bottom:12px;width:min(330px,28vw);background:rgba(24,16,10,.82);border:2px solid #6b4b2b;padding:12px 16px;text-align:left;border-radius:10px}
@@ -261,6 +267,9 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
   <div class="row"><button id="resumeBtn" class="big">RESUME</button><button id="pauseMenuBtn">MENU</button></div>
 </div>
 <div id="showcaseTag" class="hidden" style="position:fixed;left:50%;top:90px;transform:translateX(-50%);z-index:6;font-family:Oswald,Teko,sans-serif;font-size:clamp(14px,2vw,22px);letter-spacing:.16em;color:#ffd166;background:rgba(16,4,8,.88);border:2px solid #ff2a1f;border-radius:6px;padding:4px 16px;box-shadow:0 0 20px rgba(255,42,31,.45);white-space:nowrap;pointer-events:none"></div>
+<div id="trainingHud" class="hidden">
+  <div id="trainingTitle"></div><div id="trainingHint"></div><div id="trainingStatus" role="status"></div>
+</div>
 <div id="center"></div>
 <div id="flash"></div>
 <div id="hubHud" class="hidden" style="position:fixed;left:14px;top:12px;z-index:5;font-family:Oswald,Teko,sans-serif;color:#fff;pointer-events:none;text-shadow:0 2px 6px #000"><div style="font-size:clamp(18px,2.6vw,28px);letter-spacing:.14em;font-weight:600">THE OFFICE · 3:00 AM</div><div id="hubInfo" style="font-size:clamp(12px,1.5vw,16px);letter-spacing:.1em;color:#ffd166;margin-top:2px"></div><div id="hubGoal" style="font-size:clamp(11px,1.3vw,14px);letter-spacing:.08em;color:#cfd6e6;margin-top:2px;max-width:46vw"></div></div>
@@ -291,7 +300,7 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
     <div class="row" id="betRow"><span class="lbl">BET</span><button data-b="0" class="on">NONE</button><button data-b="50">50</button><button data-b="100">100</button><button data-b="250">250</button><button data-b="all">ALL IN</button><button id="watchBtn">🎲 WATCH &amp; BET</button></div>
     <div class="row" style="margin-top:2px"><span class="lbl" id="betBal" style="letter-spacing:.1em"></span></div>
     <div class="row"><button id="hubBtn" style="background:#1d7a52;border-color:#6fe3a0">🏢 WALK THE OFFICE</button><button id="showcaseBtn" style="background:linear-gradient(#a6121f,#54060d);border-color:#ff7b7b;color:#fff">⚡ SHOWCASE POWERS</button><button id="fsBtn">⛶ FULL SCREEN</button><button id="qBtn">QUALITY: AUTO</button><button id="muteBtn">🔊 SOUND ON</button><button id="friendBtn" style="background:#2456c9;border-color:#6f9bff">🌐 PLAY WITH A FRIEND</button></div>
-    <div class="row"><button id="fightBtn" class="big">FIGHT!</button></div>
+    <div class="row"><button id="fightBtn" class="big">FIGHT!</button><button id="trainingBtn">DEFENSE TRAINING</button></div>
     <div class="help" id="netStatus" style="color:#ffcc00"></div>
     <div class="help">←/→ your fighter · ↑/↓ the computer's · 1/2/3 difficulty · Enter fight<br>In the fight: A/D move · W jump · S crouch · H or hold back block · tap H or back just before impact to parry · R roll (aim with A/D) · F full screen · J punch · K kick · I or J+K grab · L/Space super · O domain · U ultimate (once a match) · Esc pause</div>
   </div>
@@ -1813,14 +1822,25 @@ function resetFighter(f, x, facing) {
   Object.assign(f, { x, y: 0, vx: 0, vy: 0, facing, hp: MAXHP, hpShow: MAXHP, state: 'idle', t: 0, chain: '', buf: null, stun: 0, flash: 0, move: null, hits: 0, air: 0, bounced: 0, critNext: false, rageOn: false, airRot: 0, domUsed: false, invT: 0, inDom: 0, stam: 100, staminaDelay: 0, breathCue: 0, blockAge: 9, guardHeld: false, guardLock: 0, rollCd: 0, rollDir: 0, parryCd: 0, parryNext: false, juggle: 0 });
   f.tilt.rotation.set(0, 0, 0); f.tilt.position.set(0, 0, 0);
 }
-function startFight() {
+function startFight(training = false) {
   releaseControls(); collapseFightTools();
   if (game) { game.p1.dispose(); game.p2.dispose(); if (game.cameo) { game.cameo.dispose(); game.cameo = null; } clearFX(); }
-  game = { p1: new Fighter(sel.p1, -1.8, 1, false), p2: new Fighter(sel.p2, 1.8, -1, true), phase: 'intro', t: 0, time: 90, clock: 0, shake: 0, fx: [], banner: null, round: 1, wins: [0, 0], roundLabel: 'ROUND 1' };
+  const sparringPartner = sel.p1 === 'aman' ? 'himanshu' : 'aman';
+  game = { p1: new Fighter(sel.p1, training ? -0.45 : -1.8, 1, false), p2: new Fighter(training ? sparringPartner : sel.p2, training ? 0.45 : 1.8, -1, true), phase: 'intro', t: 0, time: 90, clock: 0, shake: 0, fx: [], banner: null, round: 1, wins: [0, 0], roundLabel: 'ROUND 1' };
   game.p1.tag = net ? (net.role === 'host' ? 'YOU' : 'FRIEND') : 'YOU'; game.p2.tag = net ? (net.role === 'host' ? 'FRIEND' : 'YOU') : 'CPU';
   $('tP').textContent = (net && net.role === 'guest' ? game.p2 : game.p1).key === 'lyra' ? 'SLASH' : 'PUNCH';
   if (hubGo) { Object.assign(game, hubGo); if (hubGo.boss) bossify(game.p2); if (hubGo.practice) game.p2.tag = 'DUMMY'; if (hubGo.bar) game.p1.meter = 100; if (hubGo.boss) setTimeout(() => { if (game && game.boss) setStage(1); }, 0); $('tips').classList.toggle('hidden', !hubGo.practice); hubGo = null; } else $('tips').classList.add('hidden');
-  game.watch = watch && !net; if (game.watch) { game.p1.cpu = true; game.p1.tag = 'YOUR PICK'; } { const st = betStake(); game.bet = st > 0 ? { stake: st, odds: betOdds() } : null; }
+  $('trainingHud').classList.toggle('hidden', !training);
+  game.watch = watch && !net && !training;
+  if (game.watch) { game.p1.cpu = true; game.p1.tag = 'YOUR PICK'; }
+  if (training) {
+    Object.assign(game, { phase: 'fight', practice: true, training: { lesson: 0, phase: 'ready', timer: 1.4 } });
+    game.p2.tag = 'DUMMY';
+    renderTraining(game.training);
+  } else {
+    const stake = betStake();
+    game.bet = stake > 0 ? { stake, odds: betOdds() } : null;
+  }
   setStage(0);
   ['menu', 'end'].forEach(id => $(id).classList.add('hidden'));
   ['hud', 'topbtns'].forEach(id => $(id).classList.remove('hidden')); refreshPause();
@@ -1838,7 +1858,7 @@ function newRound() {
 function toMenu() {
   if (game) { game.p1.dispose(); game.p2.dispose(); if (game.cameo) { game.cameo.dispose(); game.cameo = null; } clearFX(); }
   game = null; $('tP').textContent = 'PUNCH'; releaseControls(); collapseFightTools(); refreshPause(); setStage(0); setMusic(false); if (window.speechSynthesis) speechSynthesis.cancel();
-  ['end', 'hud', 'topbtns', 'tips', 'showcaseTag'].forEach(id => $(id).classList.add('hidden')); $('menu').classList.remove('hidden');
+  ['end', 'hud', 'topbtns', 'tips', 'showcaseTag', 'trainingHud'].forEach(id => $(id).classList.add('hidden')); $('menu').classList.remove('hidden');
   $('center').textContent = ''; centerTimer = 0; document.querySelectorAll('.bubble,.emote').forEach(b => b.remove()); $('emoTray').classList.add('hidden');
 }
 
@@ -1872,7 +1892,8 @@ function canRoll(f) {
 function guardThreat(f, o) {
   return (['atk', 'super'].includes(o.state) && Math.abs(o.x - f.x) < 2.6)
     || game.fx.some(e => e.type === 'proj' && e.owner === o)
-    || (game.dom?.f === o && game.dom.soon);
+    || (game.dom?.f === o && game.dom.soon)
+    || (game.training?.phase === 'cue' && game.p2 === o);
 }
 function update(f, o, inp) {
   f.t += DT; f.anim = (f.anim || 0) + 1;
@@ -1993,6 +2014,7 @@ function hit(att, def, dmg, kb, opts = {}) {
   if (lyraParry(att, def, opts)) return;
   if (def.invT > 0) return;                  // just got back up: untouchable for a moment
   if (!opts.grab && rollEvades(def)) {
+    recordTrainingHit(att, def, 'dodge');
     floatText(def, 'DODGE', '#aeefff', 22);
     return;
   }
@@ -2021,6 +2043,7 @@ function hit(att, def, dmg, kb, opts = {}) {
   const parry = !opts.grab && !opts.unblock && (!opts.super || opts.dom) && (timedGuard || (window.__forceParry && def === game.p2));
   if (parry && game.practice && def === game.p1) game.parries = (game.parries || 0) + 1;
   if (parry) {                                                            // blocked at the last instant: the blow is turned aside, the attacker is left open, the next hit is a critical
+    recordTrainingHit(att, def, 'parry');
     def.critNext = true; def.parryNext = true; def.meter = Math.min(100, def.meter + 12); def.stam = Math.min(100, (def.stam ?? 100) + 24); def.state = 'block'; def.crouchBlock = lowGuard; def.guardLock = 0; def.blockAge = 9; def.flash = 0;
     hitSpark(def.x + toAtt * 0.32, clamp(hp.y + 0.15, def.y + 0.9, def.y + 1.6), toAtt, 4, 0); game.shake = Math.max(game.shake, 0.22); game.hitstop = 0.15; sfx('block'); sfx('bell');
     if (opts.dom && game.dom) { const d = game.dom; d.parried = (d.parried || 0) + 1; floatText(def, 'PARRY ' + d.parried + '/3', '#bfeaff', 26); if (d.parried >= 3) d.breakNow = true; }
@@ -2075,6 +2098,7 @@ function hit(att, def, dmg, kb, opts = {}) {
     att.state = 'hit'; att.t = 0; att.stun = 0.5; att.vx = toAtt * 6.5; reviveFX(def); return;
   }
   if (def.hp <= 0) ko(def, att);
+  recordTrainingHit(att, def, blocking ? 'block' : 'hit');
   return !blocking;
 }
 function ko(def, att) {
@@ -3045,6 +3069,98 @@ function cpuInput(f, o) {
   return inp;
 }
 
+// Defense drills use the same attack, block, parry, and roll rules as a match.
+const DEFENSE_DRILLS = [
+  { title: 'Block', result: 'block', move: 'kick', action: 'HOLD BACK', hint: 'Hold away from the dummy while the kick lands.' },
+  { title: 'Low block', result: 'block', move: 'sweep', action: 'HOLD DOWN AND BACK', hint: 'Hold diagonally down and away as the sweep lands.' },
+  { title: 'Roll', result: 'dodge', move: 'kick', action: 'ROLL NOW', hint: 'Roll as the kick comes in.' },
+  { title: 'Parry and counter', result: 'counter', move: 'kick', action: 'TAP BACK', hint: 'Tap away at impact, then kick while the dummy is open.' }
+];
+function trainingInput(G) {
+  const gap = G.p1.x - G.p2.x;
+  return G.training.phase === 'ready' && Math.abs(gap) > 0.95 ? { left: gap < 0, right: gap > 0 } : {};
+}
+function recordTrainingHit(att, def, outcome) {
+  const T = game.training;
+  if (!T) return;
+  if (T.phase === 'strike' && def === game.p1 && att === game.p2) T.outcome = outcome;
+  if (T.phase === 'counter' && def === game.p2 && att === game.p1 && outcome === 'hit') T.outcome = 'counter';
+}
+function trainingFeedback(T, success, message) {
+  Object.assign(T, { phase: 'feedback', timer: 1.1, success, message });
+}
+function renderTraining(T) {
+  const lesson = DEFENSE_DRILLS[T.lesson];
+  const title = lesson ? `${T.lesson + 1} / ${DEFENSE_DRILLS.length} · ${lesson.title}` : 'Drills complete';
+  let hint = lesson?.hint || 'Keep practicing against kicks and sweeps.';
+  if (lesson?.result === 'dodge') hint = COARSE ? 'Tap ROLL below Kick as the attack comes in.' : 'Press R as the kick comes in.';
+  if (T.phase === 'counter') hint = COARSE ? 'Release the stick and tap KICK.' : 'Release back and press K.';
+  const incoming = T.move === 'sweep' ? 'SWEEP INCOMING' : 'KICK INCOMING';
+  const status = ({
+    ready: 'GET READY',
+    cue: T.timer > 0.13 ? incoming : (lesson?.action || incoming),
+    strike: lesson?.action || incoming,
+    counter: 'COUNTER NOW',
+    feedback: T.message
+  })[T.phase];
+  setT($('trainingTitle'), title);
+  setT($('trainingHint'), hint);
+  setT($('trainingStatus'), status);
+  const hud = $('trainingHud'), phase = T.phase === 'feedback' && !T.success ? 'retry' : T.phase;
+  if (hud.dataset.phase !== phase) hud.dataset.phase = phase;
+}
+function trainingStep(G) {
+  const { p1, p2, training: T } = G;
+  const lesson = DEFENSE_DRILLS[T.lesson];
+  const nextMove = lesson?.move || (T.move === 'kick' ? 'sweep' : 'kick');
+  G.clock = 0;
+  for (const f of [p1, p2]) {
+    f.hp = Math.min(MAXHP, f.hp + 0.45);
+    f.meter = 0;
+  }
+  T.timer -= DT;
+  switch (T.phase) {
+    case 'ready':
+      if (T.timer <= 0 && Math.abs(p1.x - p2.x) <= 1 && ['idle', 'walk'].includes(p2.state) && p2.y === 0 && p1.y === 0) {
+        Object.assign(T, { phase: 'cue', timer: 0.37, move: nextMove, outcome: null, rolled: false });
+      }
+      break;
+    case 'cue':
+      if (T.timer <= 0) {
+        p2.facing = Math.sign(p1.x - p2.x) || p2.facing;
+        if (['idle', 'walk'].includes(p2.state) && startMove(p2, T.move)) T.phase = 'strike';
+        else trainingFeedback(T, false, 'LET THE DUMMY SWING');
+      }
+      break;
+    case 'strike': {
+      const active = p2.state === 'atk' && p2.t >= p2.move.a;
+      if (active && p2.t <= p2.move.b && rollEvades(p1)) T.rolled = true;
+      if (!T.outcome && p2.state === 'atk' && p2.t <= p2.move.b) break;
+      const outcome = T.outcome || (T.rolled && active ? 'dodge' : 'miss');
+      if (lesson?.result === 'counter' && outcome === 'parry') {
+        Object.assign(T, { phase: 'counter', timer: 0.85, outcome: null });
+      } else {
+        const blocked = outcome === 'block' || outcome === 'parry';
+        const success = !lesson ? blocked || outcome === 'dodge' : lesson.result === 'block' ? blocked : outcome === lesson.result;
+        const retry = outcome === 'miss' ? 'STAY IN RANGE AND TRY AGAIN' : 'TRY THAT TIMING AGAIN';
+        trainingFeedback(T, success, success ? (blocked ? 'GOOD BLOCK' : 'GOOD DODGE') : retry);
+      }
+      break;
+    }
+    case 'counter':
+      if (T.outcome === 'counter') trainingFeedback(T, true, 'COUNTER LANDED');
+      else if (T.timer <= 0) trainingFeedback(T, false, 'KICK SOONER AFTER THE PARRY');
+      break;
+    case 'feedback':
+      if (T.timer <= 0) {
+        if (T.success && lesson) T.lesson++;
+        Object.assign(T, { phase: 'ready', timer: 0.65 });
+      }
+      break;
+  }
+  renderTraining(T);
+}
+
 function setShowcaseTag(txt) { const el = $('showcaseTag'); if (!el) return; if (txt) { el.textContent = txt; el.classList.remove('hidden'); } else el.classList.add('hidden'); }
 function startShowcase(who) {
   if (net) return;
@@ -3135,15 +3251,17 @@ function step() {
     if (G.t > 2.4) { G.phase = 'fight'; G.t = 0; }
   } else if (G.phase === 'fight') {
     update(p1, p2, G.watch ? cpuInput(p1, p2) : playerInput());
-    update(p2, p1, net ? remoteInput() : cpuInput(p2, p1));
+    update(p2, p1, G.training ? trainingInput(G) : net ? remoteInput() : cpuInput(p2, p1));
     // Both players have a chance to guard or roll before checking strike contact.
     if (p1.state === 'atk') attackCheck(p1, p2, p1.move);
     if (p2.state === 'atk') attackCheck(p2, p1, p2.move);
-    if (!G.showcase) worldTick(G); if (G.boss) bossStep(G); if (G.practice) { G.drillT = (G.drillT === undefined ? 2.5 : G.drillT) - DT; const dd = Math.abs(p1.x - p2.x);
+    if (G.training) trainingStep(G);
+    if (!G.showcase && !G.training) worldTick(G);
+    if (G.boss) bossStep(G); if (G.practice && !G.training) { G.drillT = (G.drillT === undefined ? 2.5 : G.drillT) - DT; const dd = Math.abs(p1.x - p2.x);
       if (G.drillT < 0.55 && !G.drillWarn && dd < 1.9 && ['idle', 'walk'].includes(p2.state)) { G.drillWarn = 1; floatText(p2, 'NOW!', '#ffd166', 30); }
       if (G.drillT <= 0) { G.drillT = 2.6 + Math.random() * 0.8; G.drillWarn = 0; if (dd < 1.9 && ['idle', 'walk'].includes(p2.state) && p2.y <= 0) { p2.facing = Math.sign(p1.x - p2.x) || 1; startMove(p2, 'kick'); } }
       setT($('tipCount'), G.parries ? 'PARRIES LANDED: ' + G.parries + (G.parries >= 3 ? '   ·   YOU HAVE GOT IT' : '') : 'STAND CLOSE: WHEN THE KICK STARTS, TAP BACK'); G.time = 99; G.clock = 0; [p1, p2].forEach(f => { f.hp = Math.min(MAXHP, f.hp + 0.35); f.meter = Math.min(100, f.meter + 0.25); }); G.ultUsed = [0, 0]; p1.domUsed = false; }
-    if (!net && !G.showcase) { G.dropT = (G.dropT === undefined ? 7 + Math.random() * 4 : G.dropT) - DT; if (G.dropT <= 0) { G.dropT = G.rule === 'rain' ? 3 + Math.random() * 1.5 : 10 + Math.random() * 7; dropItem(); } }
+    if (!net && !G.showcase && !G.training) { G.dropT = (G.dropT === undefined ? 7 + Math.random() * 4 : G.dropT) - DT; if (G.dropT <= 0) { G.dropT = G.rule === 'rain' ? 3 + Math.random() * 1.5 : 10 + Math.random() * 7; dropItem(); } }
     [[p1, p2], [p2, p1]].forEach(([f, o]) => {                                        // Himanshu heals whenever he is behind, faster when nearly out
       if (f.key !== 'himanshu' || o.key === 'himanshu' || f.hp <= 0 || f.state === 'ko') return;
       const low = f.hp <= MAXHP * 0.35;
@@ -4272,7 +4390,7 @@ function updateHUD() {
     }
     setT($('nm' + i), (i ? '★'.repeat(G.wins[1]) + '  ' : '') + f.c.name + '  (' + f.tag + ')' + (i ? '' : '  ' + '★'.repeat(G.wins[0])));
   });
-  setT($('timer'), G.time); if ($('ruleTag')) setT($('ruleTag'), G.phase === 'ko' ? '' : (G.round > 1 || G.rule ? STAGE_NAMES[stageI] : '') + (G.rule ? '  ·  ' + RULES[G.rule].name : ''));
+  setT($('timer'), G.training ? '∞' : G.time); if ($('ruleTag')) setT($('ruleTag'), G.phase === 'ko' ? '' : (G.round > 1 || G.rule ? STAGE_NAMES[stageI] : '') + (G.rule ? '  ·  ' + RULES[G.rule].name : ''));
   [G.p1, G.p2].forEach((f, i) => {                       // emotes above the heads
     let b = document.getElementById('emo' + i); const on = f.emoEnd && performance.now() < f.emoEnd;
     if (b && (!on || b.dataset.n != f.emoN)) { b.remove(); b = null; }
@@ -4398,6 +4516,7 @@ function refreshCards() {
   $('infoL').innerHTML = infoHTML(sel.p1, 'p1'); $('infoR').innerHTML = infoHTML(sel.p2, 'p2');
   $('fightBtn').disabled = false;
   if ($('showcaseBtn')) $('showcaseBtn').classList.toggle('hidden', !['himanshu', 'ranveer'].includes(sel.p1) || !!net);
+  $('trainingBtn').classList.toggle('hidden', !!net);
 }
 function refreshPreview() {   // the two chosen fighters face each other behind the select panel
   const want = [sel.p1, sel.p2];
@@ -4420,6 +4539,12 @@ addEventListener('keydown', e => {   // keyboard select, like the reference game
 document.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { diff = b.dataset.d; document.querySelectorAll('[data-d]').forEach(x => x.classList.toggle('on', x === b)); }));
 $('fightBtn').addEventListener('click', () => { if (net && net.role === 'guest') return; if (net) netSend({ t: 'start', p1: sel.p1, p2: sel.p2 }); previews.forEach(p => p.dispose()); previews = []; startFight(); });
 $('showcaseBtn').addEventListener('click', () => startShowcase(sel.p1));
+$('trainingBtn').addEventListener('click', () => {
+  if (net || game) return;
+  previews.forEach(p => p.dispose());
+  previews = [];
+  startFight(true);
+});
 $('loading').addEventListener('click', () => {});
 $('rematch').addEventListener('click', () => { if (net && net.role === 'guest') return netSend({ t: 'again' }); if (net) netSend({ t: 'start', p1: sel.p1, p2: sel.p2 }); startFight(); });
 $('toMenu').addEventListener('click', () => { if (net) netSend({ t: 'menu' }); toMenu(); refreshPreview(); hubBack(); });
