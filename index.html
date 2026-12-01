@@ -150,7 +150,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 #hud.hidden ~ #touch{display:none!important}
 @media (pointer:coarse){body.inhub #hud.hidden ~ #touch{display:block!important}}body.inhub #acts button:not(#tP){display:none!important}body.inhub #ticker{display:none}
 @media (max-height:520px){.info,.vs,.selTitle{display:none!important}.panel{width:min(640px,94vw)!important;padding:6px 12px!important}.panel button{font-size:15px!important;padding:5px 10px!important}.tile{width:70px!important;height:78px!important}.tile img,.tile .rnd{height:54px!important}.overlay{padding:6px!important;justify-content:center!important}h1{font-size:34px!important}.sub{font-size:14px!important;margin:2px 0 6px!important}}
-@media (max-height:520px){#hud{padding:6px 10px}.pf{width:40px;height:40px;border-width:2px}.nm{font-size:15px}.hp{height:17px;margin-top:2px;border-width:2px}.mrow{margin-top:3px}.mt{height:8px}#timer{width:44px;height:44px;font-size:23px}#topbtns{top:54px;right:8px}#center{font-size:clamp(34px,9vw,76px);top:30%}.bubble{font-size:11px;max-width:170px;padding:3px 8px}.side{gap:6px}}
+@media (max-height:520px){#hud{padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))}.pf{width:40px;height:40px;border-width:2px}.nm{font-size:15px}.hp{height:17px;margin-top:2px;border-width:2px}.mrow{margin-top:3px}.mt{height:8px}#timer{width:44px;height:44px;font-size:23px}#topbtns{top:54px;right:8px}#center{font-size:clamp(34px,9vw,76px);top:30%}.bubble{font-size:11px;max-width:170px;padding:3px 8px}.side{gap:6px}}
 
 #status{position:fixed;left:12px;bottom:44px;width:min(360px,calc(100vw - 24px));max-height:46vh;overflow:auto;background:rgba(10,13,30,.92);border:2px solid #39406a;border-radius:12px;padding:10px 12px;z-index:6;font-family:system-ui,sans-serif;font-size:13px;line-height:1.35}
 #status h3{margin:0 0 4px;font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:1px;font-size:20px;color:var(--gold)}
@@ -1611,7 +1611,7 @@ function playerInput() {
   const punch = p('KeyJ') || p('KeyZ'), kick = p('KeyK') || p('KeyX');
   const rollDir = p('StickRollLeft') ? -1 : p('StickRollRight') ? 1 : 0;
   return { left: rollDir ? rollDir < 0 : k('KeyA') || k('ArrowLeft'), right: rollDir ? rollDir > 0 : k('KeyD') || k('ArrowRight'), up: p('KeyW') || p('ArrowUp'), down: k('KeyS') || k('ArrowDown'),
-    guard: k('KeyH') || p('KeyH'), roll: p('KeyR') || rollDir !== 0, punch: punch && !kick, kick: kick && !punch, grab: p('KeyI') || (punch && kick), super: p('KeyL') || p('KeyC') || p('Space'), domain: p('KeyO') || p('KeyV'), ult: p('KeyU') || p('KeyB'), taunt: p('KeyT') };
+    guard: k('KeyH') || p('KeyH'), roll: p('KeyR') || rollDir !== 0, punch: punch && !kick, kick: kick && !punch, grab: p('KeyI') || (punch && kick), super: p('KeyL') || p('KeyC') || p('Space'), domain: p('KeyO') || (!net?.compatible && p('KeyV')), ult: p('KeyU') || p('KeyB'), taunt: p('KeyT') };
 }
 
 const ARENA_X = 4.6, WALK = 2.9, WALK_BACK = 2.3, JUMPV = 7.2, GRAV = 21;
@@ -5134,38 +5134,36 @@ const voice = {
   enabled: false, muted: false, deaf: false, starting: false,
   peerOn: false, peerMuted: false, makingOffer: false, ignoreOffer: false,
   pendingIce: [], sender: null, err: '', blocked: false,
-  localAna: null, remoteAna: null, localSpeak: false, remoteSpeak: false, timer: 0,
+  localSpeak: false, remoteSpeak: false, timer: 0, _statBusy: false,
 };
 function voiceAudioEl() {
   if (!voice.audio) {
     const a = document.createElement('audio');
-    a.autoplay = true; a.playsInline = true; a.style.display = 'none';
+    a.autoplay = true; a.playsInline = true;
+    a.setAttribute('autoplay', ''); a.setAttribute('playsinline', '');
+    a.style.cssText = 'position:fixed;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none';
     document.body.appendChild(a);
     voice.audio = a;
   }
   return voice.audio;
 }
-function voiceAttachAnalyser(stream, kind) {
+async function voiceTick() {
+  if (voice._statBusy) return;
+  voice._statBusy = true;
+  let local = false, remote = false;
   try {
-    const a = audio(); if (!a) return;
-    if (a.state === 'suspended') a.resume().catch(() => {});
-    const src = a.createMediaStreamSource(stream), ana = a.createAnalyser();
-    ana.fftSize = 256;
-    src.connect(ana);
-    if (kind === 'local') voice.localAna = ana; else voice.remoteAna = ana;
-  } catch (e) {}
-}
-function voiceIsSpeaking(ana) {
-  if (!ana) return false;
-  const buf = voice._buf || (voice._buf = new Uint8Array(ana.fftSize));
-  ana.getByteTimeDomainData(buf);
-  let sum = 0;
-  for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
-  return Math.sqrt(sum / buf.length) > 0.025;
-}
-function voiceTick() {
-  voice.localSpeak = voice.enabled && !voice.muted && voiceIsSpeaking(voice.localAna);
-  voice.remoteSpeak = !!voice.remoteStream && !voice.deaf && !voice.peerMuted && voiceIsSpeaking(voice.remoteAna);
+    if (voice.pc && voice.pc.connectionState === 'connected') {
+      const stats = await voice.pc.getStats();
+      for (const r of stats.values()) {
+        if (r.type === 'media-source' && r.kind === 'audio' && (r.audioLevel || 0) > 0.015) local = true;
+        if (r.type === 'inbound-rtp' && r.kind === 'audio' && (r.audioLevel || 0) > 0.015) remote = true;
+      }
+    }
+  } catch (e) {} finally {
+    voice._statBusy = false;
+  }
+  voice.localSpeak = voice.enabled && !voice.muted && local;
+  voice.remoteSpeak = !!voice.remoteStream && !voice.deaf && !voice.peerMuted && remote;
   if (game && net?.compatible) {
     const mine = net.role === 'guest' ? 1 : 0;
     $('pf' + mine).classList.toggle('speaking', voice.localSpeak);
@@ -5176,7 +5174,7 @@ function voiceTick() {
   }
 }
 function voiceStartLoop() {
-  if (!voice.timer) voice.timer = setInterval(voiceTick, 80);
+  if (!voice.timer) voice.timer = setInterval(voiceTick, 150);
 }
 function voiceTryPlay() {
   if (!voice.audio || !voice.remoteStream || voice.deaf) return;
@@ -5209,7 +5207,6 @@ function voiceEnsurePC() {
     const el = voiceAudioEl();
     el.srcObject = rs; el.muted = voice.deaf; voice.blocked = false;
     voiceTryPlay();
-    voiceAttachAnalyser(rs, 'remote');
     voiceStartLoop();
     voiceRefreshUI();
   };
@@ -5217,7 +5214,11 @@ function voiceEnsurePC() {
 }
 async function voiceStart() {
   if (!net?.compatible) { voice.err = 'Connect with a friend first.'; voiceRefreshUI(); return false; }
-  if (!navigator.mediaDevices?.getUserMedia) { voice.err = 'Voice chat needs HTTPS or localhost.'; voiceRefreshUI(); return false; }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    voice.err = (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+      ? 'Open in Safari or Chrome for mic.' : 'Voice chat needs HTTPS or localhost.';
+    voiceRefreshUI(); return false;
+  }
   if (!window.RTCPeerConnection) { voice.err = 'WebRTC voice is not supported here.'; voiceRefreshUI(); return false; }
   if (voice.starting) return false;
   voice.starting = true; voice.err = ''; voiceRefreshUI();
@@ -5230,7 +5231,6 @@ async function voiceStart() {
       if (voice.sender) await voice.sender.replaceTrack(track);
       else voice.sender = pc.addTrack(track, stream);
     }
-    voiceAttachAnalyser(stream, 'local');
     voiceStartLoop();
     voiceTryPlay();
     voiceSendState();
@@ -5255,7 +5255,7 @@ function voiceToggle() {
 function voiceLeaveMic() {
   if (voice.stream) { voice.stream.getTracks().forEach(t => t.stop()); voice.stream = null; }
   if (voice.sender) { try { voice.sender.replaceTrack(null); } catch (e) {} }
-  voice.enabled = false; voice.muted = false; voice.localSpeak = false; voice.localAna = null; voice.err = '';
+  voice.enabled = false; voice.muted = false; voice.localSpeak = false; voice.err = '';
   voiceSendState(); voiceRefreshUI();
 }
 function voiceToggleDeaf() {
@@ -5274,7 +5274,7 @@ function voiceStop(notify = true) {
     remoteStream: null, enabled: false, muted: false, starting: false,
     peerOn: false, peerMuted: false, makingOffer: false, ignoreOffer: false,
     pendingIce: [], sender: null, err: '', blocked: false,
-    localAna: null, remoteAna: null, localSpeak: false, remoteSpeak: false,
+    localSpeak: false, remoteSpeak: false, _statBusy: false,
   });
   $('pf0').classList.remove('speaking'); $('pf1').classList.remove('speaking');
   voiceRefreshUI();
@@ -5319,9 +5319,9 @@ function voiceRefreshUI() {
   $('voiceTop').classList.toggle('hidden', !online);
   $('voiceStopBtn').classList.toggle('hidden', !online || !voice.enabled);
   const live = voice.enabled && !voice.muted, mutedMic = voice.enabled && voice.muted;
-  $('voiceBtn').textContent = voice.starting ? '🎙️ STARTING…' : live ? '🎙️ MIC ON' : mutedMic ? '🔇 MIC MUTED' : '🎙️ VOICE: OFF';
-  $('voiceNetBtn').textContent = voice.starting ? '🎙️ STARTING…' : live ? '🎙️ MIC ON' : mutedMic ? '🔇 MIC MUTED' : '🎙️ JOIN VOICE';
-  $('voiceTop').textContent = mutedMic ? '🔇' : '🎙️';
+  $('voiceBtn').textContent = voice.starting ? '🎙️ STARTING…' : voice.blocked ? '🔊 TAP TO HEAR' : live ? '🎙️ MIC ON' : mutedMic ? '🔇 MIC MUTED' : '🎙️ VOICE: OFF';
+  $('voiceNetBtn').textContent = voice.starting ? '🎙️ STARTING…' : voice.blocked ? '🔊 TAP TO HEAR' : live ? '🎙️ MIC ON' : mutedMic ? '🔇 MIC MUTED' : '🎙️ JOIN VOICE';
+  $('voiceTop').textContent = voice.blocked ? '🔊' : mutedMic ? '🔇' : '🎙️';
   $('deafNetBtn').textContent = voice.deaf ? '🔇 HEAR: OFF' : '🎧 HEAR: ON';
   [$('voiceBtn'), $('voiceNetBtn'), $('voiceTop')].forEach(b => { b.classList.toggle('on', live); b.classList.toggle('muted', mutedMic); });
   $('deafNetBtn').classList.toggle('on', !voice.deaf);
@@ -5338,8 +5338,11 @@ $('voiceNetBtn').addEventListener('click', voiceToggle);
 $('voiceStopBtn').addEventListener('click', voiceLeaveMic);
 $('deafNetBtn').addEventListener('click', voiceToggleDeaf);
 $('voiceTop').addEventListener('click', () => { voiceToggle(); collapseFightTools(); });
-addEventListener('pointerdown', () => { if (voice.blocked) voiceTryPlay(); }, true);
-addEventListener('keydown', () => { if (voice.blocked) voiceTryPlay(); }, true);
+const voiceWake = () => {
+  if (voice.blocked) voiceTryPlay();
+  if (AC && AC.state !== 'running') AC.resume().catch(() => {});
+};
+['touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, voiceWake, true));
 addEventListener('beforeunload', () => voiceStop(false));
 
 // ---------------------------------------------------------------- loop
