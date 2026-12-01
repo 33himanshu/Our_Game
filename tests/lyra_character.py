@@ -15,7 +15,7 @@ from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8821/'
 OUT = Path(os.environ.get('QA_OUT', '/tmp/qc-lyra'))
 OUT.mkdir(parents=True, exist_ok=True)
-ROSTER = ['himanshu', 'aman', 'charan', 'big_vegas', 'ortiz', 'lyra']
+ROSTER = ['himanshu', 'aman', 'charan', 'big_vegas', 'ortiz', 'ranveer', 'lyra']
 checks, errors = [], []
 
 
@@ -26,7 +26,9 @@ def record(check):
 
 async def press(page, selector):
     control = page.locator(selector)
-    if page.viewport_size['width'] < 1000:
+    if await page.evaluate("matchMedia('(pointer:coarse)').matches"):
+        if selector in ('#tS', '#tD', '#tU') and not await page.locator('#powerMenu').is_visible():
+            await page.locator('#tPower').tap()
         await control.tap()
     else:
         await control.click()

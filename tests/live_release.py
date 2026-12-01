@@ -15,7 +15,8 @@ OUT=Path(os.environ.get('QA_OUT','/tmp/qc-live-release'))
 OUT.mkdir(parents=True,exist_ok=True)
 BASE='https://33himanshu.github.io/Our_Game/'
 RELAY='https://qc-showdown-relay.qc-showdown-relay.workers.dev'
-QUERY='?v=2026.11.30.4&nodirect=1&q=low&relay='+RELAY
+VERSION='2026.12.01.1'
+QUERY='?v='+VERSION+'&nodirect=1&q=low&relay='+RELAY
 
 async def main():
  errors=[];sockets=[];checks=[];evidence={};assets={}
@@ -35,7 +36,7 @@ async def main():
    page=await context.new_page()
    if not PREVIEW:
     for relative in ['index.html','models/lyra.glb','anim_lyra.js']:
-     response=await page.request.get(BASE+relative+'?v=2026.11.30.4')
+     response=await page.request.get(BASE+relative+'?v='+VERSION)
      assert response.ok,(relative,response.status)
      data=await response.body();expected=(ROOT/relative).read_bytes()
      assert hashlib.sha256(data).digest()==hashlib.sha256(expected).digest(),'Published asset differs: '+relative
@@ -64,6 +65,9 @@ async def main():
    for page in [host,guest]:
     await page.wait_for_function('hp=>__dbg.game.p1.hp===hp[0]&&__dbg.game.p2.hp===hp[1]',arg=expected,timeout=15000)
    return {'host':await host.evaluate('[__dbg.game.p1.hp,__dbg.game.p2.hp]'),'guest':await guest.evaluate('[__dbg.game.p1.hp,__dbg.game.p2.hp]')}
+  async def power(page, selector):
+   await page.locator('#tPower').tap()
+   await page.locator(selector).tap()
   def record(text):checks.append(text);print(text,flush=True)
   host=await new_page('host');await ready(host,BASE+QUERY)
   assert await host.evaluate('__dbg.CHARS.lyra.superName')=='GALE STEP'
@@ -93,13 +97,13 @@ async def main():
   evidence['rangedSlash']=await synchronized_hp([slash_hp,100])
   record('Guest touch slash connects at sword range for six base damage (or critical), synchronized on both clients')
   await fixture(meter2=100)
-  await guest.locator('#tS').tap();await host.wait_for_function('__dbg.game.p2.state==="super"',timeout=10000)
+  await power(guest,'#tS');await host.wait_for_function('__dbg.game.p2.state==="super"',timeout=10000)
   await host.wait_for_function('__dbg.game.p2.state!=="super"',timeout=12000)
   assert await host.evaluate('__dbg.game.p2.fired.contact')
   evidence['galeStep']=await synchronized_hp([76,100])
   record('Guest GALE STEP reaches host, contacts once for 24 damage, and health matches both screens')
   await fixture(-.45,.45,meter1=100)
-  await host.locator('#tD').tap()
+  await power(host,'#tD')
   await guest.wait_for_function('__dbg.game.p1.inDom===1',timeout=10000)
   await guest.locator('#tP').tap()
   await host.wait_for_function('__dbg.game.p1.state==="riposte"',timeout=5000)
@@ -107,14 +111,14 @@ async def main():
   evidence['riposteCounter']=await synchronized_hp([100,38])
   record('Guest sword strike triggers host RIPOSTE: attack parried,18-damage return cut plus44wind damage, identical health and cleared domain')
   await fixture(-.45,.45,meter1=100)
-  await host.locator('#tD').tap();await guest.wait_for_function('__dbg.game.p1.inDom===1',timeout=10000)
+  await power(host,'#tD');await guest.wait_for_function('__dbg.game.p1.inDom===1',timeout=10000)
   await host.wait_for_function('__dbg.game.dom?.t>=1.4')
   await host.screenshot(path=str(OUT/'domain-host.png'));await guest.screenshot(path=str(OUT/'domain-guest.png'))
   for page in [host,guest]:await page.wait_for_function('!__dbg.game.dom && !__dbg.game.p1.inDom',timeout=10000)
   evidence['riposteTimeout']=await synchronized_hp([100,56])
   record('EMERALD TEMPEST applies five marked wind hits for44 and clears on both clients')
   await fixture(meter1=100)
-  await host.locator('#tU').tap()
+  await power(host,'#tU')
   for page in [host,guest]:await page.wait_for_function('__dbg.game.ult?.key==="lyra"',timeout=10000)
   await host.wait_for_function('__dbg.game.ult?.t>=.85',timeout=10000)
   evidence['skyfallAirborne']=await host.evaluate('({time:__dbg.game.ult.t,heights:[__dbg.game.p1.y,__dbg.game.p2.y]})')
