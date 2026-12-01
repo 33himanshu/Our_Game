@@ -1487,8 +1487,10 @@ let game = null, diff = 'normal', sel = { p1: null, p2: null };
 const keys = {}, pressed = new Set();
 const portraitPhone = matchMedia('(pointer:coarse) and (orientation:portrait)');
 let resetStick = () => {};
+const touchReset = [];
 function releaseControls() {
   Object.keys(keys).forEach(k => keys[k] = false); pressed.clear(); resetStick();
+  touchReset.forEach(fn => fn());
   if (net && net.role === 'guest' && net.conn && net.conn.open) netSend({ t: 'in', i: {} });
   document.querySelectorAll('#touch button.dn').forEach(b => b.classList.remove('dn'));
 }
@@ -1603,8 +1605,23 @@ addEventListener('keyup', e => { keys[e.code] = false; });
   addEventListener('contextmenu', e => { if (COARSE) e.preventDefault(); });
 }
 document.querySelectorAll('#touch button[data-k]').forEach(b => {
-  const k = b.dataset.k, dn = e => { e.preventDefault(); keys[k] = true; pressed.add(k); b.classList.add('dn'); try { navigator.vibrate && navigator.vibrate(8); } catch (x) { } }, up = e => { e.preventDefault(); keys[k] = false; b.classList.remove('dn'); };
-  b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
+  const k = b.dataset.k; let pid = null;
+  const dn = e => {
+    e.preventDefault();
+    if (pid !== null && pid !== e.pointerId) return;
+    pid = e.pointerId;
+    try { b.setPointerCapture(pid); } catch (x) {}
+    keys[k] = true; pressed.add(k); b.classList.add('dn');
+    try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
+  };
+  const up = e => {
+    e.preventDefault();
+    if (pid !== null && e.pointerId !== pid) return;
+    pid = null; keys[k] = false; b.classList.remove('dn');
+  };
+  b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+  b.addEventListener('pointerleave', e => { if (pid === null) up(e); });
+  touchReset.push(() => { pid = null; keys[k] = false; b.classList.remove('dn'); });
 });
 function playerInput() {
   const k = c => keys[c], p = c => pressed.has(c);
@@ -1664,16 +1681,18 @@ let beatOn = true, _beat = { next: 0, step: 0 }, _nb = null, _mg = null;
 let musicBus = null;
 const ranveerVoices = { question: null, laugh: null };
 const ranveerSpeaking = () => !!(ranveerVoices.question || ranveerVoices.laugh);
+const voiceActive = () => typeof voice !== 'undefined' && (voice.enabled || (voice.peerOn && !voice.deaf));
+const targetMusicLevel = () => muted ? 0 : ranveerSpeaking() ? 0.18 : voiceActive() ? 0.28 : 1;
 function fightMusicBus(a) {
   if (!musicBus) {
     musicBus = a.createGain();
-    musicBus.gain.value = muted ? 0 : ranveerSpeaking() ? 0.18 : 1;
+    musicBus.gain.value = targetMusicLevel();
     musicBus.connect(a.destination);
   }
   return musicBus;
 }
 function updateFightMusicLevel() {
-  if (musicBus) musicBus.gain.setTargetAtTime(muted ? 0 : ranveerSpeaking() ? 0.18 : 1, AC.currentTime, muted || ranveerSpeaking() ? 0.035 : 0.15);
+  if (musicBus && AC) musicBus.gain.setTargetAtTime(targetMusicLevel(), AC.currentTime, muted || ranveerSpeaking() ? 0.035 : 0.15);
 }
 function stopRanveerVoice(slot) {
   const voice = ranveerVoices[slot];
@@ -5082,7 +5101,11 @@ function roomMsg(code, base) { const invite = new URL(base);
   if (invite.pathname === '/' && !invite.hostname.endsWith('.trycloudflare.com')) invite.pathname = location.pathname.replace(/[^\/]*$/, '');
   invite.search = new URLSearchParams({ room: code, v: GAME_VERSION }).toString(); invite.hash = ''; const link = invite.href;
   $('netMsg').innerHTML = 'ROOM CODE: <b style="font-size:44px;letter-spacing:6px;color:#fff">' + code + '</b><br>Send your friend this link:<br><span id="roomLink" style="color:#fff;user-select:all;-webkit-user-select:all;word-break:break-all">' + link + '</span><br><button id="copyLink" style="margin-top:8px">COPY LINK</button><br>Waiting for your friend…';
-  $('copyLink').onclick = () => { try { navigator.clipboard.writeText(link); $('copyLink').textContent = 'COPIED'; } catch (e) {} }; }
+  $('copyLink').onclick = () => {
+    const done = () => { $('copyLink').textContent = 'COPIED'; };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(link).then(done).catch(() => {});
+    else { try { const t = document.createElement('textarea'); t.value = link; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); if (document.execCommand('copy')) done(); t.remove(); } catch (e) {} }
+  }; }
 function hostRoom() { RELAY_READY.then(hostRoom0); }
 function hostRoom0() {
   const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
@@ -5222,6 +5245,7 @@ async function voiceStart() {
   if (!window.RTCPeerConnection) { voice.err = 'WebRTC voice is not supported here.'; voiceRefreshUI(); return false; }
   if (voice.starting) return false;
   voice.starting = true; voice.err = ''; voiceRefreshUI();
+  { const el = voiceAudioEl(); el.muted = voice.deaf; if (el.srcObject) voiceTryPlay(); }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     if (!net?.compatible) { stream.getTracks().forEach(t => t.stop()); return false; }
@@ -5291,31 +5315,6 @@ async function voiceOnSignal(m) {
   if (!pc) return;
   if (m.sdp) {
     const polite = net.role === 'guest';
-    const collision = m.sdp.type === 'offer' && (voice.makingOffer || pc.signalingState !== 'stable');
-    voice.ignoreOffer = !polite && collision;
-    if (voice.ignoreOffer) return;
-    try {
-      await pc.setRemoteDescription(m.sdp);
-      while (voice.pendingIce.length) {
-        const c = voice.pendingIce.shift();
-        try { await pc.addIceCandidate(c); } catch (e) {}
-      }
-      if (m.sdp.type === 'offer') {
-        const ans = await pc.createAnswer();
-        await pc.setLocalDescription(ans);
-        if (net?.compatible && voice.pc === pc) netSend({ t: 'vrtc', sdp: pc.localDescription });
-      }
-    } catch (e) {}
-  } else if (m.ice) {
-    if (pc.remoteDescription && pc.remoteDescription.type) {
-      try { await pc.addIceCandidate(m.ice); } catch (e) {}
-    } else voice.pendingIce.push(m.ice);
-  }
-}
-function voiceRefreshUI() {
-  const online = !!(net && net.compatible);
-  $('voiceBtn').classList.toggle('hidden', !online);
-  $('voiceRow').classList.toggle('hidden', !online);
   $('voiceTop').classList.toggle('hidden', !online);
   $('voiceStopBtn').classList.toggle('hidden', !online || !voice.enabled);
   const live = voice.enabled && !voice.muted, mutedMic = voice.enabled && voice.muted;
@@ -5332,6 +5331,7 @@ function voiceRefreshUI() {
       : 'Peer-to-peer voice · optional');
   $('voiceInfo').textContent = info;
   $('voiceInfo').style.color = voice.err ? '#ff7b7b' : voice.blocked ? '#ffd166' : voice.peerOn && !voice.peerMuted ? '#5ff29a' : '#cfd6e6';
+  updateFightMusicLevel();
 }
 $('voiceBtn').addEventListener('click', voiceToggle);
 $('voiceNetBtn').addEventListener('click', voiceToggle);
