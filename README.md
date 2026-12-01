@@ -100,6 +100,11 @@ Choose **Defense Training** from the fighter selection screen to practice blocki
 low blocking, rolling, and following a parry with a kick. The dummy repeats each
 attack until you land the defense, then keeps sparring after the four drills.
 
+When a fighter answers with a Domain Clash, each side gets one strike per beat.
+Tap **Strike** or press **J** as the marker reaches gold. Hits near the middle earn
+two points. The higher score wins after three beats. A tie keeps the first domain
+standing.
+
 ## Controls
 
 | Action | Keyboard | Phone |

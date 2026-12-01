@@ -46,7 +46,27 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 @keyframes blink{to{filter:brightness(1.8)}}
 #clutch.on{animation:clutchP .9s ease-in-out infinite alternate}@keyframes clutchP{from{opacity:.25}to{opacity:.9}}
 #stamp{display:inline-block;margin:4px auto 8px;padding:5px 24px 7px;border:5px solid currentColor;border-radius:8px;font-family:Oswald,Impact,sans-serif;font-weight:700;font-size:clamp(24px,4vw,48px);letter-spacing:.06em;line-height:1.05;transform:rotate(-6deg);text-align:center;opacity:0;background:rgba(0,0,0,.35)}#stamp small{display:block;font-size:.4em;letter-spacing:.22em;font-weight:600}#stamp.on{animation:stampIn .4s cubic-bezier(.2,1.5,.4,1) .55s both}@keyframes stampIn{from{transform:rotate(-6deg) scale(3.2);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:.96}}
-#clash{position:fixed;inset:0;z-index:40;overflow:hidden;background:#000;font-family:Oswald,Impact,sans-serif;--w:50%}#clash .ch{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:width .08s linear;overflow:hidden}#clash .l{left:0;width:var(--w)}#clash .r{right:0;width:calc(100% - var(--w))}#clash .ch::after{content:'';position:absolute;inset:-40%;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 14px,transparent 14px 46px);animation:chRun .5s linear infinite}@keyframes chRun{to{transform:translateX(46px)}}#clash img{width:clamp(70px,13vh,130px);height:clamp(70px,13vh,130px);border-radius:50%;object-fit:cover;border:4px solid #fff;position:relative;z-index:1}#clash b{position:relative;z-index:1;color:#fff;font-size:clamp(16px,3.2vh,30px);letter-spacing:.12em;text-shadow:0 2px 10px #000;white-space:nowrap}#chSeam{position:absolute;top:-10%;bottom:-10%;left:var(--w);width:14px;margin-left:-7px;background:#fff;box-shadow:0 0 30px 12px #fff,0 0 90px 40px rgba(255,255,255,.5);transform:skewX(-9deg);transition:left .08s linear;animation:blink .12s infinite alternate}#chT{position:absolute;top:7%;left:0;right:0;text-align:center;color:#fff;font-size:clamp(30px,7vh,72px);font-weight:700;letter-spacing:.14em;text-shadow:0 0 24px #000,0 3px 0 #000}#chHint{position:absolute;bottom:9%;left:0;right:0;text-align:center;color:#ffe08a;font-size:clamp(18px,4vh,36px);letter-spacing:.16em;animation:blink .25s infinite alternate;text-shadow:0 2px 8px #000}
+#clash{position:fixed;inset:0;z-index:40;overflow:hidden;background:#000;font-family:Oswald,Impact,sans-serif;--w:50%}
+#clash .ch{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 8px 16vh;transition:width .12s linear;overflow:hidden}
+#clash .l{left:0;width:var(--w)}#clash .r{right:0;width:calc(100% - var(--w))}
+#clash .ch::after{content:'';position:absolute;inset:-40%;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 14px,transparent 14px 46px);animation:chRun .5s linear infinite}
+@keyframes chRun{to{transform:translateX(46px)}}
+#clash img{width:clamp(60px,15vh,130px);height:clamp(60px,15vh,130px);border-radius:50%;object-fit:cover;border:3px solid #fff;position:relative;z-index:1;flex:none}
+#clash b{position:relative;z-index:1;color:#fff;font-size:clamp(12px,3vh,30px);letter-spacing:.08em;text-shadow:0 2px 10px #000;text-align:center}
+#chSeam{position:absolute;top:-10%;bottom:-10%;left:var(--w);width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 25px 7px #e6e2ff;transform:skewX(-9deg);transition:left .12s linear}
+#chT{position:absolute;top:5%;left:0;right:0;text-align:center;color:#fff;font-size:clamp(24px,7vh,64px);font-weight:700;letter-spacing:.12em;text-shadow:0 0 24px #000,0 3px 0 #000}
+#chGame{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,82vw);padding:9px 12px;background:#111827f7;border:1px solid #8292ab;border-radius:12px;color:#fff}
+#chReadout{display:flex;justify-content:space-between;gap:8px;font-size:clamp(12px,2.8vh,20px);letter-spacing:.05em}
+#chTrack{position:relative;height:22px;margin:6px 0;background:#27354c;border:1px solid #8292ab;border-radius:5px}
+#chTarget,#chMarker{position:absolute;top:0;bottom:0;transform:translateX(-50%);pointer-events:none}
+#chTarget{width:22%;background:#f8cc66;border-inline:2px solid #ffeab1}
+#chMarker{width:5px;background:white;border:1px solid #121925;border-radius:3px}
+#chAction{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#chHint{font-size:clamp(12px,2.9vh,20px);line-height:1.18;color:#ffe08a}
+#chTap{flex:none;min-height:44px;padding:4px 16px;font-size:clamp(15px,3.4vh,24px);background:#ffd166;border:1px solid #fff0be;color:#211a0a;touch-action:manipulation}
+#chTap:disabled{opacity:.5}
+#chGame.in-zone #chMarker{background:#fff5cf;box-shadow:0 0 10px #fff5cf}
+@media (prefers-reduced-motion:reduce){#clash .ch::after{animation:none}}
 .lab{font-size:12px;color:var(--muted);letter-spacing:1px;margin-top:1px}
 .side.r .lab{text-align:right}
 .ready{font-family:Oswald,Teko,Impact,sans-serif;color:var(--gold);font-size:16px;letter-spacing:1px;height:18px}
@@ -278,7 +298,16 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
 <button id="hubExit" class="hidden" style="position:fixed;right:12px;top:12px;z-index:6;font-size:15px;padding:4px 12px">CHARACTER SELECT</button>
 <div id="tips" class="hidden" style="position:fixed;left:12px;bottom:calc(40px + env(safe-area-inset-bottom,0px));z-index:4;font-family:Oswald,Teko,sans-serif;font-size:clamp(11px,1.35vw,15px);letter-spacing:.06em;line-height:1.5;color:#fff;background:rgba(8,10,24,.78);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:8px 12px;max-width:min(330px,60vw);pointer-events:none"><b style="color:#ffd166;letter-spacing:.14em">PRACTICE · THE DUMMY DOES NOT FIGHT BACK</b><br>BLOCK: hold back, or down-back for low hits<br>PARRY: tap back just before impact<br>ROLL: tap ROLL or press R · use movement to aim<br>FOLLOW UP: hit them again while they are in the air<br>Full meter: L for Super, O for Domain, U for Ultimate<br>MENU, top right, takes you back<br><b style="color:#9dffb8;letter-spacing:.1em" id="tipCount">STAND CLOSE AND PARRY THE DUMMY’S KICK.</b></div>
 <div id="fpsBox" style="display:none;position:fixed;left:6px;bottom:30px;z-index:60;font:12px/1.35 monospace;color:#9dffb8;background:rgba(0,0,0,.72);padding:5px 8px;border-radius:5px;white-space:pre;pointer-events:none"></div>
-<div id="clash" class="hidden"><div class="ch l" id="chL"><img id="chImgL" alt=""><b id="chNmL"></b></div><div class="ch r" id="chR"><img id="chImgR" alt=""><b id="chNmR"></b></div><div id="chSeam"></div><div id="chT">DOMAIN CLASH</div><div id="chHint"></div></div>
+<div id="clash" class="hidden">
+  <div class="ch l" id="chL"><img id="chImgL" alt=""><b id="chNmL"></b></div>
+  <div class="ch r" id="chR"><img id="chImgR" alt=""><b id="chNmR"></b></div>
+  <div id="chSeam"></div><div id="chT">DOMAIN CLASH</div>
+  <div id="chGame">
+    <div id="chReadout"><span id="chBeat"></span><span id="chScore"></span></div>
+    <div id="chTrack" aria-hidden="true"><div id="chTarget"></div><div id="chMarker"></div></div>
+    <div id="chAction"><span id="chHint" role="status"></span><button id="chTap" type="button">STRIKE</button></div>
+  </div>
+</div>
 <div id="dark" style="position:fixed;inset:0;pointer-events:none;opacity:0;z-index:1;background:#000;transition:opacity .35s"></div>
 <div id="vg2" style="position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 56%, rgba(2,3,12,0) 52%, rgba(2,3,12,.5) 100%)"></div>
 <div id="clutch" style="position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(ellipse at 50% 56%, rgba(120,0,10,0) 48%, rgba(170,8,20,.5) 100%)"></div>
@@ -1823,7 +1852,7 @@ function resetFighter(f, x, facing) {
   f.tilt.rotation.set(0, 0, 0); f.tilt.position.set(0, 0, 0);
 }
 function startFight(training = false) {
-  releaseControls(); collapseFightTools();
+  releaseControls(); collapseFightTools(); $('clash').classList.add('hidden');
   if (game) { game.p1.dispose(); game.p2.dispose(); if (game.cameo) { game.cameo.dispose(); game.cameo = null; } clearFX(); }
   const sparringPartner = sel.p1 === 'aman' ? 'himanshu' : 'aman';
   game = { p1: new Fighter(sel.p1, training ? -0.45 : -1.8, 1, false), p2: new Fighter(training ? sparringPartner : sel.p2, training ? 0.45 : 1.8, -1, true), phase: 'intro', t: 0, time: 90, clock: 0, shake: 0, fx: [], banner: null, round: 1, wins: [0, 0], roundLabel: 'ROUND 1' };
@@ -1858,7 +1887,7 @@ function newRound() {
 function toMenu() {
   if (game) { game.p1.dispose(); game.p2.dispose(); if (game.cameo) { game.cameo.dispose(); game.cameo = null; } clearFX(); }
   game = null; $('tP').textContent = 'PUNCH'; releaseControls(); collapseFightTools(); refreshPause(); setStage(0); setMusic(false); if (window.speechSynthesis) speechSynthesis.cancel();
-  ['end', 'hud', 'topbtns', 'tips', 'showcaseTag', 'trainingHud'].forEach(id => $(id).classList.add('hidden')); $('menu').classList.remove('hidden');
+  ['end', 'hud', 'topbtns', 'tips', 'showcaseTag', 'trainingHud', 'clash'].forEach(id => $(id).classList.add('hidden')); $('menu').classList.remove('hidden');
   $('center').textContent = ''; centerTimer = 0; document.querySelectorAll('.bubble,.emote').forEach(b => b.remove()); $('emoTray').classList.add('hidden');
 }
 
@@ -3780,34 +3809,129 @@ function buildSummon(key) {
   }
   return G;
 }
-// ---- domain clash: the second fighter answers a domain with his own; both worlds push against each other and the faster hands win
-function clashShow(ch) {
-  if (netGate(['cl', ch === game.p1 ? 0 : 1])) return;
-  [['L', game.p1], ['R', game.p2]].forEach(([sd, f]) => { const D = DOMAIN[f.key]; $('ch' + sd).style.background = 'radial-gradient(circle at 50% 50%, ' + D.line + ' 0%, ' + D.floor + ' 72%)'; $('chImg' + sd).src = window.FACE_PORTRAIT[f.key]; $('chImg' + sd).style.borderColor = D.tint; $('chNm' + sd).textContent = D.name; });
-  $('chHint').textContent = COARSE ? 'TAP PUNCH!' : 'MASH PUNCH (J)!'; $('clash').style.setProperty('--w', '50%'); $('clash').classList.remove('hidden'); sfx('domain'); say(ch, ch.c.lines.super);
+// Both sides get one attempt on each beat. A tied score leaves the first domain standing.
+const CLASH_LEAD = 0.7, CLASH_PERIOD = 1.24, CLASH_SWEEP = 1.02, CLASH_TAIL = 0.58;
+const CLASH_PERFECT = 0.042, CLASH_GOOD = 0.11;
+const CLASH_DELAY_LIMIT = 0.50;
+let clashSerial = 0;
+function clashBeat(c, t) {
+  const elapsed = t - CLASH_LEAD;
+  const i = Math.floor(elapsed / CLASH_PERIOD);
+  if (i < 0 || i >= c.targets.length) return null;
+  const pos = (elapsed - i * CLASH_PERIOD) / CLASH_SWEEP;
+  return { i, pos: Math.min(1, pos), open: pos <= 1 };
 }
-function clashBar(v) { if (netGate(['clv', +v.toFixed(2)])) return; $('clash').style.setProperty('--w', (50 + v * 46) + '%'); }
-function clashHide() { if (netGate(['cle'])) return; $('clash').classList.add('hidden'); }
+function clashPoints(target, pos) {
+  const offset = Math.abs(target - pos);
+  return offset <= CLASH_PERFECT ? 2 : offset <= CLASH_GOOD ? 1 : 0;
+}
+function clashAttempt(c, player, t) {
+  const beat = clashBeat(c, t);
+  if (!beat?.open || c.taps[player][beat.i] !== null) return;
+  c.taps[player][beat.i] = beat.pos;
+  c.scores[player] += clashPoints(c.targets[beat.i], beat.pos);
+}
+function clashShow(G) {
+  [['L', G.p1], ['R', G.p2]].forEach(([side, fighter]) => {
+    const domain = DOMAIN[fighter.key];
+    $('ch' + side).style.background = `radial-gradient(circle at 50% 50%, ${domain.line} 0%, ${domain.floor} 72%)`;
+    $('chImg' + side).src = window.FACE_PORTRAIT[fighter.key];
+    $('chImg' + side).style.borderColor = domain.tint;
+    $('chNm' + side).textContent = domain.name;
+  });
+  releaseControls();
+  $('chTap').textContent = COARSE ? 'STRIKE' : 'STRIKE (J)';
+  $('clash').classList.remove('hidden');
+}
+function clashWanted() {
+  return ['ClashTap', 'KeyJ', 'KeyZ', 'Space'].some(key => pressed.has(key));
+}
+$('chTap').addEventListener('pointerdown', event => {
+  event.preventDefault();
+  pressed.add('ClashTap');
+});
+$('chTap').addEventListener('click', event => {
+  if (event.detail === 0) pressed.add('ClashTap');
+});
+function drawClash(G, now) {
+  const guest = net?.role === 'guest';
+  const c = guest ? G.clashView : G.clash;
+  if (!c) return;
+  const player = guest ? 1 : 0, other = 1 - player;
+  if (!guest) c.displayT = c.t;
+  else c.displayT = Math.max(c.displayT, c.t + clamp((now - c.received) / 1000, 0, 0.1));
+  const beat = clashBeat(c, c.displayT), i = beat?.i ?? (c.displayT < CLASH_LEAD ? 0 : c.targets.length - 1);
+  const target = c.targets[i], tap = c.taps[player][i] ?? c.pending?.[i];
+  const waiting = c.displayT < CLASH_LEAD, points = tap == null ? 0 : clashPoints(target, tap);
+  const status = waiting ? 'Get ready' : tap != null
+    ? (points === 2 ? 'Perfect · +2' : points === 1 ? 'Good · +1' : tap < target ? 'Too early' : 'Too late')
+    : beat?.open ? 'Strike when the marker reaches gold' : 'Missed';
+  setT($('chBeat'), `Beat ${i + 1} of ${c.targets.length}`);
+  setT($('chScore'), `You ${c.scores[player]} · Rival ${c.scores[other]}`);
+  setT($('chHint'), status);
+  $('chTarget').style.left = (target * 100) + '%';
+  $('chMarker').style.left = ((beat?.pos ?? (waiting ? 0 : 1)) * 100) + '%';
+  $('chGame').classList.toggle('in-zone', !!beat?.open && Math.abs(beat.pos - target) <= CLASH_GOOD);
+  $('chTap').disabled = !beat?.open || tap != null || !!G.paused || (!guest && G.watch);
+  $('clash').style.setProperty('--w', (50 + (c.scores[0] - c.scores[1]) * 4) + '%');
+}
+function syncGuestClash(G, wire, now) {
+  if (!wire) {
+    if (G.clashHold) $('clash').classList.add('hidden');
+    G.clashHold = false;
+    G.clashView = null;
+    return;
+  }
+  if (G.clashView?.id !== wire.id) {
+    G.clashView = { id: wire.id, displayT: wire.t, pending: [] };
+    G.clashHold = true;
+    clashShow(G);
+  }
+  Object.assign(G.clashView, wire, { received: now });
+}
+function guestClashTap(G) {
+  const c = G.clashView, beat = clashBeat(c, c.displayT);
+  if (!beat?.open || c.taps[1][beat.i] !== null || c.pending[beat.i] != null) return;
+  c.pending[beat.i] = beat.pos;
+  netSend({ t: 'clashTap', id: c.id, at: c.displayT });
+}
 function startClash(G, ch) {
   if (G.clash || !G.dom || G.dom.f === ch || (net && net.role === 'guest')) return;
-  ch.meter = 0; ch.domUsed = true; ch.state = 'domain'; ch.t = 0; G.clash = { ch, t: 0, v: 0, acc: 0, n: 0 }; clashShow(ch);
+  ch.meter = 0; ch.domUsed = true; ch.state = 'domain'; ch.t = 0;
+  const available = [0.38, 0.53, 0.68];
+  const targets = Array.from({ length: available.length }, () => available.splice(Math.floor(Math.random() * available.length), 1)[0]);
+  const errors = { easy: 0.23, normal: 0.14, hard: 0.085 }[diff];
+  G.clash = { id: ++clashSerial, t: 0, displayT: 0, targets, scores: [0, 0], taps: [targets.map(() => null), targets.map(() => null)],
+    cpu: [0, 1].map(() => targets.map(target => target + (Math.random() * 2 - 1) * errors)) };
+  clashShow(G);
+  sfx('domain');
 }
 function clashStep(G) {
-  const c = G.clash; c.t += DT; [G.p1, G.p2].forEach(f => { f.t += DT; f.anim = (f.anim || 0) + 1; });
-  if (c.t > 0.35) {                                                   // a breath to read the screen, then go
-    const pin = playerInput(); if (pin.punch || pin.kick || pin.grab || pin.super || pin.domain) c.v += 0.085;
-    if (net) { const r = remoteInput(); if (r.punch || r.kick || r.grab || r.super || r.domain) c.v -= 0.085; }
-    else if (!window.__cpuOff) { c.acc += { easy: 4, normal: 5.8, hard: 7.6 }[diff] * DT * (0.6 + Math.random() * 0.8); while (c.acc >= 1) { c.acc -= 1; c.v -= 0.085; } }
-    c.v = clamp(c.v, -1, 1);
+  const c = G.clash;
+  if (!G.watch && clashWanted()) clashAttempt(c, 0, c.displayT);
+  if (net) remoteInput();
+  c.t += DT;
+  const beat = clashBeat(c, c.t);
+  if (!net && !window.__cpuOff && beat?.open) {
+    for (const player of G.watch ? [0, 1] : [1]) {
+      const pos = c.cpu[player][beat.i];
+      if (beat.pos >= pos) clashAttempt(c, player, CLASH_LEAD + CLASH_PERIOD * beat.i + CLASH_SWEEP * pos);
+    }
   }
-  if (++c.n % 3 === 0) clashBar(c.v);
-  if (Math.abs(c.v) >= 1 || c.t > 3.6) clashEnd(G, c.v > 0 ? G.p1 : c.v < 0 ? G.p2 : G.dom.f);
+  [G.p1, G.p2].forEach(f => { f.t += DT; f.anim = (f.anim || 0) + 1; });
+  if (c.t >= CLASH_LEAD + c.targets.length * CLASH_PERIOD + CLASH_TAIL) {
+    const [left, right] = c.scores;
+    clashEnd(G, left > right ? G.p1 : left < right ? G.p2 : G.dom.f);
+  }
 }
 function clashEnd(G, win) {
-  const d = G.dom, first = d.f, lose = win === G.p1 ? G.p2 : G.p1; G.clash = null; clashHide();
+  const first = G.dom.f, lose = win === G.p1 ? G.p2 : G.p1;
+  G.clash = null;
+  $('clash').classList.add('hidden');
+  releaseControls();
   flash(0.5); G.shake = 0.5; sfx('thud'); impactFrame(90); lose.hp = Math.max(1, lose.hp - 12);
-  if (win === first) { lose.state = 'hit'; lose.t = 0; lose.stun = 0.6; lose.vx = 0; }      // the first domain holds, and carries on
-  else { domainEnd(G, true); startDomain(win, first); }                          // it breaks, and the answer takes its place
+  if (win === first) { lose.state = 'hit'; lose.t = 0; lose.stun = 0.6; lose.vx = 0; }
+  else { domainEnd(G, true); startDomain(win, first); }
   floatText(lose, 'DOMAIN BROKEN', '#ffffff', 28);
 }
 function buildRanveerStudio() {
@@ -4683,7 +4807,7 @@ $('tickText').textContent = TICKER.join('      ●      ');
 
 // ================================================================== online: play with a friend (PeerJS room code; the host runs the fight)
 let net = null;
-const GAME_VERSION = '2026.12.01.1';
+const GAME_VERSION = '2026.12.01.2';
 const SNAP = ['x', 'y', 'vx', 'vy', 'facing', 'hp', 'meter', 'state', 't', 'moveName', 'chain', 'stun', 'flash', 'tauntCd', 'crouchBlock', 'anim', 'hits', 'air', 'domUsed', 'inDom', 'stam', 'rollDir', 'rollCd', 'guardLock'];
 function netGate(ev) {            // true = do not run locally
   if (!net || !game) return false;
@@ -4719,14 +4843,18 @@ function sendSnap() {
   if (now - (net.sentT || 0) < (urgent ? 33 : 50)) return;                            // 20 a second, 30 when there are effects to pass on
   if (net.conn.buffered && net.conn.buffered() > 8000 && now - (net.sentT || 0) < 250) return;   // the line is backed up: skip rather than queue, so delay cannot pile up
   net.sentT = now; const r = v => typeof v === 'number' ? Math.round(v * 1000) / 1000 : v, f = x => { const o = {}; SNAP.forEach(k => o[k] = r(x[k])); return o; };
-  netSend({ t: 's', n: (net.sn = (net.sn || 0) + 1), g: { phase: G.phase, t: r(G.t), time: G.time, round: G.round, wins: G.wins, roundLabel: G.roundLabel, rule: G.rule || '', matchOver: !!G.matchOver, left: G.matchOver ? (G.left || null) : undefined, shake: r(G.shake), w: G.winner ? (G.winner === G.p1 ? 0 : 1) : null }, f: [f(G.p1), f(G.p2)], ev: net.ev });
+  const c = G.clash;
+  const clash = c ? { id: c.id, t: r(c.t), targets: c.targets, scores: c.scores, taps: c.taps } : null;
+  netSend({ t: 's', n: (net.sn = (net.sn || 0) + 1), g: { phase: G.phase, t: r(G.t), time: G.time, round: G.round, wins: G.wins, roundLabel: G.roundLabel, rule: G.rule || '', clash, matchOver: !!G.matchOver, left: G.matchOver ? (G.left || null) : undefined, shake: r(G.shake), w: G.winner ? (G.winner === G.p1 ? 0 : 1) : null }, f: [f(G.p1), f(G.p2)], ev: net.ev });
   net.ev = [];
 }
 function guestStep() {
-  const G = game, inp = playerInput(), now = performance.now(); pressed.clear();
-  { const sig = (inp.left ? 1 : 0) + (inp.right ? 2 : 0) + (inp.down ? 4 : 0) + (inp.guard ? 8 : 0), edge = inp.roll || inp.up || inp.punch || inp.kick || inp.grab || inp.super || inp.taunt || inp.domain || inp.ult; if (edge || sig !== net.inSig || now - (net.inT || 0) > 120) { netSend({ t: 'in', i: inp }); net.inSig = sig; net.inT = now; } }
+  const G = game, inp = playerInput(), now = performance.now();
+  if (G.clashHold && clashWanted()) guestClashTap(G);
+  pressed.clear();
+  { const sig = (inp.left ? 1 : 0) + (inp.right ? 2 : 0) + (inp.down ? 4 : 0) + (inp.guard ? 8 : 0), edge = inp.roll || inp.up || inp.punch || inp.kick || inp.grab || inp.super || inp.taunt || inp.domain || inp.ult; if (!G.clashHold && (edge || sig !== net.inSig || now - (net.inT || 0) > 120)) { netSend({ t: 'in', i: inp }); net.inSig = sig; net.inT = now; } }
   { const me = G.p2;      // the guest's own button: the swing starts here at once instead of waiting for the host; the host's state takes over when it arrives
-    if (window.__noPred) net.pred = null;
+    if (window.__noPred || G.clashHold) net.pred = null;
     else if (G.phase === 'fight' && (inp.punch || inp.kick) && !inp.grab && !inp.guard && !inp.roll && !(me.guardLock > 0) && me.y <= 0.01 && READY_STATES.includes(me.state)) {
       const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0), fwd = dir !== 0 && dir === me.facing, k = inp.kick ? 'K' : 'P';
       const name = inp.down ? (k === 'K' ? 'sweep' : 'lowpunch') : fwd ? (k === 'K' ? 'flykick' : 'dashpunch') : (k === 'K' ? 'kick' : 'jab');
@@ -4741,6 +4869,7 @@ function guestStep() {
   if (s && net.fresh) {                                                              // a new state has arrived
     net.fresh = false; net.gap = lerp(net.gap || 50, clamp(now - (net.snapT || now - 50), 30, 150), 0.25); net.snapT = now;
     if (s.g.round !== G.round) { clearFX(); setStage(s.g.round - 1); [G.p1, G.p2].forEach(f => { f.tilt.rotation.set(0, 0, 0); f.tilt.position.set(0, 0, 0); f.it = undefined; }); }
+    syncGuestClash(G, s.g.clash, now);
     if (s.g.left) G.left = s.g.left;                          // so both screens show the same end score
     Object.assign(G, { phase: s.g.phase, t: s.g.t, time: s.g.time, round: s.g.round, wins: s.g.wins, roundLabel: s.g.roundLabel, rule: s.g.rule || null, matchOver: s.g.matchOver, shake: s.g.shake });
     G.winner = s.g.w === null ? null : [G.p1, G.p2][s.g.w];
@@ -4758,7 +4887,7 @@ function guestStep() {
     const who = i => [G.p1, G.p2][i];
     if (e[0] === 'rwi') ranveerWaveImpact(e[1], e[2], e[3], e[4]);
     else if (e[0] === 'sx') sfx(e[1], e[2]); else if (e[0] === 'sy') say(who(e[1]), e[2]); else if (e[0] === 'sp') sparks(new THREE.Vector3(e[1], e[2], e[3]), e[4], e[5]);
-    else if (e[0] === 'ft') floatText(who(e[1]), e[2], e[3], e[4]); else if (e[0] === 'cb') comicBurst(e[1], e[2], e[3], e[4]); else if (e[0] === 'fin') finisher(who(e[1]), who(1 - e[1])); else if (e[0] === 'wb') wallBreak(who(e[1]), who(1 - e[1])); else if (e[0] === 'fl') flipNet(e[1], e[2], e[3], e[4], e[5], e[6]); else if (e[0] === 'dmk') domMark(e[1], e[2]); else if (e[0] === 'jp') ultJack(e[1]); else if (e[0] === 'dsx') domStrikeFx(e[1], e[2]); else if (e[0] === 'ul') startUlt(who(e[1]), who(1 - e[1])); else if (e[0] === 'ash') amanShatter(e[1], e[2], e[3]); else if (e[0] === 'cl') { clashShow(who(e[1])); game.clashHold = 1; } else if (e[0] === 'clv') clashBar(e[1]); else if (e[0] === 'cle') { clashHide(); game.clashHold = 0; } else if (e[0] === 'hs') hitSpark(e[1], e[2], e[3], e[4], e[5]); else if (e[0] === 'dm') { if (game.dom && game.dom.f !== who(e[1])) domainEnd(game, true); } if (e[0] === 'dm') startDomain(who(e[1]), who(1 - e[1])); else if (e[0] === 'rv') reviveFX(who(e[1])); else if (e[0] === 'we') worldEvent(e[1], e[2]); else if (e[0] === 'hp') healPuff(who(e[1])); else if (e[0] === 'sl') speedLines(); else if (e[0] === 'lf') landFX(who(e[1]), e[2]); else if (e[0] === 'ws') wallSplat(who(e[1])); else if (e[0] === 'ct') showCenter(e[1], e[2]);
+    else if (e[0] === 'ft') floatText(who(e[1]), e[2], e[3], e[4]); else if (e[0] === 'cb') comicBurst(e[1], e[2], e[3], e[4]); else if (e[0] === 'fin') finisher(who(e[1]), who(1 - e[1])); else if (e[0] === 'wb') wallBreak(who(e[1]), who(1 - e[1])); else if (e[0] === 'fl') flipNet(e[1], e[2], e[3], e[4], e[5], e[6]); else if (e[0] === 'dmk') domMark(e[1], e[2]); else if (e[0] === 'jp') ultJack(e[1]); else if (e[0] === 'dsx') domStrikeFx(e[1], e[2]); else if (e[0] === 'ul') startUlt(who(e[1]), who(1 - e[1])); else if (e[0] === 'ash') amanShatter(e[1], e[2], e[3]); else if (e[0] === 'hs') hitSpark(e[1], e[2], e[3], e[4], e[5]); else if (e[0] === 'dm') { if (game.dom && game.dom.f !== who(e[1])) domainEnd(game, true); } if (e[0] === 'dm') startDomain(who(e[1]), who(1 - e[1])); else if (e[0] === 'rv') reviveFX(who(e[1])); else if (e[0] === 'we') worldEvent(e[1], e[2]); else if (e[0] === 'hp') healPuff(who(e[1])); else if (e[0] === 'sl') speedLines(); else if (e[0] === 'lf') landFX(who(e[1]), e[2]); else if (e[0] === 'ws') wallSplat(who(e[1])); else if (e[0] === 'ct') showCenter(e[1], e[2]);
   }
   net.replay = false;
   [[G.p1, G.p2], [G.p2, G.p1]].forEach(([f, o]) => { if (f.state === 'super') { f.fired = f.fired || {}; superStep(f, o); } f.hpShow = lerp(f.hpShow, f.hp, 0.06); if (f.bubbleT > 0) f.bubbleT -= DT; });
@@ -4787,7 +4916,12 @@ function netOnData(m) {
     return;
   }
   if (!net.compatible) return;
-  if (m.t === 'in' && net.role === 'host') { const r = net.remote, i = m.i; r.left = !!i.left; r.right = !!i.right; r.down = !!i.down; if (i.guard && !r.guard) r.guardTap = true; r.guard = !!i.guard; ['roll', 'up', 'punch', 'kick', 'grab', 'super', 'taunt', 'domain', 'ult'].forEach(k => { if (i[k]) r[k] = true; }); }
+  if (m.t === 'clashTap' && net.role === 'host') {
+    // Score the cursor the guest saw within a bounded window around the host clock.
+    const c = game?.clash, at = m.at;
+    if (c && c.id === m.id && Number.isFinite(at) && at >= c.t - CLASH_DELAY_LIMIT && at <= c.t + 0.12) clashAttempt(c, 1, at);
+  }
+  else if (m.t === 'in' && net.role === 'host') { const r = net.remote, i = m.i; r.left = !!i.left; r.right = !!i.right; r.down = !!i.down; if (i.guard && !r.guard) r.guardTap = true; r.guard = !!i.guard; ['roll', 'up', 'punch', 'kick', 'grab', 'super', 'taunt', 'domain', 'ult'].forEach(k => { if (i[k]) r[k] = true; }); }
   else if (m.t === 's' && game) { net.evq.push(...m.ev); if (m.n === undefined || !(m.n < (net.gotN || 0)) || m.n < 5) { net.gotN = m.n || 0; net.last = m; net.fresh = true; } }   // effects always count; an older state arriving late is ignored
   else if (m.t === 'em') emote(m.i ? 1 : 0, m.k | 0, true);
   else if (m.t === 'pick' && m.side === (net.role === 'host' ? 'p2' : 'p1') && KEYS.includes(m.k)) { sel[m.side] = m.k; if (!game) { refreshCards(); refreshPreview(); } }
@@ -4945,7 +5079,7 @@ function frame(now) {
     else if (hub) { hubStep(); pressed.clear(); }
     else { pressed.clear(); previews.forEach(f => { f.t += DT; f.anim = (f.anim || 0) + 1; }); }
   }
-  if (game) { syncFighter(game.p1); syncFighter(game.p2); if (game.cameo) syncFighter(game.cameo); updateHUD(); }
+  if (game) { syncFighter(game.p1); syncFighter(game.p2); if (game.cameo) syncFighter(game.cameo); updateHUD(); drawClash(game, now); }
   else if (hub) [hub.p, ...hub.npcs.map(n => n.f)].forEach(syncFighter);
   else previews.forEach(f => { f.root.position.set(f.x, 0, 0); f.mixer.update(el); f.guardW = 1; applyPose(f); faceCamera(f); if ((window.MODEL_META[f.key] || {}).nativeFace) updateFace(f); });
   if (centerTimer > 0 && centerTimer < 1e8 && (centerTimer -= activeEl) <= 0) $('center').textContent = '';
