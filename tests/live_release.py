@@ -15,7 +15,7 @@ OUT=Path(os.environ.get('QA_OUT','/tmp/qc-live-release'))
 OUT.mkdir(parents=True,exist_ok=True)
 BASE='https://33himanshu.github.io/Our_Game/'
 RELAY='https://qc-showdown-relay.qc-showdown-relay.workers.dev'
-VERSION='2026.12.01.2'
+VERSION='2026.12.01.3'
 QUERY='?v='+VERSION+'&nodirect=1&q=low&relay='+RELAY
 
 async def main():

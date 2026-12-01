@@ -142,6 +142,11 @@ button:disabled{opacity:.35;cursor:not-allowed}
 #trainingStatus{color:#ffd166}#trainingHud[data-phase="feedback"] #trainingStatus,#trainingHud[data-phase="counter"] #trainingStatus{color:#b5f5cd}
 @media (pointer:coarse){#trainingHud{top:auto;bottom:max(14px,env(safe-area-inset-bottom));left:calc(50% - 40px);max-width:clamp(130px,calc(100vw - 410px),265px)}}
 @media (max-height:520px){#trainingHud{padding:4px 8px}#trainingTitle,#trainingStatus{font-size:12px}#trainingHint{font-size:11px;margin:2px 0}}
+#throwCue{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:5;width:max-content;padding:6px 14px;border:1px solid #9addf4;border-radius:8px;background:#122133f5;color:#daf7ff;font:600 16px Oswald,Teko,system-ui,sans-serif;letter-spacing:.05em;text-align:center;pointer-events:none}
+#throwGauge{height:4px;margin-top:5px;background:#344e67;border-radius:4px;overflow:hidden}
+#throwGauge i{display:block;height:100%;background:#8ee8ff;transform-origin:left}
+#acts #tG.throw-ready{background:#9aeaff;color:#172638;border-color:#d9faff;box-shadow:0 0 12px #8edfff}
+@media (pointer:coarse){#throwCue{left:auto;right:max(16px,env(safe-area-inset-right));top:66px;bottom:auto;transform:none;padding:4px 10px;font-size:13px;line-height:1.1}#throwGauge{margin-top:3px}}
 #hud.hidden ~ #touch{display:none!important}
 @media (pointer:coarse){body.inhub #hud.hidden ~ #touch{display:block!important}}body.inhub #acts button:not(#tP){display:none!important}body.inhub #ticker{display:none}
 @media (max-height:520px){.info,.vs,.selTitle{display:none!important}.panel{width:min(640px,94vw)!important;padding:6px 12px!important}.panel button{font-size:15px!important;padding:5px 10px!important}.tile{width:70px!important;height:78px!important}.tile img,.tile .rnd{height:54px!important}.overlay{padding:6px!important;justify-content:center!important}h1{font-size:34px!important}.sub{font-size:14px!important;margin:2px 0 6px!important}}
@@ -289,6 +294,9 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
 <div id="showcaseTag" class="hidden" style="position:fixed;left:50%;top:90px;transform:translateX(-50%);z-index:6;font-family:Oswald,Teko,sans-serif;font-size:clamp(14px,2vw,22px);letter-spacing:.16em;color:#ffd166;background:rgba(16,4,8,.88);border:2px solid #ff2a1f;border-radius:6px;padding:4px 16px;box-shadow:0 0 20px rgba(255,42,31,.45);white-space:nowrap;pointer-events:none"></div>
 <div id="trainingHud" class="hidden">
   <div id="trainingTitle"></div><div id="trainingHint"></div><div id="trainingStatus" role="status"></div>
+</div>
+<div id="throwCue" class="hidden" role="status">
+  <span id="throwText"></span><div id="throwGauge" aria-hidden="true"><i id="throwFill"></i></div>
 </div>
 <div id="center"></div>
 <div id="flash"></div>
@@ -1196,13 +1204,14 @@ function animFor(f) {
     }
     return { base: { c: t < 1.0 ? C.fold : C.cast, u: t } };
   }
+  if (s === 'grabbed') return { base: { c: C.hitc, u: 0.08 + Math.sin(t * 16) * 0.025 }, fast: 1 };
   if (s === 'domheld') { const sh = Math.sin(performance.now() / 22) * 0.05; return { base: { c: C.hith, u: 0.14 }, fn: (i, q) => { if (A_UPPER[i]) q.premultiply(_afq.setFromAxisAngle(ZAX, sh)); } }; }   // pinned and shaking
   if (s === 'super' && f.key === 'aman') {                // winds round as the vectors close, then is thrown back by the beam he fires
     const tw = t < 0.78 ? -0.5 * smooth(clamp(t / 0.7, 0, 1)) : lerp(0.45, 0, clamp((t - 0.78) / 0.4, 0, 1)), rc = t < 0.78 ? 0.12 * smooth(clamp(t / 0.7, 0, 1)) : -0.3 * Math.max(0, 1 - (t - 0.78) / 0.35);
     const A = t < 0.4 ? { base: { c: C.castin, u: t / 0.4 * aLen(C.castin) } } : { base: { c: C.cast, u: t } };
     A.fast = 1; A.lunge = t < 0.78 ? 0 : -0.14 * Math.max(0, 1 - (t - 0.78) / 0.3); A.fn = (i, q) => { if (A_UPPER[i]) q.premultiply(_afq.setFromAxisAngle(XAX, rc)).premultiply(_afq.setFromAxisAngle(YAX, tw)); }; return A;
   }
-  if (s === 'atk' && f.move) {
+  if ((s === 'atk' || s === 'throwing') && f.move) {
     const mv = f.move, nm = f.moveName;
     if (nm === 'kick' || nm === 'kick2' || nm === 'flykick') {       // a front kick built bone by bone: knee up, snap the shin out toward the opponent, lean back
       const hi = nm === 'kick2' ? 1.8 : nm === 'flykick' ? 1.4 : 1.5, fly = nm === 'flykick', back = Math.max(0.05, mv.dur - mv.b - 0.04);
@@ -1216,7 +1225,7 @@ function animFor(f) {
       } };
     }
     if (nm === 'grab') {                                              // both arms reach out
-      const w = env(t, mv.a, mv.b + 0.1, mv.dur);
+      const w = s === 'throwing' ? 0.91 + Math.sin(t * 17) * 0.05 : env(t, mv.a, mv.b + 0.1, mv.dur);
       return { base: st, fast: 1, fn: (i, q) => { const n = AB[i]; if (/^Left(Arm|ForeArm|Hand)$/.test(n)) q.slerp(_afq.setFromAxisAngle(YAX, -1.45), w); else if (/^Right(Arm|ForeArm|Hand)$/.test(n)) q.slerp(_afq.setFromAxisAngle(YAX, 1.45), w); else if (A_UPPER[i]) q.premultiply(_afq.setFromAxisAngle(XAX, 0.22 * w)); } };
     }
     const c = nm === 'jab' ? C.jab : (nm === 'cross' || nm === 'dashpunch') ? C.cross : nm === 'upper' ? C.hook : nm === 'sweep' ? C.slide : nm === 'lowpunch' ? C.cross : null;
@@ -1602,6 +1611,8 @@ const ARENA_X = 4.6, WALK = 2.9, WALK_BACK = 2.3, JUMPV = 7.2, GRAV = 21;
 // every move: active window a..b, total dur, reach, damage, knockback, and what it beats
 const ROLL_COST = 21, ROLL_TIME = 0.52, ROLL_TRAVEL = 0.32, ROLL_COOLDOWN = 0.83;
 const PARRY_WIN = 0.15, MISS_RECOVERY = 0.15;
+const THROW_BREAK_WINDOW = 0.38, THROW_RELAY_GRACE = 0.45;
+let throwSerial = 0;
 const READY_STATES = ['idle', 'walk', 'crouch', 'block'];
 const MOVES = {
   jab:      { anim: 'punch', cost: 8, hand: 'L', a: 0.06, b: 0.13, dur: 0.26, range: 1.12, dmg: 5,  kb: 1.4, high: true, lunge: 0.13 },
@@ -1887,7 +1898,7 @@ function newRound() {
 function toMenu() {
   if (game) { game.p1.dispose(); game.p2.dispose(); if (game.cameo) { game.cameo.dispose(); game.cameo = null; } clearFX(); }
   game = null; $('tP').textContent = 'PUNCH'; releaseControls(); collapseFightTools(); refreshPause(); setStage(0); setMusic(false); if (window.speechSynthesis) speechSynthesis.cancel();
-  ['end', 'hud', 'topbtns', 'tips', 'showcaseTag', 'trainingHud', 'clash'].forEach(id => $(id).classList.add('hidden')); $('menu').classList.remove('hidden');
+  ['end', 'hud', 'topbtns', 'tips', 'showcaseTag', 'trainingHud', 'clash', 'throwCue'].forEach(id => $(id).classList.add('hidden')); $('menu').classList.remove('hidden');
   $('center').textContent = ''; centerTimer = 0; document.querySelectorAll('.bubble,.emote').forEach(b => b.remove()); $('emoTray').classList.add('hidden');
 }
 
@@ -2026,13 +2037,76 @@ function update(f, o, inp) {
   }
   physics(f);
 }
+function startThrow(att, def) {
+  const opponentIsGuest = net?.role === 'host' && def === game.p2;
+  const cpuChance = { easy: 0.08, normal: 0.24, hard: 0.42 }[diff];
+  const cpuBreak = !net && def.cpu && !game.practice && !window.__cpuOff && Math.random() < cpuChance
+    ? 0.14 + Math.random() * 0.19 : Infinity;
+  game.throwAttempt = {
+    id: ++throwSerial, att, def, elapsed: 0, remote: opponentIsGuest, cpuBreak,
+    defStartState: def.state, defStartTime: def.t,
+  };
+  att.hitDone = true;
+  Object.assign(att, { state: 'throwing', t: 0, vx: 0, vy: 0, buf: null });
+  Object.assign(def, { state: 'grabbed', t: 0, vx: 0, vy: 0, buf: null, chain: '', guardLock: 0 });
+  sfx('block', 3);
+}
+function breakThrow(att, def) {
+  game.throwAttempt = null;
+  const dir = Math.sign(def.x - att.x) || att.facing;
+  Object.assign(att, { state: 'hit', t: 0, vx: -dir * 3, stun: 0.17, hitHi: 0, hitDone: true, buf: null, chain: '' });
+  Object.assign(def, { state: 'hit', t: 0, vx: dir * 3, stun: 0.17, hitHi: 0, hitDone: true, buf: null, chain: '', guardLock: 0 });
+  hitSpark((att.x + def.x) / 2, 1.15, dir, 3, 0);
+  floatText(def, 'THROW BREAK', '#b3efff', 23);
+  sfx('block');
+  recordTrainingHit(att, def, 'throwBreak');
+  game.hitstop = 0.055;
+}
+function throwStep(G) {
+  const grip = G.throwAttempt, { att, def } = grip;
+  const wantsBreak = !grip.remote && !G.watch && def === G.p1 && playerInput().grab;
+  if (net) remoteInput();
+  grip.elapsed += DT;
+  if (grip.broken || (wantsBreak && grip.elapsed <= THROW_BREAK_WINDOW) || grip.elapsed >= grip.cpuBreak) {
+    breakThrow(att, def);
+    return;
+  }
+  att.t += DT; def.t += DT;
+  if (grip.elapsed < THROW_BREAK_WINDOW + (grip.remote ? THROW_RELAY_GRACE : 0)) return;
+  G.throwAttempt = null;
+  att.state = 'atk'; att.t = att.move.dur - 0.16;
+  def.state = grip.defStartState; def.t = grip.defStartTime;
+  att.attackLanded = hit(att, def, att.move.dmg, att.move.kb, { grab: true, name: NAMES[att.key].grab }) === true;
+}
+function guestThrowTime(view, now) {
+  return view.elapsed + clamp((now - view.received) / 1000, 0, 0.09);
+}
+function drawThrowCue(G, now) {
+  const guest = net?.role === 'guest';
+  const grip = guest ? G.throwView : G.throwAttempt;
+  const elapsed = grip ? (guest ? guestThrowTime(grip, now) : grip.elapsed) : 0;
+  const isDefender = guest ? grip?.defender === 1 : grip?.def === G.p1 && !!grip;
+  const on = isDefender && !G.watch && !G.paused && elapsed < THROW_BREAK_WINDOW;
+  $('throwCue').classList.toggle('hidden', !on);
+  $('tG').classList.toggle('throw-ready', on && COARSE);
+  if (!on) return;
+  setT($('throwText'), COARSE ? 'TAP GRAB TO BREAK' : 'PRESS I TO BREAK');
+  $('throwFill').style.transform = `scaleX(${clamp(1 - elapsed / THROW_BREAK_WINDOW, 0, 1)})`;
+}
 function attackCheck(f, o, mv) {
   const jug = o.state === 'down' && o.air && (o.juggle || 0) < 2 && !mv.grab;
   if (f.hitDone || f.t < mv.a || f.t > mv.b || o.state === 'ko' || (o.state === 'down' && !jug)) return;
   const dx = (o.x - f.x) * f.facing;
   if (!(dx > 0 && dx < mv.range && Math.abs(o.y - f.y) < (jug ? 1.5 : 1.0))) return;
   if (mv.high && (o.state === 'crouch' || (o.state === 'block' && o.crouchBlock))) return;   // high attacks sail over a crouch
-  if (mv.grab && (o.y > 0.05 || o.state === 'atk')) return;
+  if (mv.grab) {
+    if (o.y > 0.05 || o.invT > 0) return;
+    if (o.state === 'atk') {
+      if (!o.move?.grab || o.hitDone || o.t > o.move.b) return;
+      breakThrow(f, o);
+    } else startThrow(f, o);
+    return;
+  }
   f.hitDone = true;
   f.attackLanded = hit(f, o, mv.dmg, mv.kb, { low: mv.low, overhead: mv.air, grab: mv.grab, knockdown: mv.knockdown || f.moveName === 'upper', name: NAMES[f.key][f.moveName] }) === true;
 }
@@ -3103,11 +3177,13 @@ const DEFENSE_DRILLS = [
   { title: 'Block', result: 'block', move: 'kick', action: 'HOLD BACK', hint: 'Hold away from the dummy while the kick lands.' },
   { title: 'Low block', result: 'block', move: 'sweep', action: 'HOLD DOWN AND BACK', hint: 'Hold diagonally down and away as the sweep lands.' },
   { title: 'Roll', result: 'dodge', move: 'kick', action: 'ROLL NOW', hint: 'Roll as the kick comes in.' },
-  { title: 'Parry and counter', result: 'counter', move: 'kick', action: 'TAP BACK', hint: 'Tap away at impact, then kick while the dummy is open.' }
+  { title: 'Parry and counter', result: 'counter', move: 'kick', action: 'TAP BACK', hint: 'Tap away at impact, then kick while the dummy is open.' },
+  { title: 'Throw break', result: 'throwBreak', move: 'grab', action: 'GRAB INCOMING', hint: 'Break the throw when the prompt appears.' }
 ];
 function trainingInput(G) {
   const gap = G.p1.x - G.p2.x;
-  return G.training.phase === 'ready' && Math.abs(gap) > 0.95 ? { left: gap < 0, right: gap > 0 } : {};
+  const reach = DEFENSE_DRILLS[G.training.lesson]?.move === 'grab' ? 0.82 : 0.95;
+  return G.training.phase === 'ready' && Math.abs(gap) > reach ? { left: gap < 0, right: gap > 0 } : {};
 }
 function recordTrainingHit(att, def, outcome) {
   const T = game.training;
@@ -3123,8 +3199,9 @@ function renderTraining(T) {
   const title = lesson ? `${T.lesson + 1} / ${DEFENSE_DRILLS.length} · ${lesson.title}` : 'Drills complete';
   let hint = lesson?.hint || 'Keep practicing against kicks and sweeps.';
   if (lesson?.result === 'dodge') hint = COARSE ? 'Tap ROLL below Kick as the attack comes in.' : 'Press R as the kick comes in.';
+  if (lesson?.result === 'throwBreak') hint = COARSE ? 'Tap GRAB when the break prompt appears.' : 'Press I when the break prompt appears.';
   if (T.phase === 'counter') hint = COARSE ? 'Release the stick and tap KICK.' : 'Release back and press K.';
-  const incoming = T.move === 'sweep' ? 'SWEEP INCOMING' : 'KICK INCOMING';
+  const incoming = T.move === 'grab' ? 'GRAB INCOMING' : T.move === 'sweep' ? 'SWEEP INCOMING' : 'KICK INCOMING';
   const status = ({
     ready: 'GET READY',
     cue: T.timer > 0.13 ? incoming : (lesson?.action || incoming),
@@ -3150,7 +3227,7 @@ function trainingStep(G) {
   T.timer -= DT;
   switch (T.phase) {
     case 'ready':
-      if (T.timer <= 0 && Math.abs(p1.x - p2.x) <= 1 && ['idle', 'walk'].includes(p2.state) && p2.y === 0 && p1.y === 0) {
+      if (T.timer <= 0 && Math.abs(p1.x - p2.x) <= (nextMove === 'grab' ? 0.88 : 1) && ['idle', 'walk'].includes(p2.state) && p2.y === 0 && p1.y === 0) {
         Object.assign(T, { phase: 'cue', timer: 0.37, move: nextMove, outcome: null, rolled: false });
       }
       break;
@@ -3172,7 +3249,7 @@ function trainingStep(G) {
         const blocked = outcome === 'block' || outcome === 'parry';
         const success = !lesson ? blocked || outcome === 'dodge' : lesson.result === 'block' ? blocked : outcome === lesson.result;
         const retry = outcome === 'miss' ? 'STAY IN RANGE AND TRY AGAIN' : 'TRY THAT TIMING AGAIN';
-        trainingFeedback(T, success, success ? (blocked ? 'GOOD BLOCK' : 'GOOD DODGE') : retry);
+        trainingFeedback(T, success, success ? (outcome === 'throwBreak' ? 'THROW BROKEN' : blocked ? 'GOOD BLOCK' : 'GOOD DODGE') : retry);
       }
       break;
     }
@@ -3264,6 +3341,7 @@ function step() {
   if (G.shake > 0) G.shake -= DT;
   if (G.ult) { ultStep(G); stepFX(); pressed.clear(); return; }
   if (G.clash) { clashStep(G); stepFX(true); pressed.clear(); return; }
+  if (G.throwAttempt) { throwStep(G); stepFX(true); pressed.clear(); return; }
   if (G.dom && G.dom.clashAt && G.dom.t >= G.dom.clashAt) { G.dom.clashAt = 0; startClash(G, G.dom.o); }
   if (G.dom && !G.clash && G.dom.t < 0.97 && G.phase === 'fight') { const h = G.dom.o, want = h === G.p1 ? (pressed.has('KeyO') || pressed.has('KeyV')) : (net && net.remote && net.remote.domain); if (want && h.meter >= 100 && !h.domUsed) { if (net && h === G.p2) net.remote.domain = false; startClash(G, h); pressed.clear(); return; } }
   if (G.dom && domainStep(G)) { stepFX(); pressed.clear(); return; }    // the opening of a domain freezes the fight; once it is open, the fight goes on inside it
@@ -3284,6 +3362,7 @@ function step() {
     // Both players have a chance to guard or roll before checking strike contact.
     if (p1.state === 'atk') attackCheck(p1, p2, p1.move);
     if (p2.state === 'atk') attackCheck(p2, p1, p2.move);
+    if (G.throwAttempt) { stepFX(true); pressed.clear(); return; }
     if (G.training) trainingStep(G);
     if (!G.showcase && !G.training) worldTick(G);
     if (G.boss) bossStep(G); if (G.practice && !G.training) { G.drillT = (G.drillT === undefined ? 2.5 : G.drillT) - DT; const dd = Math.abs(p1.x - p2.x);
@@ -4807,7 +4886,7 @@ $('tickText').textContent = TICKER.join('      ●      ');
 
 // ================================================================== online: play with a friend (PeerJS room code; the host runs the fight)
 let net = null;
-const GAME_VERSION = '2026.12.01.2';
+const GAME_VERSION = '2026.12.01.3';
 const SNAP = ['x', 'y', 'vx', 'vy', 'facing', 'hp', 'meter', 'state', 't', 'moveName', 'chain', 'stun', 'flash', 'tauntCd', 'crouchBlock', 'anim', 'hits', 'air', 'domUsed', 'inDom', 'stam', 'rollDir', 'rollCd', 'guardLock'];
 function netGate(ev) {            // true = do not run locally
   if (!net || !game) return false;
@@ -4843,18 +4922,28 @@ function sendSnap() {
   if (now - (net.sentT || 0) < (urgent ? 33 : 50)) return;                            // 20 a second, 30 when there are effects to pass on
   if (net.conn.buffered && net.conn.buffered() > 8000 && now - (net.sentT || 0) < 250) return;   // the line is backed up: skip rather than queue, so delay cannot pile up
   net.sentT = now; const r = v => typeof v === 'number' ? Math.round(v * 1000) / 1000 : v, f = x => { const o = {}; SNAP.forEach(k => o[k] = r(x[k])); return o; };
+  const grip = G.throwAttempt;
+  const throwView = grip ? { id: grip.id, elapsed: r(grip.elapsed), defender: grip.def === G.p2 ? 1 : 0 } : null;
   const c = G.clash;
   const clash = c ? { id: c.id, t: r(c.t), targets: c.targets, scores: c.scores, taps: c.taps } : null;
-  netSend({ t: 's', n: (net.sn = (net.sn || 0) + 1), g: { phase: G.phase, t: r(G.t), time: G.time, round: G.round, wins: G.wins, roundLabel: G.roundLabel, rule: G.rule || '', clash, matchOver: !!G.matchOver, left: G.matchOver ? (G.left || null) : undefined, shake: r(G.shake), w: G.winner ? (G.winner === G.p1 ? 0 : 1) : null }, f: [f(G.p1), f(G.p2)], ev: net.ev });
+  netSend({ t: 's', n: (net.sn = (net.sn || 0) + 1), g: { phase: G.phase, t: r(G.t), time: G.time, round: G.round, wins: G.wins, roundLabel: G.roundLabel, rule: G.rule || '', clash, throwView, matchOver: !!G.matchOver, left: G.matchOver ? (G.left || null) : undefined, shake: r(G.shake), w: G.winner ? (G.winner === G.p1 ? 0 : 1) : null }, f: [f(G.p1), f(G.p2)], ev: net.ev });
   net.ev = [];
 }
 function guestStep() {
   const G = game, inp = playerInput(), now = performance.now();
   if (G.clashHold && clashWanted()) guestClashTap(G);
+  const grip = G.throwView;
+  if (grip?.defender === 1 && !grip.sent && inp.grab) {
+    const elapsed = guestThrowTime(grip, now);
+    if (elapsed <= THROW_BREAK_WINDOW) {
+      grip.sent = true;
+      netSend({ t: 'throwBreak', id: grip.id, elapsed });
+    }
+  }
   pressed.clear();
-  { const sig = (inp.left ? 1 : 0) + (inp.right ? 2 : 0) + (inp.down ? 4 : 0) + (inp.guard ? 8 : 0), edge = inp.roll || inp.up || inp.punch || inp.kick || inp.grab || inp.super || inp.taunt || inp.domain || inp.ult; if (!G.clashHold && (edge || sig !== net.inSig || now - (net.inT || 0) > 120)) { netSend({ t: 'in', i: inp }); net.inSig = sig; net.inT = now; } }
+  { const sig = (inp.left ? 1 : 0) + (inp.right ? 2 : 0) + (inp.down ? 4 : 0) + (inp.guard ? 8 : 0), edge = inp.roll || inp.up || inp.punch || inp.kick || inp.grab || inp.super || inp.taunt || inp.domain || inp.ult; if (!G.clashHold && !G.throwView && (edge || sig !== net.inSig || now - (net.inT || 0) > 120)) { netSend({ t: 'in', i: inp }); net.inSig = sig; net.inT = now; } }
   { const me = G.p2;      // the guest's own button: the swing starts here at once instead of waiting for the host; the host's state takes over when it arrives
-    if (window.__noPred || G.clashHold) net.pred = null;
+    if (window.__noPred || G.clashHold || G.throwView) net.pred = null;
     else if (G.phase === 'fight' && (inp.punch || inp.kick) && !inp.grab && !inp.guard && !inp.roll && !(me.guardLock > 0) && me.y <= 0.01 && READY_STATES.includes(me.state)) {
       const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0), fwd = dir !== 0 && dir === me.facing, k = inp.kick ? 'K' : 'P';
       const name = inp.down ? (k === 'K' ? 'sweep' : 'lowpunch') : fwd ? (k === 'K' ? 'flykick' : 'dashpunch') : (k === 'K' ? 'kick' : 'jab');
@@ -4863,13 +4952,15 @@ function guestStep() {
     }
     if (net.pred && now - net.pred.at > 450) net.pred = null; }
   if (G.ult) ultStep(G);
-  if (G.dom) domainStep(G);
-  if (G.wev) worldStep(G);
+  if (G.dom && !G.throwView) domainStep(G);
+  if (G.wev && !G.throwView) worldStep(G);
   const s = net.last;
   if (s && net.fresh) {                                                              // a new state has arrived
     net.fresh = false; net.gap = lerp(net.gap || 50, clamp(now - (net.snapT || now - 50), 30, 150), 0.25); net.snapT = now;
     if (s.g.round !== G.round) { clearFX(); setStage(s.g.round - 1); [G.p1, G.p2].forEach(f => { f.tilt.rotation.set(0, 0, 0); f.tilt.position.set(0, 0, 0); f.it = undefined; }); }
     syncGuestClash(G, s.g.clash, now);
+    const grip = s.g.throwView;
+    G.throwView = grip ? { ...grip, received: now, sent: G.throwView?.id === grip.id && G.throwView.sent } : null;
     if (s.g.left) G.left = s.g.left;                          // so both screens show the same end score
     Object.assign(G, { phase: s.g.phase, t: s.g.t, time: s.g.time, round: s.g.round, wins: s.g.wins, roundLabel: s.g.roundLabel, rule: s.g.rule || null, matchOver: s.g.matchOver, shake: s.g.shake });
     G.winner = s.g.w === null ? null : [G.p1, G.p2][s.g.w];
@@ -4880,7 +4971,7 @@ function guestStep() {
       if (f.state === was && f.moveName === wasMv && lt !== undefined && Math.abs(o.t - lt) < 0.2) f.t = lt; if (la !== undefined && f.it !== undefined) f.anim = la;      // same move as before: keep our own smooth clock
       const jump = f.it === undefined || Math.abs(o.x - x0) > 1.6 || Math.abs(o.y - y0) > 1.6; f.ix1 = o.x; f.iy1 = o.y; f.ivx = o.vx || 0; f.ivy = o.vy || 0; f.it = now; f.x = jump ? o.x : x0; f.y = jump ? o.y : y0; });
   }
-  if (s) { const frozen = G.hitstop > 0 || s.g.phase === 'ko' && false; [G.p1, G.p2].forEach(f => { if (f.it === undefined) return; const age = Math.min(0.26, (now - f.it) / 1000), still = ['ko', 'domain', 'domheld', 'block'].includes(f.state);     // between arrivals: carry on at the speed last reported, and ease toward where that puts him
+  if (s) { const frozen = G.hitstop > 0 || s.g.phase === 'ko' && false; [G.p1, G.p2].forEach(f => { if (f.it === undefined) return; const age = Math.min(0.26, (now - f.it) / 1000), still = ['ko', 'domain', 'domheld', 'block', 'throwing', 'grabbed'].includes(f.state);     // between arrivals: carry on at the speed last reported, and ease toward where that puts him
       const tx = clamp(f.ix1 + (still ? 0 : f.ivx * age), -ARENA_X, ARENA_X), ty = Math.max(0, f.iy1 + (f.iy1 > 0 || f.ivy > 0 ? f.ivy * age - 0.5 * GRAV * age * age : 0)); f.x = lerp(f.x, tx, 0.4); f.y = lerp(f.y, ty, 0.5); if (ty <= 0 && f.y < 0.01) f.y = 0; f.t += DT; f.anim = (f.anim || 0) + 1; }); G.t += DT; }
   net.replay = true;
   for (const e of net.evq.splice(0)) {
@@ -4891,7 +4982,7 @@ function guestStep() {
   }
   net.replay = false;
   [[G.p1, G.p2], [G.p2, G.p1]].forEach(([f, o]) => { if (f.state === 'super') { f.fired = f.fired || {}; superStep(f, o); } f.hpShow = lerp(f.hpShow, f.hp, 0.06); if (f.bubbleT > 0) f.bubbleT -= DT; });
-  stepFX();
+  stepFX(!!G.throwView);
   if (G.matchOver && G.phase === 'ko' && G.t > 2.6 && !G.endShown) { G.endShown = true; showEnd(); }
 }
 function netStatus(t) { $('netStatus').textContent = t; $('netMsg').textContent = t; $('hostBtn').disabled = false; $('joinBtn').disabled = false; $('codeIn').disabled = false; }
@@ -4916,7 +5007,11 @@ function netOnData(m) {
     return;
   }
   if (!net.compatible) return;
-  if (m.t === 'clashTap' && net.role === 'host') {
+  if (m.t === 'throwBreak' && net.role === 'host') {
+    const grip = game?.throwAttempt, age = m.elapsed;
+    if (grip?.remote && grip.id === m.id && Number.isFinite(age) && age >= 0 && age <= THROW_BREAK_WINDOW && age <= grip.elapsed + 0.12) grip.broken = true;
+  }
+  else if (m.t === 'clashTap' && net.role === 'host') {
     // Score the cursor the guest saw within a bounded window around the host clock.
     const c = game?.clash, at = m.at;
     if (c && c.id === m.id && Number.isFinite(at) && at >= c.t - CLASH_DELAY_LIMIT && at <= c.t + 0.12) clashAttempt(c, 1, at);
@@ -5079,7 +5174,7 @@ function frame(now) {
     else if (hub) { hubStep(); pressed.clear(); }
     else { pressed.clear(); previews.forEach(f => { f.t += DT; f.anim = (f.anim || 0) + 1; }); }
   }
-  if (game) { syncFighter(game.p1); syncFighter(game.p2); if (game.cameo) syncFighter(game.cameo); updateHUD(); drawClash(game, now); }
+  if (game) { syncFighter(game.p1); syncFighter(game.p2); if (game.cameo) syncFighter(game.cameo); updateHUD(); drawClash(game, now); drawThrowCue(game, now); }
   else if (hub) [hub.p, ...hub.npcs.map(n => n.f)].forEach(syncFighter);
   else previews.forEach(f => { f.root.position.set(f.x, 0, 0); f.mixer.update(el); f.guardW = 1; applyPose(f); faceCamera(f); if ((window.MODEL_META[f.key] || {}).nativeFace) updateFace(f); });
   if (centerTimer > 0 && centerTimer < 1e8 && (centerTimer -= activeEl) <= 0) $('center').textContent = '';
