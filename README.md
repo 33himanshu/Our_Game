@@ -96,6 +96,10 @@ To share that local development server temporarily, run `cloudflared tunnel
 --url http://127.0.0.1:8788` and write its address into `share_url.txt`. This is
 optional and is not required for the GitHub game with the Cloudflare relay.
 
+Choose **Defense Training** from the fighter selection screen to practice blocking,
+low blocking, rolling, and following a parry with a kick. The dummy repeats each
+attack until you land the defense, then keeps sparring after the four drills.
+
 ## Controls
 
 | Action | Keyboard | Phone |
