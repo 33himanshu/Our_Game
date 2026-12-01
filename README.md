@@ -4,6 +4,12 @@ A 3D fighting game about our team, played in the browser on a computer or a phon
 
 Fighters: **Himanshu** ("bhaiya bhaiya"), **Aman** ("cosine similarity") and **Charan** ("galti ho gayi... of course").
 
+
+**Ranveer Allahbadia** joins the roster as a fictional podcast fighter. Select **RANVEER**
+to play, or choose **SHOWCASE POWERS** to see The Ranveer Studio domain, the **Dark Secret?**
+microphone super, and the **Podcast with the Yeti** ultimate. The showcase also opens
+directly with `?showcase=ranveer` on the local game URL.
+
 ## Play it
 
 Online game: **https://33himanshu.github.io/Our_Game/**. Choose **PLAY WITH A
@@ -33,13 +39,14 @@ optional and is not required for the GitHub game with the Cloudflare relay.
 | Action | Keyboard | Phone |
 |---|---|---|
 | Move, jump, crouch | A / D, W, S or the arrow keys | Thumb stick: drag, flick up, pull down |
-| Block | Walk away from the opponent | Same |
+| Block / low block | Hold H or back. Hold S or Down as well for low block | Hold BLOCK. Pull the stick down as well for low block |
+| Dodge roll | R. Hold left or right to aim it | ROLL. Use the stick to aim it |
 | Punch / Kick | J / K | PUNCH / KICK |
 | Grab | I | GRAB |
-| Super (full meter) | L or Space | SUPER |
-| Domain expansion (full meter, once per round) | O | DOMAIN |
+| Super (full meter) | L or Space | POWER → SUPER |
+| Domain expansion (full meter, once per round) | O | POWER → DOMAIN |
 
-Combos: punch, punch, punch · punch, punch, kick · punch, kick, kick · kick, kick.
+Combos chain after clean hits. Try punch, punch, kick or kick, kick. Swings, blocks and rolls spend stamina, which recovers as you make space. A roll dodges strikes through the middle of the animation and leaves you open at the end. Rolls go backward by default.
 
 ## What is in the game
 
@@ -69,9 +76,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). In short: make a branch, open a pull req
 
 | Action | Keyboard | Phone |
 |---|---|---|
-| Ultimate (full bar, once a match) | U | ULT |
-| Domain | O | DOMAIN |
-| Parry | Tap back just before a hit lands | Flick the stick back |
+| Ultimate (full bar, once a match) | U | POWER → ULT |
+| Domain | O | POWER → DOMAIN |
+| Parry | Tap H or back just before a hit lands | Tap BLOCK or flick the stick back |
 | Full screen | F | The ⛶ button |
 
 - **Ultimates.** Aman's *Eightfold Cosine* is Aman's own idea and design: copies of him close a ring round the opponent, fire in turn, then all at once, and a knockout shatters the loser into glowing pieces. Himanshu's *Bhaiya Stampede* and Charan's *Galti Cascade* are built in the same shape.

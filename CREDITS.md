@@ -20,3 +20,12 @@
 ## Big Vegas and Ortiz
 - Bodies: the Mixamo characters "Big Vegas" and "Ortiz" (Adobe Mixamo, free to use in games). Converted for the game (reduced, colour texture only, compressed); the original FBX files are not distributed.
 - Menu portraits: rendered from those models (Ortiz in the game, Big Vegas in Blender).
+
+## Ranveer's studio and powers
+
+- Acoustic panel and microphone textures by ambientCG, [Fabric 004](https://ambientcg.com/view?id=Fabric004) and [Metal 012](https://ambientcg.com/view?id=Metal012), CC0. Resized for the game.
+- Sonic pulse by doudar41, [Short Sci fi Whoosh and Impact](https://freesound.org/people/doudar41/sounds/728520/), CC0. Trimmed and converted.
+- Bass hit by Ontrar-dd, [Deep Boom Hit](https://freesound.org/people/Ontrar-dd/sounds/882994/), CC0. Trimmed and converted.
+- Studio and Yeti laugh (0:06.84–0:08.68) and the Dark Secret question (0:15.08–0:15.53) from the original Hindi audio of [Ranveer Allahbadia Roast](https://www.youtube.com/shorts/wpFrkZgRJ8Q), posted by CarryMinati Shorts.
+- Yeti ice cracks by wwstudioswastaken, [ice_cracking_01.flac](https://freesound.org/people/wwstudioswastaken/sounds/624163/), CC0. Filtered and converted.
+- Microphone feedback, broadcast chime, warning chirps, and cold wind synthesized for the game.
