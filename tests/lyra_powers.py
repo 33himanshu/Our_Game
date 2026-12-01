@@ -156,10 +156,14 @@ async def main():
         await guest.wait_for_function('__dbg.game.p1.inDom===1')
         await ui.press(guest,'#tD');await host.wait_for_function('!!__dbg.game.clash')
         await guest.locator('#clash').wait_for(state='visible')
-        await host.wait_for_function('__dbg.game.clash.t>.35')
-        for _ in range(18):
-            if not await host.evaluate('!!__dbg.game.clash'):break
-            await host.keyboard.press('j');await host.wait_for_timeout(70)
+        for beat in range(3):
+            await host.wait_for_function("""i => {
+                const c = __dbg.game.clash;
+                return c && c.displayT >= .7 + i * 1.24 + (c.targets[i] - .07) * 1.02;
+            }""", arg=beat, timeout=5000)
+            await host.locator('#chTap').tap()
+            await host.wait_for_function('i => __dbg.game.clash?.taps[0][i] != null', arg=beat)
+        assert await host.evaluate('__dbg.game.clash.scores[0] > __dbg.game.clash.scores[1]')
         await host.wait_for_function('!__dbg.game.clash && !__dbg.game.dom',timeout=12000)
         await guest.wait_for_function('!__dbg.game.clashHold && !__dbg.game.dom',timeout=12000)
         assert await host.locator('#clash').is_hidden() and await guest.locator('#clash').is_hidden()
