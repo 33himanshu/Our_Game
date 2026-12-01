@@ -5047,6 +5047,7 @@ function netOnData(m) {
   else if (m.t === 's' && game) { net.evq.push(...m.ev); if (m.n === undefined || !(m.n < (net.gotN || 0)) || m.n < 5) { net.gotN = m.n || 0; net.last = m; net.fresh = true; } }   // effects always count; an older state arriving late is ignored
   else if (m.t === 'em') emote(m.i ? 1 : 0, m.k | 0, true);
   else if (m.t === 'vrtc') voiceOnSignal(m);
+  else if (m.t === 'va') voiceOnAudio(m);
   else if (m.t === 'pick' && m.side === (net.role === 'host' ? 'p2' : 'p1') && KEYS.includes(m.k)) { sel[m.side] = m.k; if (!game) { refreshCards(); refreshPreview(); } }
   else if (m.t === 'start' && net.role === 'guest' && KEYS.includes(m.p1) && KEYS.includes(m.p2)) { sel.p1 = m.p1; sel.p2 = m.p2; previews.forEach(p => p.dispose()); previews = []; net.last = null; net.evq = []; startFight(); }
   else if (m.t === 'again' && net.role === 'host') $('rematch').click();
@@ -5150,19 +5151,35 @@ $('hostBtn').addEventListener('click', hostRoom);
 $('joinBtn').addEventListener('click', () => joinRoom($('codeIn').value));
 $('codeIn').addEventListener('keydown', e => e.stopPropagation());
 
-// ---------------------------------------------------------------- voice chat (peer-to-peer WebRTC audio over friend match signaling)
+// ---------------------------------------------------------------- voice chat (P2P WebRTC audio + automatic WebSocket relay fallback)
 const VOICE_ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+const ULAW_DEC = new Float32Array(256);
+for (let i = 0; i < 256; i++) {
+  const u = ~i & 0xff, sign = u & 0x80 ? -1 : 1, exp = (u >> 4) & 0x07, man = u & 0x0f;
+  ULAW_DEC[i] = sign * ((((man << 3) + 132) << exp) - 132) / 32768;
+}
+function ulawEnc(s) {
+  const sign = s < 0 ? 0x80 : 0;
+  let v = Math.min(32767, Math.round(Math.abs(s) * 32767)) + 132;
+  if (v > 32767) v = 32767;
+  let exp = 7;
+  for (let m = 0x4000; (v & m) === 0 && exp > 0; exp--, m >>= 1) {}
+  return (~(sign | (exp << 4) | ((v >> (exp + 3)) & 0x0f))) & 0xff;
+}
 const voice = {
   pc: null, stream: null, audio: null, remoteStream: null,
   enabled: false, muted: false, deaf: false, starting: false,
-  peerOn: false, peerMuted: false, makingOffer: false, ignoreOffer: false,
+  peerOn: false, peerMuted: false, makingOffer: false, ignoreOffer: false, needOffer: false,
   pendingIce: [], sender: null, err: '', blocked: false,
-  localSpeak: false, remoteSpeak: false, timer: 0, _statBusy: false,
+  relayMode: false, fallbackTimer: 0, relaySrc: null, relayProc: null, relayGain: null,
+  playAt: 0, relayTxCount: 0, relayRxCount: 0, relayTail: 0,
+  localSpeak: false, remoteSpeak: false, localRelaySpeak: false, remoteRelayUntil: 0,
+  timer: 0, _statBusy: false,
 };
 function voiceAudioEl() {
   if (!voice.audio) {
     const a = document.createElement('audio');
-    a.autoplay = true; a.playsInline = true;
+    a.autoplay = true; a.playsInline = true; a.volume = 1;
     a.setAttribute('autoplay', ''); a.setAttribute('playsinline', '');
     a.style.cssText = 'position:fixed;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none';
     document.body.appendChild(a);
@@ -5170,12 +5187,119 @@ function voiceAudioEl() {
   }
   return voice.audio;
 }
+function voiceP2PConnected() {
+  return !!(voice.pc && voice.pc.connectionState === 'connected' && !window.__forceRelayVoice);
+}
+function voiceStopRelay() {
+  try { voice.relaySrc?.disconnect(); } catch (e) {}
+  try { voice.relayProc?.disconnect(); } catch (e) {}
+  try { voice.relayGain?.disconnect(); } catch (e) {}
+  voice.relaySrc = null; voice.relayProc = null; voice.relayGain = null;
+  voice.localRelaySpeak = false;
+}
+function voiceStartRelay() {
+  if (!voice.enabled || !voice.stream || !voice.relayMode || voiceP2PConnected()) return;
+  if (voice.relayProc) return;
+  const a = audio(); if (!a) return;
+  if (a.state !== 'running') a.resume().catch(() => {});
+  try {
+    const src = a.createMediaStreamSource(voice.stream);
+    const proc = a.createScriptProcessor(2048, 1, 1);
+    const muteOut = a.createGain(); muteOut.gain.value = 0;
+    const step = a.sampleRate / 8000, frame = new Float32Array(800), enc = new Uint8Array(800);
+    let acc = 0, cnt = 0, pos = 0, fLen = 0;
+    proc.onaudioprocess = ev => {
+      if (!voice.enabled || voice.muted || !voice.relayMode || voiceP2PConnected() || !net?.compatible) {
+        voice.localRelaySpeak = false; return;
+      }
+      const inp = ev.inputBuffer.getChannelData(0);
+      for (let i = 0; i < inp.length; i++) {
+        acc += inp[i]; cnt++; pos += 1;
+        if (pos >= step) {
+          pos -= step;
+          frame[fLen++] = acc / cnt;
+          acc = 0; cnt = 0;
+          if (fLen === 800) {
+            fLen = 0;
+            let peak = 0;
+            for (let j = 0; j < 800; j++) { const v = Math.abs(frame[j]); if (v > peak) peak = v; }
+            voice.localRelaySpeak = peak > 0.02;
+            if (peak > 0.008 || voice.relayTail > 0) {
+              voice.relayTail = peak > 0.008 ? 3 : voice.relayTail - 1;
+              for (let j = 0; j < 800; j++) enc[j] = ulawEnc(frame[j]);
+              let bin = '';
+              for (let j = 0; j < 800; j++) bin += String.fromCharCode(enc[j]);
+              netSend({ t: 'va', d: btoa(bin) });
+              voice.relayTxCount++;
+            }
+          }
+        }
+      }
+    };
+    src.connect(proc); proc.connect(muteOut); muteOut.connect(a.destination);
+    voice.relaySrc = src; voice.relayProc = proc; voice.relayGain = muteOut;
+  } catch (e) {}
+}
+function voiceOnAudio(m) {
+  if (!net?.compatible || voice.deaf || !m || typeof m.d !== 'string' || !m.d) return;
+  if (voiceP2PConnected()) return;
+  if (!voice.relayMode) {
+    voice.relayMode = true;
+    if (voice.enabled && voice.stream) voiceStartRelay();
+    voiceRefreshUI();
+  }
+  const a = audio(); if (!a) return;
+  if (a.state !== 'running') {
+    a.resume().catch(() => {});
+    if (a.state !== 'running') { voice.blocked = true; voiceRefreshUI(); return; }
+  }
+  let bin;
+  try { bin = atob(m.d); } catch (e) { return; }
+  const n = bin.length;
+  if (!n || n > 4000) return;
+  const buf = a.createBuffer(1, n, 8000), ch = buf.getChannelData(0);
+  let peak = 0;
+  for (let i = 0; i < n; i++) {
+    const v = ULAW_DEC[bin.charCodeAt(i)];
+    ch[i] = v;
+    const av = Math.abs(v);
+    if (av > peak) peak = av;
+  }
+  if (peak > 0.02) voice.remoteRelayUntil = performance.now() + 220;
+  const now = a.currentTime;
+  if (!voice.playAt || voice.playAt < now || voice.playAt > now + 0.35) voice.playAt = now + 0.04;
+  const src = a.createBufferSource();
+  src.buffer = buf; src.connect(a.destination); src.start(voice.playAt);
+  voice.playAt += buf.duration;
+  voice.relayRxCount++;
+}
+function voiceScheduleFallback() {
+  if (voiceP2PConnected()) {
+    if (voice.fallbackTimer) { clearTimeout(voice.fallbackTimer); voice.fallbackTimer = 0; }
+    if (voice.relayMode) { voice.relayMode = false; voiceStopRelay(); voiceRefreshUI(); }
+    return;
+  }
+  if (window.__forceRelayVoice || !window.RTCPeerConnection) {
+    voice.relayMode = true;
+    if (voice.enabled && voice.stream) voiceStartRelay();
+    voiceRefreshUI();
+    return;
+  }
+  if (voice.relayMode || voice.fallbackTimer) return;
+  voice.fallbackTimer = setTimeout(() => {
+    voice.fallbackTimer = 0;
+    if (!net?.compatible || !(voice.enabled || voice.peerOn) || voiceP2PConnected()) return;
+    voice.relayMode = true;
+    if (voice.enabled && voice.stream) voiceStartRelay();
+    voiceRefreshUI();
+  }, 3200);
+}
 async function voiceTick() {
   if (voice._statBusy) return;
   voice._statBusy = true;
   let local = false, remote = false;
   try {
-    if (voice.pc && voice.pc.connectionState === 'connected') {
+    if (voiceP2PConnected()) {
       const stats = await voice.pc.getStats();
       for (const r of stats.values()) {
         if (r.type === 'media-source' && r.kind === 'audio' && (r.audioLevel || 0) > 0.015) local = true;
@@ -5185,8 +5309,12 @@ async function voiceTick() {
   } catch (e) {} finally {
     voice._statBusy = false;
   }
+  if (voice.relayMode) {
+    local = local || voice.localRelaySpeak;
+    remote = remote || (performance.now() < voice.remoteRelayUntil);
+  }
   voice.localSpeak = voice.enabled && !voice.muted && local;
-  voice.remoteSpeak = !!voice.remoteStream && !voice.deaf && !voice.peerMuted && remote;
+  voice.remoteSpeak = (!!voice.remoteStream || voice.relayMode) && !voice.deaf && !voice.peerMuted && remote;
   if (game && net?.compatible) {
     const mine = net.role === 'guest' ? 1 : 0;
     $('pf' + mine).classList.toggle('speaking', voice.localSpeak);
@@ -5200,35 +5328,49 @@ function voiceStartLoop() {
   if (!voice.timer) voice.timer = setInterval(voiceTick, 150);
 }
 function voiceTryPlay() {
-  if (!voice.audio || !voice.remoteStream || voice.deaf) return;
-  const p = voice.audio.play();
-  if (p && p.then) p.then(() => { if (voice.blocked) { voice.blocked = false; voiceRefreshUI(); } }).catch(() => { voice.blocked = true; voiceRefreshUI(); });
+  if (voice.audio && voice.remoteStream && !voice.deaf) {
+    const p = voice.audio.play();
+    if (p && p.then) p.then(() => { if (voice.blocked) { voice.blocked = false; voiceRefreshUI(); } }).catch(() => { voice.blocked = true; voiceRefreshUI(); });
+  }
 }
 function voiceSendState() {
   if (net?.compatible) netSend({ t: 'vrtc', state: { on: voice.enabled, muted: voice.muted } });
 }
+async function voiceSendOffer(pc) {
+  if (!net?.compatible || voice.pc !== pc || pc.signalingState !== 'stable') { voice.needOffer = true; return; }
+  try {
+    voice.makingOffer = true; voice.needOffer = false;
+    const offer = await pc.createOffer();
+    if (pc.signalingState !== 'stable' || voice.pc !== pc) { voice.needOffer = true; return; }
+    await pc.setLocalDescription(offer);
+    if (net?.compatible && voice.pc === pc) netSend({ t: 'vrtc', sdp: pc.localDescription });
+  } catch (e) {} finally { voice.makingOffer = false; }
+}
 function voiceEnsurePC() {
   if (voice.pc && voice.pc.signalingState !== 'closed') return voice.pc;
-  if (!window.RTCPeerConnection) return null;
+  if (!window.RTCPeerConnection || window.__forceRelayVoice) return null;
   const pc = voice.pc = new RTCPeerConnection({ iceServers: VOICE_ICE });
   pc.onicecandidate = e => { if (e.candidate && net?.compatible) netSend({ t: 'vrtc', ice: e.candidate }); };
-  pc.onconnectionstatechange = () => { voiceRefreshUI(); };
-  pc.onnegotiationneeded = async () => {
-    if (!net?.compatible || voice.pc !== pc || pc.signalingState !== 'stable') return;
-    try {
-      voice.makingOffer = true;
-      const offer = await pc.createOffer();
-      if (pc.signalingState !== 'stable' || voice.pc !== pc) return;
-      await pc.setLocalDescription(offer);
-      if (net?.compatible && voice.pc === pc) netSend({ t: 'vrtc', sdp: pc.localDescription });
-    } catch (e) {} finally { voice.makingOffer = false; }
+  const onState = () => {
+    if (voice.pc !== pc) return;
+    if (pc.connectionState === 'connected') {
+      if (voice.fallbackTimer) { clearTimeout(voice.fallbackTimer); voice.fallbackTimer = 0; }
+      if (voice.relayMode) { voice.relayMode = false; voiceStopRelay(); }
+    } else if (pc.connectionState === 'failed' || pc.iceConnectionState === 'failed' || pc.connectionState === 'disconnected') {
+      voice.relayMode = true;
+      if (voice.enabled && voice.stream) voiceStartRelay();
+    }
+    voiceRefreshUI();
   };
+  pc.onconnectionstatechange = onState;
+  pc.oniceconnectionstatechange = onState;
+  pc.onnegotiationneeded = () => voiceSendOffer(pc);
   pc.ontrack = e => {
     if (voice.pc !== pc) return;
     const rs = (e.streams && e.streams[0]) || new MediaStream([e.track]);
     voice.remoteStream = rs;
     const el = voiceAudioEl();
-    el.srcObject = rs; el.muted = voice.deaf; voice.blocked = false;
+    el.srcObject = rs; el.muted = voice.deaf; el.volume = 1; voice.blocked = false;
     voiceTryPlay();
     voiceStartLoop();
     voiceRefreshUI();
@@ -5242,10 +5384,12 @@ async function voiceStart() {
       ? 'Open in Safari or Chrome for mic.' : 'Voice chat needs HTTPS or localhost.';
     voiceRefreshUI(); return false;
   }
-  if (!window.RTCPeerConnection) { voice.err = 'WebRTC voice is not supported here.'; voiceRefreshUI(); return false; }
   if (voice.starting) return false;
   voice.starting = true; voice.err = ''; voiceRefreshUI();
-  { const el = voiceAudioEl(); el.muted = voice.deaf; if (el.srcObject) voiceTryPlay(); }
+  {
+    const a = audio(); if (a && a.state !== 'running') a.resume().catch(() => {});
+    const el = voiceAudioEl(); el.muted = voice.deaf; if (el.srcObject) voiceTryPlay();
+  }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     if (!net?.compatible) { stream.getTracks().forEach(t => t.stop()); return false; }
@@ -5253,8 +5397,13 @@ async function voiceStart() {
     const pc = voiceEnsurePC(), track = stream.getAudioTracks()[0];
     if (pc && track) {
       if (voice.sender) await voice.sender.replaceTrack(track);
-      else voice.sender = pc.addTrack(track, stream);
+      else {
+        voice.sender = pc.addTrack(track, stream);
+        if (pc.signalingState !== 'stable') voice.needOffer = true;
+      }
     }
+    voiceScheduleFallback();
+    if (voice.relayMode) voiceStartRelay();
     voiceStartLoop();
     voiceTryPlay();
     voiceSendState();
@@ -5270,6 +5419,7 @@ async function voiceStart() {
 }
 function voiceToggle() {
   voiceTryPlay();
+  const a = audio(); if (a && a.state !== 'running') a.resume().catch(() => {});
   if (!net?.compatible) return;
   if (!voice.enabled) { voiceStart(); return; }
   voice.muted = !voice.muted;
@@ -5277,6 +5427,7 @@ function voiceToggle() {
   voiceSendState(); voiceRefreshUI();
 }
 function voiceLeaveMic() {
+  voiceStopRelay();
   if (voice.stream) { voice.stream.getTracks().forEach(t => t.stop()); voice.stream = null; }
   if (voice.sender) { try { voice.sender.replaceTrack(null); } catch (e) {} }
   voice.enabled = false; voice.muted = false; voice.localSpeak = false; voice.err = '';
@@ -5290,15 +5441,18 @@ function voiceToggleDeaf() {
 }
 function voiceStop(notify = true) {
   if (voice.timer) { clearInterval(voice.timer); voice.timer = 0; }
+  if (voice.fallbackTimer) { clearTimeout(voice.fallbackTimer); voice.fallbackTimer = 0; }
+  voiceStopRelay();
   if (notify) voiceSendState();
   if (voice.stream) { voice.stream.getTracks().forEach(t => t.stop()); voice.stream = null; }
   if (voice.pc) { try { voice.pc.close(); } catch (e) {} voice.pc = null; }
   if (voice.audio) { try { voice.audio.pause(); } catch (e) {} voice.audio.srcObject = null; }
   Object.assign(voice, {
     remoteStream: null, enabled: false, muted: false, starting: false,
-    peerOn: false, peerMuted: false, makingOffer: false, ignoreOffer: false,
-    pendingIce: [], sender: null, err: '', blocked: false,
-    localSpeak: false, remoteSpeak: false, _statBusy: false,
+    peerOn: false, peerMuted: false, makingOffer: false, ignoreOffer: false, needOffer: false,
+    pendingIce: [], sender: null, err: '', blocked: false, relayMode: false,
+    playAt: 0, relayTxCount: 0, relayRxCount: 0, relayTail: 0,
+    localSpeak: false, remoteSpeak: false, localRelaySpeak: false, remoteRelayUntil: 0, _statBusy: false,
   });
   $('pf0').classList.remove('speaking'); $('pf1').classList.remove('speaking');
   voiceRefreshUI();
@@ -5307,7 +5461,8 @@ async function voiceOnSignal(m) {
   if (!net?.compatible) return;
   if (m.state) {
     voice.peerOn = !!m.state.on; voice.peerMuted = !!m.state.muted;
-    if (!voice.peerOn || voice.peerMuted) voice.remoteSpeak = false;
+    if (!voice.peerOn || voice.peerMuted) { voice.remoteSpeak = false; voice.remoteRelayUntil = 0; }
+    if (voice.peerOn) voiceScheduleFallback();
     voiceRefreshUI();
     return;
   }
@@ -5329,6 +5484,7 @@ async function voiceOnSignal(m) {
         await pc.setLocalDescription(ans);
         if (net?.compatible && voice.pc === pc) netSend({ t: 'vrtc', sdp: pc.localDescription });
       }
+      if (voice.needOffer && pc.signalingState === 'stable') voiceSendOffer(pc);
     } catch (e) {}
   } else if (m.ice) {
     if (pc.remoteDescription && pc.remoteDescription.type) {
@@ -5349,13 +5505,14 @@ function voiceRefreshUI() {
   $('deafNetBtn').textContent = voice.deaf ? '🔇 HEAR: OFF' : '🎧 HEAR: ON';
   [$('voiceBtn'), $('voiceNetBtn'), $('voiceTop')].forEach(b => { b.classList.toggle('on', live); b.classList.toggle('muted', mutedMic); });
   $('deafNetBtn').classList.toggle('on', !voice.deaf);
+  const via = voiceP2PConnected() ? ' (P2P)' : voice.relayMode ? ' (Relay)' : '';
   const info = voice.err
     || (voice.blocked ? 'Tap anywhere to hear friend'
-      : voice.peerOn ? (voice.peerMuted ? 'Friend mic muted' : 'Friend mic live')
-      : voice.enabled ? 'Mic live · waiting for friend'
+      : voice.peerOn ? (voice.peerMuted ? 'Friend mic muted' + via : (via ? 'Friend mic live' + via : 'Connecting voice…'))
+      : voice.enabled ? ('Mic live' + via + ' · waiting for friend')
       : 'Peer-to-peer voice · optional');
   $('voiceInfo').textContent = info;
-  $('voiceInfo').style.color = voice.err ? '#ff7b7b' : voice.blocked ? '#ffd166' : voice.peerOn && !voice.peerMuted ? '#5ff29a' : '#cfd6e6';
+  $('voiceInfo').style.color = voice.err ? '#ff7b7b' : voice.blocked ? '#ffd166' : voice.peerOn && !voice.peerMuted && via ? '#5ff29a' : '#cfd6e6';
   updateFightMusicLevel();
 }
 $('voiceBtn').addEventListener('click', voiceToggle);
