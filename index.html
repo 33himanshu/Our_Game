@@ -109,6 +109,8 @@ button:disabled{opacity:.35;cursor:not-allowed}
 #tU{right:10px;bottom:184px;width:66px;height:36px;border-radius:18px;opacity:.4}#tU.on{opacity:1;background:#fff;color:#111;box-shadow:0 0 16px #fff;animation:blink .35s infinite alternate}#tU.used{display:none}
 #tD.on{opacity:1;background:#ff3fc4;box-shadow:0 0 16px #ff3fc4;animation:blink .35s infinite alternate}#tD.used{display:none}
 #acts #tP{right:84px;bottom:0;width:76px;height:76px}#acts #tK{right:0;bottom:56px;width:76px;height:76px}#acts #tG{right:170px;bottom:6px;width:54px;height:54px}#acts #tS{right:94px;bottom:90px;width:56px;height:56px}#acts #tD{right:8px;bottom:144px;width:56px;height:56px;border-radius:50%;font-size:12px}#acts #tU{right:72px;bottom:156px;width:56px;height:56px;border-radius:50%}
+#acts #tR{right:0;bottom:0;width:48px;height:48px;background:rgba(19,58,77,.91);border-color:#8fced9}
+#acts #tR.spent{opacity:.44}
 #rot{display:none;position:fixed;inset:0;z-index:50;background:#0b0d1c;color:#fff;align-items:center;justify-content:center;flex-direction:column;font:400 26px Oswald,Teko,Impact,sans-serif;letter-spacing:1px;text-align:center;padding:24px}#rot div{font-size:80px;color:var(--gold)}
 @media (pointer:coarse){#touch{display:block}#ticker{display:none}.overlay{inset:0}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}.ready{display:none}}
 @media (pointer:coarse) and (orientation:portrait){#rot{display:flex}}
@@ -255,7 +257,7 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
 </div>
 <div id="topbtns" class="hidden"><button id="fightToolsBtn" aria-label="More fight controls" aria-expanded="false">⋯</button><button id="pauseBtn" aria-label="Pause fight">PAUSE</button><button id="menuTop">MENU</button><button id="emoBtn" class="fightExtra" title="Emotes (keys 1-8)" aria-label="Choose an emote">😀</button><button id="fsTop" class="fightExtra" title="Full screen (F)" aria-label="Toggle full screen">⛶</button><button id="muteTop" class="fightExtra" aria-label="Toggle sound">🔊</button></div>
 <div id="pausePanel" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
-  <h1 id="pauseTitle">PAUSED</h1><p class="sub touchHelp">Hold back to block · Double-flick left or right to roll</p>
+  <h1 id="pauseTitle">PAUSED</h1><p class="sub touchHelp">Hold back to block · Tap ROLL to dodge</p>
   <div class="row"><button id="resumeBtn" class="big">RESUME</button><button id="pauseMenuBtn">MENU</button></div>
 </div>
 <div id="showcaseTag" class="hidden" style="position:fixed;left:50%;top:90px;transform:translateX(-50%);z-index:6;font-family:Oswald,Teko,sans-serif;font-size:clamp(14px,2vw,22px);letter-spacing:.16em;color:#ffd166;background:rgba(16,4,8,.88);border:2px solid #ff2a1f;border-radius:6px;padding:4px 16px;box-shadow:0 0 20px rgba(255,42,31,.45);white-space:nowrap;pointer-events:none"></div>
@@ -265,7 +267,7 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
 <div id="hubPrompt" class="hidden" style="position:fixed;left:50%;bottom:calc(46px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;font-family:Oswald,Teko,sans-serif;font-size:clamp(15px,2.2vw,24px);letter-spacing:.1em;color:#111;background:#ffd166;padding:6px 18px;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.5);white-space:nowrap;pointer-events:none;max-width:92vw;overflow:hidden;text-overflow:ellipsis"></div>
 <div id="hubSay" class="hidden" style="position:fixed;z-index:5;transform:translate(-50%,-100%);font-family:Oswald,Teko,sans-serif;font-size:clamp(13px,1.7vw,19px);letter-spacing:.04em;color:#111;background:#fff;padding:5px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.5);max-width:min(320px,70vw);text-align:center;pointer-events:none"></div>
 <button id="hubExit" class="hidden" style="position:fixed;right:12px;top:12px;z-index:6;font-size:15px;padding:4px 12px">CHARACTER SELECT</button>
-<div id="tips" class="hidden" style="position:fixed;left:12px;bottom:calc(40px + env(safe-area-inset-bottom,0px));z-index:4;font-family:Oswald,Teko,sans-serif;font-size:clamp(11px,1.35vw,15px);letter-spacing:.06em;line-height:1.5;color:#fff;background:rgba(8,10,24,.78);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:8px 12px;max-width:min(330px,60vw);pointer-events:none"><b style="color:#ffd166;letter-spacing:.14em">PRACTICE · THE DUMMY DOES NOT FIGHT BACK</b><br>BLOCK: hold back, or down-back for low hits<br>PARRY: tap back just before impact<br>ROLL: double-flick left or right on the stick · R on keyboard<br>FOLLOW UP: hit them again while they are in the air<br>Full meter: L for Super, O for Domain, U for Ultimate<br>MENU, top right, takes you back<br><b style="color:#9dffb8;letter-spacing:.1em" id="tipCount">STAND CLOSE AND PARRY THE DUMMY’S KICK.</b></div>
+<div id="tips" class="hidden" style="position:fixed;left:12px;bottom:calc(40px + env(safe-area-inset-bottom,0px));z-index:4;font-family:Oswald,Teko,sans-serif;font-size:clamp(11px,1.35vw,15px);letter-spacing:.06em;line-height:1.5;color:#fff;background:rgba(8,10,24,.78);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:8px 12px;max-width:min(330px,60vw);pointer-events:none"><b style="color:#ffd166;letter-spacing:.14em">PRACTICE · THE DUMMY DOES NOT FIGHT BACK</b><br>BLOCK: hold back, or down-back for low hits<br>PARRY: tap back just before impact<br>ROLL: tap ROLL or press R · use movement to aim<br>FOLLOW UP: hit them again while they are in the air<br>Full meter: L for Super, O for Domain, U for Ultimate<br>MENU, top right, takes you back<br><b style="color:#9dffb8;letter-spacing:.1em" id="tipCount">STAND CLOSE AND PARRY THE DUMMY’S KICK.</b></div>
 <div id="fpsBox" style="display:none;position:fixed;left:6px;bottom:30px;z-index:60;font:12px/1.35 monospace;color:#9dffb8;background:rgba(0,0,0,.72);padding:5px 8px;border-radius:5px;white-space:pre;pointer-events:none"></div>
 <div id="clash" class="hidden"><div class="ch l" id="chL"><img id="chImgL" alt=""><b id="chNmL"></b></div><div class="ch r" id="chR"><img id="chImgR" alt=""><b id="chNmR"></b></div><div id="chSeam"></div><div id="chT">DOMAIN CLASH</div><div id="chHint"></div></div>
 <div id="dark" style="position:fixed;inset:0;pointer-events:none;opacity:0;z-index:1;background:#000;transition:opacity .35s"></div>
@@ -326,6 +328,7 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
     <button id="tS" data-k="KeyL">SUPER</button>
     <button id="tD" data-k="KeyO">DOMAIN</button>
     <button id="tU" data-k="KeyU" aria-label="Ultimate">ULT</button>
+    <button id="tR" data-k="KeyR" aria-label="Gulati dodge roll">ROLL</button>
   </div>
 </div>
 <div id="rot"><div>↻</div>Turn your phone sideways to play<small id="rotNote"></small></div>
@@ -4265,6 +4268,7 @@ function updateHUD() {
       $('tD').classList.toggle('used', !!f.domUsed);
       $('tU').classList.toggle('on', ready && !ultUsed && !G.dom);
       $('tU').classList.toggle('used', ultUsed);
+      $('tR').classList.toggle('spent', (f.stam ?? 100) < ROLL_COST || f.rollCd > 0);
     }
     setT($('nm' + i), (i ? '★'.repeat(G.wins[1]) + '  ' : '') + f.c.name + '  (' + f.tag + ')' + (i ? '' : '  ' + '★'.repeat(G.wins[0])));
   });

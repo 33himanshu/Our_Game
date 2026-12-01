@@ -102,13 +102,13 @@ optional and is not required for the GitHub game with the Cloudflare relay.
 |---|---|---|
 | Move, jump, crouch | A / D, W, S or the arrow keys | Thumb stick: drag, flick up, pull down |
 | Block / low block | Hold H or back. Hold S or Down as well for low block | Hold the stick away from your opponent. Hold diagonally down and away for low block |
-| Dodge roll | R. Hold left or right to aim it | Flick the stick twice quickly in the same direction |
+| Dodge roll | R. Hold left or right to aim it | Tap ROLL and aim with the stick, or flick the stick twice in one direction |
 | Punch / Kick | J / K | PUNCH / KICK |
 | Grab | I | GRAB |
 | Super (full meter) | L or Space | SUPER |
 | Domain expansion (full meter, once per round) | O | DOMAIN |
 
-Combos chain after clean hits. Try punch, punch, kick or kick, kick. Swings, blocks and rolls spend stamina, which recovers as you make space. A roll dodges strikes through the middle of the animation and leaves you open at the end. On keyboard, rolls go backward if you give no direction.
+Combos chain after clean hits. Try punch, punch, kick or kick, kick. Swings, blocks and rolls spend stamina, which recovers as you make space. A roll dodges strikes through the middle of the animation and leaves you open at the end. The button rolls backward if you give no direction.
 
 ## What is in the game
 
