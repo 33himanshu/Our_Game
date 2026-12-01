@@ -101,30 +101,19 @@ button:disabled{opacity:.35;cursor:not-allowed}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 3px 10px rgba(0,0,0,.5);pointer-events:none}
 #acts{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:236px;height:176px;z-index:3}
 #acts button{position:absolute;width:60px;height:60px;padding:0;border-radius:50%;font:400 13px Oswald,Teko,Impact,sans-serif;letter-spacing:.5px;color:#fff;background:rgba(35,42,74,.78);border:3px solid rgba(255,255,255,.45);touch-action:none;-webkit-tap-highlight-color:transparent}
-#acts #tB,#acts #tR{right:170px;width:54px;height:54px;background:rgba(19,58,77,.91);border-color:#8fced9}
-#acts #tB{bottom:68px}#acts #tR{bottom:130px}#acts #tR.spent{opacity:.44}
 #acts button.dn{transform:scale(.88);background:#fff!important;color:#111!important}
 #acts .big{width:82px;height:82px;font-size:17px;background:rgba(200,48,36,.88)}
-#acts #tP{right:84px;bottom:0;width:76px;height:76px}
-#acts #tK{right:0;bottom:56px;width:76px;height:76px}
-#acts #tG{right:170px;bottom:6px;width:54px;height:54px}
-#acts #tPower{right:92px;bottom:90px;width:60px;height:52px;border-radius:18px;background:#ffd166;border-color:#ffe7a3;color:#171320;font-weight:600}
-#acts #tPower[aria-expanded="true"]{background:#fff0bf}
-#powerMenu{position:absolute;right:0;bottom:150px;display:flex;gap:4px;padding:4px;border-radius:16px;border:1px solid #b29c69;background:rgba(14,18,32,.96)}
-#acts #powerMenu button{position:static;width:48px;height:46px;border-radius:11px;border:1px solid #909cb1;font-size:12px;letter-spacing:0}
-#acts #powerMenu #tD{background:#722135}
-#acts #powerMenu #tU{background:#593e26}
+#tP{right:86px;bottom:0}#tK{right:0;bottom:48px}#tG{right:176px;bottom:6px}
+#tS{right:96px;bottom:94px;opacity:.4}#tD{right:10px;bottom:140px;width:66px;height:36px;border-radius:18px;opacity:.4}
+#tS.on{opacity:1;background:#ffcc00;color:#111;box-shadow:0 0 16px #ffcc00;animation:blink .35s infinite alternate}
+#tU{right:10px;bottom:184px;width:66px;height:36px;border-radius:18px;opacity:.4}#tU.on{opacity:1;background:#fff;color:#111;box-shadow:0 0 16px #fff;animation:blink .35s infinite alternate}#tU.used{display:none}
+#tD.on{opacity:1;background:#ff3fc4;box-shadow:0 0 16px #ff3fc4;animation:blink .35s infinite alternate}#tD.used{display:none}
+#acts #tP{right:84px;bottom:0;width:76px;height:76px}#acts #tK{right:0;bottom:56px;width:76px;height:76px}#acts #tG{right:170px;bottom:6px;width:54px;height:54px}#acts #tS{right:94px;bottom:90px;width:56px;height:56px}#acts #tD{right:8px;bottom:144px;width:56px;height:56px;border-radius:50%;font-size:12px}#acts #tU{right:72px;bottom:156px;width:56px;height:56px;border-radius:50%}
 #rot{display:none;position:fixed;inset:0;z-index:50;background:#0b0d1c;color:#fff;align-items:center;justify-content:center;flex-direction:column;font:400 26px Oswald,Teko,Impact,sans-serif;letter-spacing:1px;text-align:center;padding:24px}#rot div{font-size:80px;color:var(--gold)}
 @media (pointer:coarse){#touch{display:block}#ticker{display:none}.overlay{inset:0}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}.ready{display:none}}
 @media (pointer:coarse) and (orientation:portrait){#rot{display:flex}}
-@media (pointer:coarse) and (max-height:440px){
-  #acts #tP{right:54px;width:64px;height:64px}
-  #acts #tK{bottom:68px;width:64px;height:64px}
-  #acts #tG,#acts #tB,#acts #tR{right:122px;width:48px;height:48px}
-  #acts #tG{bottom:0}#acts #tB{bottom:54px}#acts #tR{bottom:108px}
-  #acts #tPower{right:66px;bottom:94px;width:48px;height:48px;font-size:12px}
-  #powerMenu{bottom:158px}
-}
+.touchHelp{display:none}
+@media (pointer:coarse){#pausePanel .touchHelp{display:block}}
 #hud.hidden ~ #touch{display:none!important}
 @media (pointer:coarse){body.inhub #hud.hidden ~ #touch{display:block!important}}body.inhub #acts button:not(#tP){display:none!important}body.inhub #ticker{display:none}
 @media (max-height:520px){.info,.vs,.selTitle{display:none!important}.panel{width:min(640px,94vw)!important;padding:6px 12px!important}.panel button{font-size:15px!important;padding:5px 10px!important}.tile{width:70px!important;height:78px!important}.tile img,.tile .rnd{height:54px!important}.overlay{padding:6px!important;justify-content:center!important}h1{font-size:34px!important}.sub{font-size:14px!important;margin:2px 0 6px!important}}
@@ -212,7 +201,7 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
 .tile{border:1px solid rgba(255,255,255,.25)!important;border-radius:4px!important;background:#07080e!important}
 .overlay button{border-radius:4px!important}
 #fightBtn{background:#e0202c!important;color:#fff!important;border:1px solid #fff!important;box-shadow:0 0 22px rgba(224,32,44,.55)}
-#friendBtn{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.45)!important;color:#fff!important}
+#friendBtn{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.45)!important;color:#fff!important}#tS.on{background:#fff;color:#111;box-shadow:0 0 16px #fff}#tD.on{background:#e0202c;box-shadow:0 0 16px #e0202c}
 /* menu with attitude: slanted buttons, a FIGHT button you cannot miss, nothing overlapping */
 #menu .vs{display:none!important}
 #menu .panel{border-top:4px solid #ffc24a!important;box-shadow:0 18px 60px rgba(0,0,0,.6)}
@@ -266,7 +255,7 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
 </div>
 <div id="topbtns" class="hidden"><button id="fightToolsBtn" aria-label="More fight controls" aria-expanded="false">⋯</button><button id="pauseBtn" aria-label="Pause fight">PAUSE</button><button id="menuTop">MENU</button><button id="emoBtn" class="fightExtra" title="Emotes (keys 1-8)" aria-label="Choose an emote">😀</button><button id="fsTop" class="fightExtra" title="Full screen (F)" aria-label="Toggle full screen">⛶</button><button id="muteTop" class="fightExtra" aria-label="Toggle sound">🔊</button></div>
 <div id="pausePanel" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
-  <h1 id="pauseTitle">PAUSED</h1><p class="sub">Take a breath. The fight will wait.</p>
+  <h1 id="pauseTitle">PAUSED</h1><p class="sub touchHelp">Hold back to block · Double-flick left or right to roll</p>
   <div class="row"><button id="resumeBtn" class="big">RESUME</button><button id="pauseMenuBtn">MENU</button></div>
 </div>
 <div id="showcaseTag" class="hidden" style="position:fixed;left:50%;top:90px;transform:translateX(-50%);z-index:6;font-family:Oswald,Teko,sans-serif;font-size:clamp(14px,2vw,22px);letter-spacing:.16em;color:#ffd166;background:rgba(16,4,8,.88);border:2px solid #ff2a1f;border-radius:6px;padding:4px 16px;box-shadow:0 0 20px rgba(255,42,31,.45);white-space:nowrap;pointer-events:none"></div>
@@ -276,7 +265,7 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
 <div id="hubPrompt" class="hidden" style="position:fixed;left:50%;bottom:calc(46px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;font-family:Oswald,Teko,sans-serif;font-size:clamp(15px,2.2vw,24px);letter-spacing:.1em;color:#111;background:#ffd166;padding:6px 18px;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.5);white-space:nowrap;pointer-events:none;max-width:92vw;overflow:hidden;text-overflow:ellipsis"></div>
 <div id="hubSay" class="hidden" style="position:fixed;z-index:5;transform:translate(-50%,-100%);font-family:Oswald,Teko,sans-serif;font-size:clamp(13px,1.7vw,19px);letter-spacing:.04em;color:#111;background:#fff;padding:5px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.5);max-width:min(320px,70vw);text-align:center;pointer-events:none"></div>
 <button id="hubExit" class="hidden" style="position:fixed;right:12px;top:12px;z-index:6;font-size:15px;padding:4px 12px">CHARACTER SELECT</button>
-<div id="tips" class="hidden" style="position:fixed;left:12px;bottom:calc(40px + env(safe-area-inset-bottom,0px));z-index:4;font-family:Oswald,Teko,sans-serif;font-size:clamp(11px,1.35vw,15px);letter-spacing:.06em;line-height:1.5;color:#fff;background:rgba(8,10,24,.78);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:8px 12px;max-width:min(330px,60vw);pointer-events:none"><b style="color:#ffd166;letter-spacing:.14em">PRACTICE · THE DUMMY DOES NOT FIGHT BACK</b><br>PARRY: tap H, BLOCK or back just before impact<br>ROLL: R or ROLL, aim with movement<br>FOLLOW UP: hit them again while they are in the air<br>Full meter: L for Super, O for Domain, U for Ultimate<br>On phone: tap POWER and choose a move<br>MENU, top right, takes you back<br><b style="color:#9dffb8;letter-spacing:.1em" id="tipCount">STAND CLOSE AND PARRY THE DUMMY’S KICK.</b></div>
+<div id="tips" class="hidden" style="position:fixed;left:12px;bottom:calc(40px + env(safe-area-inset-bottom,0px));z-index:4;font-family:Oswald,Teko,sans-serif;font-size:clamp(11px,1.35vw,15px);letter-spacing:.06em;line-height:1.5;color:#fff;background:rgba(8,10,24,.78);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:8px 12px;max-width:min(330px,60vw);pointer-events:none"><b style="color:#ffd166;letter-spacing:.14em">PRACTICE · THE DUMMY DOES NOT FIGHT BACK</b><br>BLOCK: hold back, or down-back for low hits<br>PARRY: tap back just before impact<br>ROLL: double-flick left or right on the stick · R on keyboard<br>FOLLOW UP: hit them again while they are in the air<br>Full meter: L for Super, O for Domain, U for Ultimate<br>MENU, top right, takes you back<br><b style="color:#9dffb8;letter-spacing:.1em" id="tipCount">STAND CLOSE AND PARRY THE DUMMY’S KICK.</b></div>
 <div id="fpsBox" style="display:none;position:fixed;left:6px;bottom:30px;z-index:60;font:12px/1.35 monospace;color:#9dffb8;background:rgba(0,0,0,.72);padding:5px 8px;border-radius:5px;white-space:pre;pointer-events:none"></div>
 <div id="clash" class="hidden"><div class="ch l" id="chL"><img id="chImgL" alt=""><b id="chNmL"></b></div><div class="ch r" id="chR"><img id="chImgR" alt=""><b id="chNmR"></b></div><div id="chSeam"></div><div id="chT">DOMAIN CLASH</div><div id="chHint"></div></div>
 <div id="dark" style="position:fixed;inset:0;pointer-events:none;opacity:0;z-index:1;background:#000;transition:opacity .35s"></div>
@@ -334,14 +323,9 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
     <button class="big" id="tP" data-k="KeyJ">PUNCH</button>
     <button class="big" id="tK" data-k="KeyK">KICK</button>
     <button id="tG" data-k="KeyI">GRAB</button>
-    <button id="tB" data-k="KeyH" aria-label="Block or tap to parry">BLOCK</button>
-    <button id="tR" data-k="KeyR" aria-label="Dodge roll">ROLL</button>
-    <button id="tPower" class="hidden" aria-expanded="false" aria-controls="powerMenu">POWER</button>
-    <div id="powerMenu" class="hidden" role="group" aria-label="Power attacks">
-      <button id="tS" data-k="KeyL">SUPER</button>
-      <button id="tD" data-k="KeyO">DOMAIN</button>
-      <button id="tU" data-k="KeyU" aria-label="Ultimate">ULT</button>
-    </div>
+    <button id="tS" data-k="KeyL">SUPER</button>
+    <button id="tD" data-k="KeyO">DOMAIN</button>
+    <button id="tU" data-k="KeyU" aria-label="Ultimate">ULT</button>
   </div>
 </div>
 <div id="rot"><div>↻</div>Turn your phone sideways to play<small id="rotNote"></small></div>
@@ -1492,30 +1476,85 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyM') { beatOn = !beatOn; setMusic(beatOn); }
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
-{ // thumb stick: drag to walk, push down to crouch, flick up to jump (walking away from the opponent blocks, as on the keyboard)
-  const st = $('stick'), kn = $('knob'); let id = null, wasUp = false;
-  const set = (dx, dy) => { const m = Math.hypot(dx, dy), k = m > 46 ? 46 / m : 1; kn.style.transform = `translate(${dx * k}px,${dy * k}px)`; keys.ArrowLeft = dx < -11; keys.ArrowRight = dx > 11; keys.ArrowDown = dy > 26 && Math.abs(dx) < 46; keys.ArrowUp = dy < -18; window.__stick = [clamp(dx / 46, -1, 1), clamp(dy / 46, -1, 1)]; const up = dy < -30; if (up && !wasUp) pressed.add('ArrowUp'); wasUp = up; };
-  let ox = 0, oy = 0; const mv = e => { if (e.pointerId !== id) return; e.preventDefault(); set(e.clientX - ox, e.clientY - oy); };
-  resetStick = () => { id = null; wasUp = false; kn.style.transform = ''; st.style.left = st.style.top = st.style.bottom = ''; keys.ArrowLeft = keys.ArrowRight = keys.ArrowDown = keys.ArrowUp = false; window.__stick = null; };
-  const end = e => { if (e.pointerId === id) resetStick(); };
-  const zone = $('stickZone'), place = e => { ox = e.clientX; oy = e.clientY; st.style.left = clamp(e.clientX - 66, -40, innerWidth * 0.5 - 132) + 'px'; st.style.top = clamp(e.clientY - 66, 50, innerHeight - 96) + 'px'; st.style.bottom = 'auto'; };
-  zone.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; try { zone.setPointerCapture(id); } catch (x) { } place(e); mv(e); }); zone.addEventListener('pointermove', mv); zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
+{ // The floating stick keeps a quick horizontal flick across recentering or lifting the thumb.
+  const st = $('stick'), kn = $('knob'), zone = $('stickZone');
+  const FLICK_REACH = 30, FLICK_HOLD = 190, FLICK_GAP = 300;
+  let id = null, ox = 0, oy = 0, wasUp = false;
+  let flickDir = 0, flickAt = 0, lastFlickDir = 0, lastFlickAt = 0;
+  const endFlick = now => {
+    if (!flickDir) return;
+    lastFlickDir = now - flickAt <= FLICK_HOLD ? flickDir : 0;
+    lastFlickAt = now;
+    flickDir = 0;
+  };
+  const trackFlick = (dx, dy, now) => {
+    if (game?.phase !== 'fight' || game.paused || game.watch || game.ult || game.clash || game.clashHold) {
+      flickDir = lastFlickDir = 0;
+      return;
+    }
+    const ax = Math.abs(dx), ay = Math.abs(dy);
+    if (ax <= 11 && ay <= 14) { endFlick(now); return; }
+    if (ay > 18 && ay > ax * 0.55) {
+      lastFlickDir = 0;
+      flickAt = -Infinity;
+      return;
+    }
+    if (flickDir || ax < FLICK_REACH) return;
+    flickDir = Math.sign(dx);
+    flickAt = now;
+    if (flickDir === lastFlickDir && now - lastFlickAt <= FLICK_GAP) {
+      pressed.add(flickDir < 0 ? 'StickRollLeft' : 'StickRollRight');
+      flickAt = -Infinity;
+    }
+    lastFlickDir = 0;
+  };
+  const set = (dx, dy, now) => {
+    const mag = Math.hypot(dx, dy), scale = mag > 46 ? 46 / mag : 1;
+    const up = dy < -30;
+    kn.style.transform = `translate(${dx * scale}px,${dy * scale}px)`;
+    keys.ArrowLeft = dx < -11; keys.ArrowRight = dx > 11;
+    keys.ArrowDown = dy > 26 && (Math.abs(dx) < 46 || dy > Math.abs(dx) * 0.55);
+    keys.ArrowUp = dy < -18;
+    window.__stick = [clamp(dx / 46, -1, 1), clamp(dy / 46, -1, 1)];
+    if (up && !wasUp) pressed.add('ArrowUp');
+    wasUp = up;
+    trackFlick(dx, dy, now);
+  };
+  const clearStick = () => {
+    id = null; wasUp = false; kn.style.transform = ''; st.style.left = st.style.top = st.style.bottom = '';
+    keys.ArrowLeft = keys.ArrowRight = keys.ArrowDown = keys.ArrowUp = false;
+    window.__stick = null;
+  };
+  resetStick = () => { flickDir = lastFlickDir = 0; clearStick(); };
+  const moveStick = e => {
+    if (e.pointerId !== id) return;
+    e.preventDefault();
+    set(e.clientX - ox, e.clientY - oy, e.timeStamp);
+  };
+  zone.addEventListener('pointerdown', e => {
+    if (id !== null) return;
+    id = e.pointerId; ox = e.clientX; oy = e.clientY;
+    try { zone.setPointerCapture(id); } catch (error) {}
+    st.style.left = clamp(ox - 66, -40, innerWidth * 0.5 - 132) + 'px';
+    st.style.top = clamp(oy - 66, 50, innerHeight - 96) + 'px';
+    st.style.bottom = 'auto';
+    moveStick(e);
+  });
+  zone.addEventListener('pointermove', moveStick);
+  zone.addEventListener('pointerup', e => { if (e.pointerId === id) { endFlick(e.timeStamp); clearStick(); } });
+  zone.addEventListener('pointercancel', e => { if (e.pointerId === id) resetStick(); });
   addEventListener('contextmenu', e => { if (COARSE) e.preventDefault(); });
 }
 document.querySelectorAll('#touch button[data-k]').forEach(b => {
   const k = b.dataset.k, dn = e => { e.preventDefault(); keys[k] = true; pressed.add(k); b.classList.add('dn'); try { navigator.vibrate && navigator.vibrate(8); } catch (x) { } }, up = e => { e.preventDefault(); keys[k] = false; b.classList.remove('dn'); };
   b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
 });
-function showPowerMenu(open) {
-  $('powerMenu').classList.toggle('hidden', !open);
-  $('tPower').setAttribute('aria-expanded', String(open));
-}
-$('tPower').addEventListener('click', () => showPowerMenu($('powerMenu').classList.contains('hidden')));
 function playerInput() {
   const k = c => keys[c], p = c => pressed.has(c);
   const punch = p('KeyJ') || p('KeyZ'), kick = p('KeyK') || p('KeyX');
-  return { left: k('KeyA') || k('ArrowLeft'), right: k('KeyD') || k('ArrowRight'), up: p('KeyW') || p('ArrowUp'), down: k('KeyS') || k('ArrowDown'),
-    guard: k('KeyH') || p('KeyH'), roll: p('KeyR'), punch: punch && !kick, kick: kick && !punch, grab: p('KeyI') || (punch && kick), super: p('KeyL') || p('KeyC') || p('Space'), domain: p('KeyO') || p('KeyV'), ult: p('KeyU') || p('KeyB'), taunt: p('KeyT') };
+  const rollDir = p('StickRollLeft') ? -1 : p('StickRollRight') ? 1 : 0;
+  return { left: rollDir ? rollDir < 0 : k('KeyA') || k('ArrowLeft'), right: rollDir ? rollDir > 0 : k('KeyD') || k('ArrowRight'), up: p('KeyW') || p('ArrowUp'), down: k('KeyS') || k('ArrowDown'),
+    guard: k('KeyH') || p('KeyH'), roll: p('KeyR') || rollDir !== 0, punch: punch && !kick, kick: kick && !punch, grab: p('KeyI') || (punch && kick), super: p('KeyL') || p('KeyC') || p('Space'), domain: p('KeyO') || p('KeyV'), ult: p('KeyU') || p('KeyB'), taunt: p('KeyT') };
 }
 
 const ARENA_X = 4.6, WALK = 2.9, WALK_BACK = 2.3, JUMPV = 7.2, GRAV = 21;
@@ -1772,7 +1811,6 @@ function resetFighter(f, x, facing) {
   f.tilt.rotation.set(0, 0, 0); f.tilt.position.set(0, 0, 0);
 }
 function startFight() {
-  showPowerMenu(false);
   releaseControls(); collapseFightTools();
   if (game) { game.p1.dispose(); game.p2.dispose(); if (game.cameo) { game.cameo.dispose(); game.cameo = null; } clearFX(); }
   game = { p1: new Fighter(sel.p1, -1.8, 1, false), p2: new Fighter(sel.p2, 1.8, -1, true), phase: 'intro', t: 0, time: 90, clock: 0, shake: 0, fx: [], banner: null, round: 1, wins: [0, 0], roundLabel: 'ROUND 1' };
@@ -1795,9 +1833,8 @@ function newRound() {
   worldEnd(G); Object.assign(G, { wevT: undefined, phase: 'intro', t: 0, time: 90, clock: 0, fightShown: false, winner: null, dropT: undefined, broke: 0 });
 }
 function toMenu() {
-  showPowerMenu(false);
   if (game) { game.p1.dispose(); game.p2.dispose(); if (game.cameo) { game.cameo.dispose(); game.cameo = null; } clearFX(); }
-  game = null; showPowerMenu(false); $('tP').textContent = 'PUNCH'; releaseControls(); collapseFightTools(); refreshPause(); setStage(0); setMusic(false); if (window.speechSynthesis) speechSynthesis.cancel();
+  game = null; $('tP').textContent = 'PUNCH'; releaseControls(); collapseFightTools(); refreshPause(); setStage(0); setMusic(false); if (window.speechSynthesis) speechSynthesis.cancel();
   ['end', 'hud', 'topbtns', 'tips', 'showcaseTag'].forEach(id => $(id).classList.add('hidden')); $('menu').classList.remove('hidden');
   $('center').textContent = ''; centerTimer = 0; document.querySelectorAll('.bubble,.emote').forEach(b => b.remove()); $('emoTray').classList.add('hidden');
 }
@@ -3102,7 +3139,7 @@ function step() {
     if (!G.showcase) worldTick(G); if (G.boss) bossStep(G); if (G.practice) { G.drillT = (G.drillT === undefined ? 2.5 : G.drillT) - DT; const dd = Math.abs(p1.x - p2.x);
       if (G.drillT < 0.55 && !G.drillWarn && dd < 1.9 && ['idle', 'walk'].includes(p2.state)) { G.drillWarn = 1; floatText(p2, 'NOW!', '#ffd166', 30); }
       if (G.drillT <= 0) { G.drillT = 2.6 + Math.random() * 0.8; G.drillWarn = 0; if (dd < 1.9 && ['idle', 'walk'].includes(p2.state) && p2.y <= 0) { p2.facing = Math.sign(p1.x - p2.x) || 1; startMove(p2, 'kick'); } }
-      setT($('tipCount'), G.parries ? 'PARRIES LANDED: ' + G.parries + (G.parries >= 3 ? '   ·   YOU HAVE GOT IT' : '') : 'STAND CLOSE: WHEN THE KICK STARTS, TAP BLOCK'); G.time = 99; G.clock = 0; [p1, p2].forEach(f => { f.hp = Math.min(MAXHP, f.hp + 0.35); f.meter = Math.min(100, f.meter + 0.25); }); G.ultUsed = [0, 0]; p1.domUsed = false; }
+      setT($('tipCount'), G.parries ? 'PARRIES LANDED: ' + G.parries + (G.parries >= 3 ? '   ·   YOU HAVE GOT IT' : '') : 'STAND CLOSE: WHEN THE KICK STARTS, TAP BACK'); G.time = 99; G.clock = 0; [p1, p2].forEach(f => { f.hp = Math.min(MAXHP, f.hp + 0.35); f.meter = Math.min(100, f.meter + 0.25); }); G.ultUsed = [0, 0]; p1.domUsed = false; }
     if (!net && !G.showcase) { G.dropT = (G.dropT === undefined ? 7 + Math.random() * 4 : G.dropT) - DT; if (G.dropT <= 0) { G.dropT = G.rule === 'rain' ? 3 + Math.random() * 1.5 : 10 + Math.random() * 7; dropItem(); } }
     [[p1, p2], [p2, p1]].forEach(([f, o]) => {                                        // Himanshu heals whenever he is behind, faster when nearly out
       if (f.key !== 'himanshu' || o.key === 'himanshu' || f.hp <= 0 || f.state === 'ko') return;
@@ -3789,7 +3826,7 @@ function startDomain(f, o) {
   game.dom = { f, o, t: 0, key: f.key, objs: [], fired: {}, marks: {}, cx: clamp((f.x + o.x) / 2, -2.2, 2.2) };
   game.cine = { f, t: DOM_SIGN };
   if (!D.studio) { sfx(f.key === 'lyra' ? 'block' : 'domain'); say(f, f.key === 'lyra' ? L('Emerald Tempest!', 'Emerald Tempest!') : f.c.lines.super); }
-  if (!isGuest && o.meter >= 100 && !o.domUsed) { if (!net && o.cpu) { if (!window.__cpuOff && Math.random() < { easy: 0.35, normal: 0.6, hard: 0.9 }[diff]) game.dom.clashAt = 0.6; } else floatText(o, COARSE ? 'POWER · DOMAIN: CLASH!' : 'PRESS O: CLASH!', '#ffe08a', 24); }   // the other fighter may answer with his own domain
+  if (!isGuest && o.meter >= 100 && !o.domUsed) { if (!net && o.cpu) { if (!window.__cpuOff && Math.random() < { easy: 0.35, normal: 0.6, hard: 0.9 }[diff]) game.dom.clashAt = 0.6; } else floatText(o, COARSE ? 'TAP DOMAIN: CLASH!' : 'PRESS O: CLASH!', '#ffe08a', 24); }   // the other fighter may answer with his own domain
   if (f.key === 'lyra') { game.cine = null; floatText(f, 'RIPOSTE · COUNTER READY', D.tint, 20); }
   { const c = $('cut'); c.classList.add('hidden'); void c.offsetWidth; c.style.setProperty('--cc', D.tint); $('cutImg').src = window.FACE_PORTRAIT[f.key]; $('cutName').textContent = D.name; $('cutSub').textContent = D.studio ? 'HA HA · HA HA' : 'DOMAIN EXPANSION'; c.classList.remove('hidden'); fitCut(); clearTimeout(startDomain.cutTimer); startDomain.cutTimer = setTimeout(() => c.classList.add('hidden'), f.key === 'lyra' ? 550 : 1500); }
 }
@@ -4221,16 +4258,13 @@ function updateHUD() {
     if (G.dom && G.dom.f === f) rdT = 'DOMAIN  ' + Math.max(0, Math.ceil((G.dom.key === 'lyra' ? LYRA_DOM_END : DOM_END) - G.dom.t)) + 's';
     setT($('rd' + i), rdT); setC($('dm' + i), 'dm' + (f.domUsed ? ' used' : f.meter >= 100 ? ' on' : ''));
     if (COARSE && i === (net?.role === 'guest' ? 1 : 0)) {
-      const powerReady = G.phase === 'fight' && !G.paused && !G.watch && !G.ult && f.meter >= 100;
-      $('tPower').classList.toggle('hidden', !powerReady);
-      if (!powerReady && !$('powerMenu').classList.contains('hidden')) showPowerMenu(false);
-      if (powerReady && G.dom?.o === f && G.dom.t < 0.97 && !f.domUsed && G.touchClashOffer !== G.dom) {
-        G.touchClashOffer = G.dom;
-        showPowerMenu(true);
-      }
-      $('tD').classList.toggle('hidden', !!f.domUsed);
-      $('tU').classList.toggle('hidden', !!G.ultUsed?.[i] || !!G.dom);
-      $('tR').classList.toggle('spent', (f.stam ?? 100) < ROLL_COST || f.rollCd > 0);
+      const ready = G.phase === 'fight' && !G.ult && f.meter >= 100;
+      const ultUsed = !!G.ultUsed?.[i];
+      $('tS').classList.toggle('on', ready);
+      $('tD').classList.toggle('on', ready && !f.domUsed);
+      $('tD').classList.toggle('used', !!f.domUsed);
+      $('tU').classList.toggle('on', ready && !ultUsed && !G.dom);
+      $('tU').classList.toggle('used', ultUsed);
     }
     setT($('nm' + i), (i ? '★'.repeat(G.wins[1]) + '  ' : '') + f.c.name + '  (' + f.tag + ')' + (i ? '' : '  ' + '★'.repeat(G.wins[0])));
   });

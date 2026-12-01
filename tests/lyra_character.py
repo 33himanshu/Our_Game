@@ -27,8 +27,6 @@ def record(check):
 async def press(page, selector):
     control = page.locator(selector)
     if await page.evaluate("matchMedia('(pointer:coarse)').matches"):
-        if selector in ('#tS', '#tD', '#tU') and not await page.locator('#powerMenu').is_visible():
-            await page.locator('#tPower').tap()
         await control.tap()
     else:
         await control.click()
