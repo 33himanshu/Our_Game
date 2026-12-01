@@ -223,6 +223,36 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
 #menu #fightBtn{width:100%;font-size:clamp(24px,3.6vw,40px)!important;letter-spacing:.24em!important;padding-top:8px!important;padding-bottom:8px!important;background:linear-gradient(#ff4458,#c8102e)!important;border-color:#ff8a96!important;clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%)!important;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 #menu #fsBtn,#menu #muteBtn{font-size:13px!important;opacity:.85}
 @media (max-height:520px){#menu #fightBtn{font-size:21px!important;padding-top:2px!important;padding-bottom:2px!important}#menu .chap{display:none!important}#menu #betBal{font-size:12px!important}#menu .panel .row{margin-top:3px!important}#menu .panel .row button{padding-top:3px!important;padding-bottom:3px!important}#menu #fsBtn,#menu #muteBtn{font-size:12px!important;padding-left:12px!important;padding-right:12px!important}}
+/* Phone controls leave the meters clear; short menus scroll from their top. */
+.bars{min-width:0}
+#cards{display:grid;grid-template-columns:repeat(var(--roster-count,7),minmax(0,1fr));gap:6px}
+#cards .tile{width:100%!important;min-width:0}
+#cards .tn{font-size:14px;letter-spacing:.4px}
+#pausePanel{z-index:45;background:rgba(5,7,16,.88)}
+#pausePanel .sub{max-width:420px}
+#fightToolsBtn{display:none}
+#pausePanel button{min-width:132px;min-height:48px}
+#rotNote{display:block;font:400 16px/1.5 system-ui,sans-serif;letter-spacing:0;margin-top:14px;max-width:340px;color:#bfc8df}
+@media (pointer:coarse){
+  #menu.sel{justify-content:safe center!important;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));pointer-events:auto}
+  #menuBody{flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;margin-bottom:0;scrollbar-width:thin;scrollbar-color:#7a839d transparent}
+  #netPanel,#end,#pausePanel{justify-content:safe center!important;overscroll-behavior:contain;touch-action:pan-y}
+  #netPanel>* ,#end>* ,#pausePanel>*{flex-shrink:0;max-width:100%}
+  #netMsg{overflow-wrap:anywhere}
+  #topbtns{top:78px;left:max(8px,env(safe-area-inset-left));right:auto;display:grid;grid-template-columns:44px 64px 60px;gap:4px;z-index:5}
+  #topbtns button{min-width:44px;height:44px;min-height:44px;line-height:1;padding:4px 8px;font-size:13px;background:rgba(11,15,29,.86);opacity:1}
+  #fightToolsBtn{display:block;font-size:22px!important}
+  #topbtns .fightExtra{display:none}#topbtns.expanded .fightExtra{display:block}
+  #emoTray{top:126px;left:max(8px,env(safe-area-inset-left));right:auto}
+  #hud .nm{font-size:clamp(12px,2.3vw,17px);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;line-height:1.1}
+}
+@media (pointer:coarse) and (max-height:350px){
+  #menu .panel .row button{padding-left:12px!important;padding-right:12px!important}
+  #menu .tile{height:68px!important}#menu .tile img,#menu .tile .rnd{height:44px!important}
+  #menuBody .help{display:none}
+  #netPanel h1{font-size:28px!important;letter-spacing:.08em}
+  #netPanel .row{margin-top:8px}#netPanel .sub{margin-bottom:6px}
+}
 </style>
 </head>
 <body>
@@ -234,7 +264,11 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
   <div id="timer">60</div><div id="ruleTag" style="position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-family:Oswald,Teko,sans-serif;font-size:12px;letter-spacing:.16em;color:#ffd166;white-space:nowrap;text-shadow:0 1px 3px #000;pointer-events:none"></div>
   <div class="side r"><img class="pf" id="pf1" alt=""><div class="bars"><div class="nm" id="nm1"></div><div class="hp"><i id="hw1"></i><b id="hb1"></b></div><div class="mrow"><div class="mt" id="mt1"><b id="mb1"></b></div><span class="dm" id="dm1">◆</span></div><div class="st" id="st1"><b id="sb1"></b></div><div class="ready" id="rd1"></div></div></div>
 </div>
-<div id="topbtns" class="hidden"><button id="emoBtn" title="Emotes (keys 1-8)">😀</button><button id="fsTop" title="Full screen (F)">⛶</button><button id="muteTop">🔊</button><button id="menuTop">MENU</button></div>
+<div id="topbtns" class="hidden"><button id="fightToolsBtn" aria-label="More fight controls" aria-expanded="false">⋯</button><button id="pauseBtn" aria-label="Pause fight">PAUSE</button><button id="menuTop">MENU</button><button id="emoBtn" class="fightExtra" title="Emotes (keys 1-8)" aria-label="Choose an emote">😀</button><button id="fsTop" class="fightExtra" title="Full screen (F)" aria-label="Toggle full screen">⛶</button><button id="muteTop" class="fightExtra" aria-label="Toggle sound">🔊</button></div>
+<div id="pausePanel" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <h1 id="pauseTitle">PAUSED</h1><p class="sub">Take a breath. The fight will wait.</p>
+  <div class="row"><button id="resumeBtn" class="big">RESUME</button><button id="pauseMenuBtn">MENU</button></div>
+</div>
 <div id="showcaseTag" class="hidden" style="position:fixed;left:50%;top:90px;transform:translateX(-50%);z-index:6;font-family:Oswald,Teko,sans-serif;font-size:clamp(14px,2vw,22px);letter-spacing:.16em;color:#ffd166;background:rgba(16,4,8,.88);border:2px solid #ff2a1f;border-radius:6px;padding:4px 16px;box-shadow:0 0 20px rgba(255,42,31,.45);white-space:nowrap;pointer-events:none"></div>
 <div id="center"></div>
 <div id="flash"></div>
@@ -310,7 +344,7 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
     </div>
   </div>
 </div>
-<div id="rot"><div>↻</div>Turn your phone sideways to play</div>
+<div id="rot"><div>↻</div>Turn your phone sideways to play<small id="rotNote"></small></div>
 
 <script src="models/xbot.js?v=1795767587"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -318,9 +352,11 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
 <script src="mocap.js?v=1795767587"></script>
 <script src="anim.js?v=1795767587"></script>
 <script src="anim_mx.js?v=1795788880"></script>
+<script src="anim_lyra.js?v=20261130-mixamo1"></script>
 <script src="faces.js?v=1795840531"></script>
 <script src="faces_real.js?v=1795767587"></script>
 <script src="models/bodies.js?v=1795840845"></script>
+<script src="models/lyra.js?v=20261130-face6"></script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
@@ -348,6 +384,9 @@ const smooth = x => x * x * (3 - 2 * x);
 const env = (t, a, b, c) => smooth(t < a ? t / a : t < b ? 1 : Math.max(0, 1 - (t - b) / (c - b)));
 const L = (r, h) => ({ r, h });
 const DT = 1 / 60;
+// Pose interpolation uses rendered elapsed time; combat remains on the fixed DT clock.
+let poseDT = DT;
+const poseBlend = alpha => 1 - Math.pow(1 - alpha, poseDT / DT);
 const LOOK = !/[?&]look=0/.test(location.search);      // fighters lit more by the scene and less by their own glow (look=0: the old flat look)
 
 // ================================================================== characters
@@ -418,6 +457,13 @@ const CHARS = {
     }
   }
 };
+CHARS.lyra = {
+  name: 'LYRA', ui: '#59d9a0', pitch: 1.1, rate: 1.0, superName: 'GALE STEP', ownHands: true,
+  catch: '"Follow the wind."', superDesc: 'Super: a fast, close-range dash slash', build: 1.0, team: 'The Emerald Ranger',
+  superLong: 'GALE STEP winds up, then dashes into one sword strike. Block it or stay beyond her reach. EMERALD TEMPEST opens with a one-second RIPOSTE counter, then fills the arena with five marked wind strikes. Move out of the rings or block; grabs beat the opening counter. SKYFALL launches the opponent into three airborne cuts and a grounded finish.',
+  outfit: { top: '#226e53', pants: '#283e36', shoe: '#493c2f', sole: '#b4a885', skin: '#d4a17e' },
+  lines: { start: L('Follow the wind.', 'Follow the wind.'), super: L('Gale Step!', 'Gale Step!'), win: L('One clean opening.', 'One clean opening.'), lose: L('Even the wind must rest.', 'Even the wind must rest.'), taunt: [L('Try to keep up.', 'Try to keep up.')], hit: [L('Still standing.', 'Still standing.')] }
+};
 const KEYS = Object.keys(CHARS);
 const WIN_CAPTION = {
   himanshu: 'Bhaiya ne bulaya, chai aa gayi, match khatam.',
@@ -425,7 +471,8 @@ const WIN_CAPTION = {
   charan: 'Galti ho gayi? Of course not.',
   big_vegas: 'The house always wins. Tonight the house was Big Vegas.',
   ortiz: 'One, two, three: pinned. El Regrado keeps the belt.',
-  ranveer: 'Episode wrapped. Even the Himalayan Yeti hit subscribe.'
+  ranveer: 'Episode wrapped. Even the Himalayan Yeti hit subscribe.',
+  lyra: 'One clean opening. One decisive cut.'
 };
 // Credit: shrine model "Malevolent Shrine | Jujutsu Kaisen" (https://skfb.ly/oKUGz) by NexusB, licensed CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Reduced and recompressed for the web.
 // Credit: hands model "Self Embodiment of Perfection | Jujutsu Kaisen" (https://skfb.ly/oLDy6) by NexusB, licensed CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Reduced and recompressed for the web.
@@ -475,7 +522,7 @@ camera.position.set(0, 2.1, 9);
 // (tone mapped and colour-encoded in each shader, so see-through effects blend the same way); the passes after it only add on top. No OutputPass, or colours would be processed twice.
 const PP = !/[?&]pp=0/.test(location.search); let composer = null, bloomPass = null, aoPass = null;
 const GRADE = {
-  uniforms: { tDiffuse: { value: null }, vig: { value: 0.22 }, sat: { value: 1.07 }, con: { value: 1.05 } },
+  uniforms: { tDiffuse: { value: null }, vig: { value: 0.14 }, sat: { value: 1.035 }, con: { value: 1.025 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: 'uniform sampler2D tDiffuse; uniform float vig, sat, con; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); vec3 col = c.rgb; float l = dot(col, vec3(0.299, 0.587, 0.114)); col = mix(vec3(l), col, sat); col = (col - 0.5) * con + 0.5; vec2 d = (vUv - 0.5) * vec2(1.25, 1.0); col *= 1.0 - vig * smoothstep(0.3, 0.85, length(d)); gl_FragColor = vec4(clamp(col, 0.0, 1.0), c.a); }'
 };
@@ -620,7 +667,7 @@ const monitorTex = [];
   } else {                                              // phones: two plain coloured back lights stand in for the spotlights (they cost almost nothing)
     const bl = new THREE.DirectionalLight('#39c6ff', 1.1); bl.position.set(-6, 5, -4.5); const br = new THREE.DirectionalLight('#ff2a3a', 1.1); br.position.set(6, 5, -4.5); scene.add(bl, br); window.__rims = [bl, br];
   }
-  const fill = new THREE.DirectionalLight('#dfe6ff', 0.85); fill.position.set(-1, 2.2, 9); scene.add(fill);   // front fill: faces and dark clothes read clearly
+  const fill = new THREE.DirectionalLight('#edf1ff', 1.08); fill.position.set(-1, 2.8, 9); scene.add(fill); window.__fill = fill;   // soft neutral front fill keeps faces readable without bleaching the baked clothing textures
 })();
 const dstage = new THREE.Group(); scene.add(dstage);
 {
@@ -806,7 +853,7 @@ function makeRealHead(key) {
 // fighting gloves in the fighter's colour: replace the photo-built hands (thin fingers do not survive a one-photo build)
 function makeGlove(color) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(0.62), roughness: 0.72, metalness: 0 });
+  const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).lerp(new THREE.Color('#b7bdcb'), 0.08).multiplyScalar(0.55), roughness: 0.86, metalness: 0, envMapIntensity: 0.35 });
   const fist = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), mat); fist.scale.set(0.074, 0.064, 0.08);
   const thumb = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), mat); thumb.scale.set(0.03, 0.028, 0.045); thumb.position.set(0, 0.045, 0.03);
   const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.06, 20), new THREE.MeshStandardMaterial({ color: '#17181f', roughness: 0.8 }));
@@ -839,9 +886,10 @@ function Fighter(key, x, facing, cpu) {
   model.traverse(o => {
     if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
       if (this.toon && o.isSkinnedMesh) outl.push(o);
-      if (this.full && modelMeta.preserveMaterials) {
+      if (modelMeta.preserveMaterials) {
         o.material = o.material.clone();
-        if (/skin|face pigment|ear shadow|natural lip/i.test(o.material.name)) {
+        if (key === 'lyra') o.material.userData.baseEmission = { color: o.material.emissive.clone(), intensity: o.material.emissiveIntensity };
+        if (key === 'ranveer' && /skin|face pigment|ear shadow|natural lip/i.test(o.material.name)) {
           o.material.userData.softFace = true;
           if (o.material.map && o.geometry.hasAttribute('_portrait_blend')) {
             o.material.vertexColors = false;
@@ -860,6 +908,7 @@ function Fighter(key, x, facing, cpu) {
   outl.forEach(o => { const m = new THREE.SkinnedMesh(o.geometry, outlineMat()); m.bind(o.skeleton, o.bindMatrix); m.frustumCulled = false; o.parent.add(m); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); });
   this.tilt.add(model);
   animInit(this, model);          // must see the untouched T-pose, before the mixer poses the body
+  this.aFresh = key === 'lyra';
   this.bones = {};
   for (const n of ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'RightArm', 'RightForeArm', 'RightHand', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightUpLeg', 'RightLeg', 'RightFoot', 'LeftUpLeg', 'LeftLeg', 'LeftFoot'])
     this.bones[n] = boneByName(model, n);
@@ -878,7 +927,7 @@ function Fighter(key, x, facing, cpu) {
     this.head.position.copy(hp).add(new THREE.Vector3(0, 0.13, 0.02)); this.head.quaternion.identity();
     scene.add(this.head); this.bones.Neck.attach(this.head); this.hideHead = true;
   }
-  if (this.real && !DARKSTAGE && key !== 'ranveer') {   // Ranveer's fitted suit model already includes hands
+  if (this.real && !DARKSTAGE && key !== 'ranveer' && key !== 'lyra') {
     this.gloves = [];
     for (const side of ['Left', 'Right']) {
       const fa = this.bones[side + 'ForeArm'], hd = this.bones[side + 'Hand'];
@@ -901,10 +950,11 @@ function Fighter(key, x, facing, cpu) {
     const wa = this.faceA.eyes[0].getWorldPosition(new THREE.Vector3()), wb = this.faceA.eyes[1].getWorldPosition(new THREE.Vector3());
     this.faceA.iod = wa.distanceTo(wb) || 0.07; const wm = wa.clone().lerp(wb, 0.5); this.faceA.mid = pt([wm.x, wm.y, wm.z]); }
   if (modelMeta.preserveMaterials) this.mixer.update(0);
+  this.swordTip = model.getObjectByName('LyraSwordTip'); this.swordBase = model.getObjectByName('LyraSwordBase');
   this.root.position.set(x, 0, 0); this.root.rotation.y = facing > 0 ? Math.PI / 2 : -Math.PI / 2;
   scene.add(this.root);
 }
-Fighter.prototype.dispose = function () { if (this.blob) scene.remove(this.blob); if (this.sLight) { this.sLight.intensity = 0; this.sLight.userData.busy = 0; this.sLight = null; } if (this.trail) scene.remove(this.trail.mesh); if (this.fx) this.fx.stars.forEach(s => scene.remove(s)); scene.remove(this.root); this.mixer.stopAllAction(); };
+Fighter.prototype.dispose = function () { if (this.blob) scene.remove(this.blob); if (this.sLight) { this.sLight.intensity = 0; this.sLight.userData.busy = 0; this.sLight = null; } if (this.trail) scene.remove(this.trail.mesh); if(this.bladeTrail) { scene.remove(this.bladeTrail.mesh); this.bladeTrail.mesh.geometry.dispose(); this.bladeTrail.mesh.material.dispose(); } if (this.fx) this.fx.stars.forEach(s => scene.remove(s)); scene.remove(this.root); this.mixer.stopAllAction(); };
 
 // ---------------------------------------------------------------- pose layer: aim bones at targets (works on any Mixamo skeleton)
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3();
@@ -988,7 +1038,7 @@ function poseFromMocap(f, c, u) {
   arm(f, 'Left', L('LE'), L('LH'), 1); arm(f, 'Right', L('RE'), L('RH'), 1);
 }
 function smoothBones(f) {   // a light low-pass so every change of pose blends instead of snapping
-  const a = f.state === 'atk' ? 0.8 : 0.5; f.prevQ = f.prevQ || {};
+  const a = poseBlend(f.state === 'atk' ? 0.8 : 0.5); f.prevQ = f.prevQ || {};
   for (const k in f.bones) { const b = f.bones[k]; if (!b) continue; const p = f.prevQ[k]; if (p) b.quaternion.copy(p.slerp(b.quaternion, a)); else f.prevQ[k] = b.quaternion.clone(); }
 }
 // ---------------------------------------------------------------- clip animation
@@ -1011,7 +1061,14 @@ function animInit(f, model) {
 function aFrame(c, u) { let x = u * c.fps; const n = c.n; x = c.loop ? ((x % (n - 1)) + (n - 1)) % (n - 1) : clamp(x, 0, n - 1); const a = Math.floor(x); return [a, Math.min(a + 1, n - 1), x - a]; }
 function aQuat(c, fr, i, out) { const o = AB.length * 4; _aq1.fromArray(c.q, fr[0] * o + i * 4); _aq2.fromArray(c.q, fr[1] * o + i * 4); return out.copy(_aq1).slerp(_aq2, fr[2]); }
 function aLen(c) { return (c.n - 1) / c.fps; }
-function aWarp(c, t, mv) { const ts = mv.a * 0.92, len = aLen(c), st = c.strike || len * 0.4; return t < ts ? st * (t / ts) : st + (len - st) * Math.min(1, (t - ts) / Math.max(0.05, mv.dur - ts)); }
+function aWarp(c, t, mv) {
+  const ts = mv.a * 0.92, len = aLen(c), st = c.strike || len * 0.4;
+  // The existing strike instant stays fixed. Give heavier moves a clearer load,
+  // retain contact for one frame, then ease the authored recovery back to guard.
+  if (t < ts) return st * Math.pow(clamp(t / ts, 0, 1), mv.a >= 0.1 ? 1.12 : 1);
+  const hold = Math.min(DT, (mv.b - mv.a) * 0.25), end = ts + hold;
+  return st + (len - st) * smooth(clamp((t - end) / Math.max(0.05, mv.dur - end), 0, 1));
+}
 const _uq1 = new THREE.Quaternion(), _uq2 = new THREE.Quaternion(), _uR = new THREE.Vector3(-1, 0, 0), _uv = new THREE.Vector3(), _uv2 = new THREE.Vector3();
 const _mq1 = new THREE.Quaternion(), _mq2 = new THREE.Quaternion();
 const MX = !!(window.ANIM && ANIM.clips.mx_jab) && !/[?&]mx=0/.test(location.search);          // animator-made fight clips (anim_mx.js); ?mx=0 shows the old movement
@@ -1024,14 +1081,29 @@ function mxLimb(f) { const c = mxClip(f); if (!c || !c.limb) return null; return
 const ROLL_TUCK = { LeftUpLeg: -1.72, RightUpLeg: -1.72, LeftLeg: 0.55, RightLeg: 0.55, LeftFoot: -0.32, RightFoot: -0.32, Spine: 0.36, Spine1: 0.53, Spine2: 0.74, Neck: 0.92, Head: 1.12 };
 function animFor(f) {
   const C = ANIM.clips, s = f.state, t = f.t, st = (MX && C.mx_idle) ? { c: C.mx_idle, u: 0 } : { c: C.stance, u: 0 };
+  if (game && game.ult && game.ult.key === 'lyra' && game.ult.o === f) {
+    const u = game.ult.t;
+    if (u < 0.40) return { base: st };
+    if (u >= 1.90) {
+      const c = f.state === 'ko' ? (C.mx_ko || C.kd) : (C.mx_fall || C.kd);
+      return { base: { c, u: Math.min(aLen(c), f.state === 'ko' ? (u - 1.90) * 1.7 : (u - 1.90) / 0.5 * aLen(c)) }, fast: 1 };
+    }
+    // The launch keeps the legs in authored knockback while each cut replays
+    // an authored upper-body recoil; the victim never hovers in an idle pose.
+    const impact = u >= 1.45 ? 1.45 : u >= 1.15 ? 1.15 : u >= 0.85 ? 0.85 : 0.40;
+    const reaction = impact === 0.85 || impact === 1.45 ? C.hith : C.hitc;
+    return { base: { c: C.kd, u: Math.min(0.14, 0.02 + (u - 0.40) * 0.75) },
+      over: { c: reaction, u: Math.min(aLen(reaction) * 0.8, 0.04 + (u - impact) * 1.6) }, mask: A_UPPER, overWeight: 0.70, fast: 1 };
+  }
+  if (f.key === 'lyra') { const ranger = lyraAnimation(f, C, st); if (ranger) return ranger; }
   if (MX && C.mx_idle && (s === 'idle' || s === 'walk')) {            // each fighter has his own way of standing; walking keeps it going above the legs
     const ic = f.key === 'himanshu' ? C.mx_idleH : C.mx_idle, base = { c: ic, u: (f.anim || 0) / 60 * (f.key === 'charan' ? 1.35 : 1) };
     const headPose = f.key === 'ranveer' ? (i, rotation) => {
       if (AB[i] === 'Head') rotation.premultiply(_afq.setFromAxisAngle(XAX, -0.14));
     } : null;
-    if (s === 'idle') return { base, fn: headPose };
-    f.walkU = (f.walkU || 0) + DT * 1.3 * (f.vx * f.facing >= 0 ? 1 : -1);
-    return { base, over: { c: C.walk, u: f.walkU }, mask: A_LEGS, fn: headPose };
+    if (s === 'idle' && (f.locoW || 0) < 0.001) return { base, fn: headPose };
+    if (s === 'walk') f.walkU = (f.walkU || 0) + poseDT * 1.3 * (f.vx * f.facing >= 0 ? 1 : -1);
+    return { base, over: { c: C.walk, u: f.walkU || 0 }, mask: A_LEGS, overWeight: f.locoW || 0, fn: headPose };
   }
   if (MX && C[MXBLOCK] && s === 'block') return f.crouchBlock ? { base: { c: C.crouch, u: 0 }, over: { c: C[MXBLOCK], u: 0 }, mask: A_UPPER } : { base: { c: C[MXBLOCK], u: 0 } };
   if (MX && s === 'atk' && f.move) { const c = mxClip(f); if (c) { const mv = f.move, fly = f.moveName === 'flykick'; return { base: { c, u: aWarp(c, t, mv) }, fast: 1, lunge: fly ? 0 : (mv.lunge || 0.1) * 0.9 * env(t, mv.a * 0.7, mv.b, mv.dur) }; } }
@@ -1041,7 +1113,7 @@ function animFor(f) {
   if (MX && s === 'win' && f.key === 'himanshu') return { base: { c: C.mx_win, u: Math.min(t, aLen(C.mx_win) - 0.05) } };
   if ((s === 'idle' || s === 'walk') && window.MOCAP && MOCAP.idle) return null;      // idle and walking use the motion-captured boxer's bounce (the lively one)
   if (s === 'idle') return { base: st, bob: 1 };
-  if (s === 'walk') { f.walkU = (f.walkU || 0) + DT * 1.3 * (f.vx * f.facing >= 0 ? 1 : -1); return { base: st, over: { c: C.walk, u: f.walkU }, mask: A_LEGS, bob: 1 }; }
+  if (s === 'walk') { f.walkU = (f.walkU || 0) + poseDT * 1.3 * (f.vx * f.facing >= 0 ? 1 : -1); return { base: st, over: { c: C.walk, u: f.walkU }, mask: A_LEGS, bob: 1 }; }
   if (s === 'roll') {
     const tuck = smooth(clamp(t / 0.08, 0, 1)) * (1 - smooth(clamp((t - 0.32) / 0.16, 0, 1)));
     return { base: { c: C.crouch, u: 0 }, over: { c: C.block, u: 0 }, mask: A_UPPER, fast: 1, dy: -0.13 * tuck, fn: (i, q) => {
@@ -1142,16 +1214,76 @@ function animFor(f) {
   }
   return null;
 }
+// Authored sword clips retain their whole-body turns and follow-through.
+// Only their playback phase is fitted to the authoritative contact windows.
+function lyraAnimation(f, C, st) {
+  if (!C.lyra_ready) return null;
+  const s = f.state, t = f.t, mv = f.move;
+  const pose = (c, u, fast = 1) => ({ base: { c, u }, fast });
+  const phase = (x, a, b, from, to) => lerp(from, to, clamp((x - a) / Math.max(0.001, b - a), 0, 1));
+  const strikeTime = (c, x, hit, activeEnd, end) => {
+    const strike = c.strike, len = aLen(c), recovery = c.recoveryStart ?? Math.min(len, strike + 0.25);
+    if (x <= hit) return phase(x, 0, hit, 0, strike);
+    if (x <= activeEnd) return phase(x, hit, activeEnd, strike, recovery);
+    return phase(x, activeEnd, end, recovery, len);
+  };
+  const ultimate = game && game.ult && game.ult.f === f ? game.ult : null;
+  if (ultimate) {
+    const u = ultimate.t;
+    if (u < 0.55) return pose(C.lyra_slash_a, strikeTime(C.lyra_slash_a, u, 0.40, 0.47, 0.55));
+    if (u < 1.65) {
+      // Alternate authored Mixamo cuts, with each blade contact on its damage beat.
+      const start = u < 1.0 ? 0.55 : u < 1.3 ? 1.0 : 1.3;
+      const hit = u < 1.0 ? 0.85 : u < 1.3 ? 1.15 : 1.45;
+      const end = u < 1.0 ? 1.0 : u < 1.3 ? 1.3 : 1.65;
+      const c = u < 1.0 || u >= 1.3 ? C.lyra_slash_b : C.lyra_slash_a;
+      return pose(c, strikeTime(c, u - start, hit - start, hit - start + 0.05, end - start));
+    }
+    return pose(C.lyra_finisher, strikeTime(C.lyra_finisher, u - 1.65, 0.25, 0.36, 0.70));
+  }
+  if (s === 'atk' && mv) {
+    const c = f.moveName === 'lowpunch' ? C.lyra_low : f.moveName === 'jab' ? C.lyra_slash_a
+      : f.moveName === 'cross' ? C.lyra_slash_b : f.moveName === 'upper' ? C.lyra_slash_c
+      : f.moveName === 'dashpunch' ? C.lyra_dash : null;
+    if (!c) return null; // kicks, sweeps and grabs keep their existing authored clips
+    const u = strikeTime(c, t, mv.a, mv.b, mv.dur);
+    return pose(c, u); // The low slash includes its own authored crouch and planted legs.
+  }
+  if (s === 'riposte') return pose(C.lyra_slash_b, strikeTime(C.lyra_slash_b, t, 0.20, 0.30, 0.55));
+  if (s === 'super') {
+    const c = C.lyra_dash;
+    const u = t < 0.20 ? phase(t, 0, 0.20, 0, c.windupEnd)
+      : t < 0.33 ? phase(t, 0.20, 0.33, c.windupEnd, c.strike)
+      : t < 0.46 ? phase(t, 0.33, 0.46, c.strike, c.recoveryStart)
+      : phase(t, 0.46, 0.82, c.recoveryStart, aLen(c));
+    return pose(c, u);
+  }
+  if (s === 'domain' || s === 'block') {
+    const guard = { c: C.lyra_block, u: Math.min(0.40, t * 3) };
+    return s === 'block' && f.crouchBlock ? { base: { c: C.crouch, u: 0 }, over: guard, mask: A_UPPER, fast: 1 } : { base: guard, fast: 1 };
+  }
+  if (s === 'idle' || s === 'walk') {
+    const walk = C.lyra_walk;
+    if (s === 'walk') f.walkU = (f.walkU || 0) + poseDT * f.vx * f.facing / Math.max(0.1, walk.groundSpeed * f.aSc);
+    if (s === 'walk' || (f.locoW || 0) > 0.001) return { base: { c: C.lyra_idle, u: (f.anim || 0) / 60 }, over: { c: walk, u: f.walkU || 0 }, mask: A_LEGS, overWeight: f.locoW || 0 };
+    return pose(C.lyra_idle, (f.anim || 0) / 60, 0);
+  }
+  if (s === 'jump' || s === 'crouch') return { base: { c: s === 'jump' ? C.jump : C.crouch, u: t }, over: { c: C.lyra_ready, u: 0 }, mask: A_UPPER };
+  if (s === 'hit') return pose(C.lyra_hit, Math.min(t * 2.2 + 0.04, aLen(C.lyra_hit) * 0.8));
+  if (s === 'win') return pose(C.lyra_ready, 0, 0);
+  return null;
+}
 function animPose(f) {
   if (!window.ANIM || !f.ab) return false;
   const A = animFor(f); if (!A) return false;
-  f.airRot = lerp(f.airRot || 0, (f.state === 'down' && f.air) ? -0.85 : 0, 0.22); f.tilt.rotation.x = f.airRot; f.tilt.position.set(0, -f.airRot * 0.35, 0);
+  f.airRot = lerp(f.airRot || 0, (f.state === 'down' && f.air) ? -0.85 : 0, poseBlend(0.22)); f.tilt.rotation.x = f.airRot; f.tilt.position.set(0, -f.airRot * 0.35, 0);
   const N = AB.length, rootInv = _aq3.copy(f.root.getWorldQuaternion(_aq1)).invert();
-  const k = 1 - Math.exp(-DT * (A.fast ? (f.state === 'atk' || f.state === 'hit' || f.state === 'roll' ? 58 : 30) : 14)), fb = aFrame(A.base.c, A.base.u), fo = A.over ? aFrame(A.over.c, A.over.u) : null;
-  for (let i = 0; i < N; i++) { const useO = fo && A.mask[i]; const src = useO ? A.over.c : A.base.c; aQuat(src, useO ? fo : fb, i, _aW[i]); if (A_FORE[i] && src === ANIM.clips.stance && !A.high) _aW[i].premultiply(A_GLOW); if (A.fn) A.fn(i, _aW[i]); f.aD[i].slerp(_aW[i], k); }
+  const k = f.aFresh ? 1 : 1 - Math.exp(-poseDT * (A.fast ? (f.state === 'atk' || f.state === 'hit' || f.state === 'roll' ? 58 : 30) : 14)), fb = aFrame(A.base.c, A.base.u), fo = A.over ? aFrame(A.over.c, A.over.u) : null;
+  f.aFresh = false;
+  for (let i = 0; i < N; i++) { const useO = fo && A.mask[i]; const src = useO ? A.over.c : A.base.c; aQuat(src, useO ? fo : fb, i, _aW[i]); if (useO && A.overWeight !== undefined) { aQuat(A.base.c, fb, i, _mq1); _aW[i].copy(_mq1.slerp(_aW[i], A.overWeight)); } if (A_FORE[i] && src === ANIM.clips.stance && !A.high) _aW[i].premultiply(A_GLOW); if (A.fn) A.fn(i, _aW[i]); f.aD[i].slerp(_aW[i], k); }
   const hc = (fo && A.mask === A_LEGS) ? A.over.c : A.base.c, hf = hc === A.base.c ? fb : fo, H = hc.h;
   _av.set(lerp(H[hf[0] * 3], H[hf[1] * 3], hf[2]), lerp(H[hf[0] * 3 + 1], H[hf[1] * 3 + 1], hf[2]), lerp(H[hf[0] * 3 + 2], H[hf[1] * 3 + 2], hf[2]));
-  if (hc !== A.base.c) _av.y = Math.min(_av.y, A.base.c.h[1]);          // walking keeps the stance's bent knees
+  if (hc !== A.base.c) { _av.y = Math.min(_av.y, A.base.c.h[1]); if (A.overWeight !== undefined) { const H0 = A.base.c.h; _uv.set(lerp(H0[fb[0] * 3], H0[fb[1] * 3], fb[2]), lerp(H0[fb[0] * 3 + 1], H0[fb[1] * 3 + 1], fb[2]), lerp(H0[fb[0] * 3 + 2], H0[fb[1] * 3 + 2], fb[2])); _av.lerp(_uv, 1 - A.overWeight); } }          // walking keeps the stance's bent knees
   if (A.bob) _av.y += Math.sin((f.anim || 0) / 60 * 4.4) * 0.012;
   if (A.lunge) _av.z += A.lunge; if (A.dy) _av.y += A.dy;
   f.aH.lerp(_av, k);
@@ -1185,18 +1317,18 @@ function applyPoseProc(f) {
   // crouched fighting stance: the body drops a little so the knees bend; lower when blocking; a light bounce when idle
   const drop = ko ? 0 : (s === 'crouch' || (s === 'block' && f.crouchBlock) || (mv && mv.low)) ? 0.32 : s === 'block' ? 0.13 : s === 'hit' ? 0.11 : (s === 'super' || win) ? 0.03 : (s === 'jump' || anim === 'flykick') ? 0.0 : 0.085;
   const bob = (s === 'idle' || s === 'walk') ? Math.abs(Math.sin(ph * 4.4)) * 0.022 : 0;
-  f.drop = lerp(f.drop || 0, drop - bob, 0.3);
+  f.drop = lerp(f.drop || 0, drop - bob, poseBlend(0.3));
   if (!ko) f.tilt.position.y = -f.drop;
   // lunge into attacks
   const lungeT = mv ? mv.lunge * env(t, mv.a * 0.8, mv.b, mv.dur) : s === 'hit' ? -0.12 * env(t, 0.03, 0.1, 0.3) : 0;
-  f.lunge = lerp(f.lunge || 0, lungeT, 0.5); f.tilt.position.z = ko ? 0 : f.lunge;
+  f.lunge = lerp(f.lunge || 0, lungeT, poseBlend(0.5)); f.tilt.position.z = ko ? 0 : f.lunge;
   f.root.updateMatrixWorld(true);
   const D = f.drop;
   // ---- legs: lead (left) foot forward, rear (right) foot back, knees bent
   if (!ko) {
     let lf = [0.14, D, 0.24], rf = [-0.14, D, -0.22], lk = [0.17, 0.52, 0.42], rk = [-0.15, 0.5, 0.06];
     if (s === 'walk') {
-      f.walkPh = (f.walkPh || 0) + 0.24 * (f.vx * f.facing >= 0 ? 1 : -1);
+      f.walkPh = (f.walkPh || 0) + 0.24 * (poseDT / DT) * (f.vx * f.facing >= 0 ? 1 : -1);
       const p = f.walkPh;
       lf = [0.14, D + Math.max(0, Math.sin(p)) * 0.08, 0.24 + Math.cos(p) * 0.1];
       rf = [-0.14, D + Math.max(0, -Math.sin(p)) * 0.08, -0.22 - Math.cos(p) * 0.1];
@@ -1291,21 +1423,69 @@ const RULES = {                                        // from the second round 
   tired: { name: 'LONG SPRINT',     sub: 'breath comes back at half speed' },
   crit:  { name: 'REGRADE ROUND',   sub: 'one hit in four is a critical' },
 };
-const HEAVY = ['kick2', 'dashpunch', 'flykick', 'upper', 'sweep'], SPD = { himanshu: 0.9, aman: 1, charan: 1.14, big_vegas: 0.95, ortiz: 0.82, ranveer: 1.02 };
+const HEAVY = ['kick2', 'dashpunch', 'flykick', 'upper', 'sweep'], SPD = { himanshu: 0.9, aman: 1, charan: 1.14, big_vegas: 0.95, ortiz: 0.82, ranveer: 1.02, lyra: 1.08 };
 const BANTER = {                                      // one line each before the first round, aimed at the one across the ring
   himanshu: { aman: L('Bhaiya, cosine baad mein. Pehle ship karo.', 'भैया, कोसाइन बाद में। पहले शिप करो।'), charan: L('Bhaiya, is baar galti mat karna.', 'भैया, इस बार गलती मत करना।'), ranveer: L('Bhaiya podcast baad mein, pehle ship karo.', 'भैया पॉडकास्ट बाद में, पहले शिप करो।') },
   aman: { himanshu: L('Yeh fight pichhli se 0.97 similar hai.', 'यह फ़ाइट पिछली से ज़ीरो पॉइंट नाइन सेवन सिमिलर है।'), charan: L('Tumhari galti bhi similar hai.', 'तुम्हारी गलती भी सिमिलर है।'), ranveer: L('Yeh question pichhle episode se 0.94 similar hai.', 'यह क्वेश्चन पिछले एपिसोड से ज़ीरो पॉइंट नाइन फ़ोर सिमिलर है।') },
   charan: { himanshu: L('Bhaiya se ladna? Of course.', 'भैया से लड़ना? ऑफ़ कोर्स।'), aman: L('Cosine check kar lo. Main jeetunga, of course.', 'कोसाइन चेक कर लो। मैं जीतूँगा, ऑफ़ कोर्स।'), ranveer: L('Yeti? Haan, kal chai pe mila tha, of course.', 'येति? हाँ, कल चाय पे मिला था, ऑफ़ कोर्स।') },
   ranveer: { himanshu: L('Bro, tumne kabhi real Yeti dekha hai?', 'ब्रो, तुमने कभी रियल येति देखा है?'), aman: L('Cosine chhodo, spiritual frequency check karo.', 'कोसाइन छोड़ो, स्पिरिचुअल फ़्रीक्वेंसी चेक करो।'), charan: L('Of course yeh episode viral jaayega, bro.', 'ऑफ़ कोर्स यह एपिसोड वायरल जाएगा, ब्रो।'), big_vegas: L('Casino dark secrets pe next podcast hai!', 'कसीनो डार्क सीक्रेट्स पे नेक्स्ट पॉडकास्ट है!'), ortiz: L('Lucha aura bilkul next-level hai, bro!', 'लूचा ऑरा बिल्कुल नेक्स्ट-लेवल है, ब्रो!') },
-  big_vegas: {}, ortiz: {},
+  big_vegas: { lyra: L('Even a ranger has to play the odds.', 'रेंजर को भी किस्मत आज़मानी पड़ती है।') },
+  ortiz: { lyra: L('Your next trail ends in this ring.', 'तुम्हारा अगला रास्ता इस रिंग में खत्म होता है।') },
+  lyra: {
+    himanshu: L('One clean shot. Then we ship.', 'एक सटीक वार। फिर शिप करेंगे।'),
+    aman: L('Check the angle. I already have.', 'कोण जाँच लो। मैंने जाँच लिया है।'),
+    charan: L('Careful. The next step is yours.', 'संभलकर। अगला कदम तुम्हारा है।'),
+    big_vegas: L('I aim. I do not gamble.', 'मैं निशाना लगाती हूँ। जुआ नहीं खेलती।'),
+    ortiz: L('Every giant has an opening.', 'हर दिग्गज की रक्षा में एक जगह खाली होती है।')
+  },
   same: L('Do do? Yeh toh duplicate hai.', 'दो दो? यह तो डुप्लिकेट है।') };
+BANTER.himanshu.lyra = L('Bhaiya, aim once. Ship once.', 'भैया, एक निशाना। एक बार शिप।');
+BANTER.aman.lyra = L('Your aim is suspiciously similar.', 'तुम्हारा निशाना कुछ ज़्यादा ही सिमिलर है।');
+BANTER.charan.lyra = L('I meant to dodge that. Of course.', 'मुझे उससे बचना था। ऑफ़ कोर्स।');
 for (const k in CHARS) { const ln = CHARS[k].lines; for (const n in ln) { if (Array.isArray(ln[n])) ln[n].forEach((l, i) => l.id = k + '/' + n + (i + 1)); else ln[n].id = k + '/' + n; } }   // every line has a name a recording can replace: himanshu/super, aman/taunt2 ...
 let game = null, diff = 'normal', sel = { p1: null, p2: null };
 const keys = {}, pressed = new Set();
+const portraitPhone = matchMedia('(pointer:coarse) and (orientation:portrait)');
+let resetStick = () => {};
+function releaseControls() {
+  Object.keys(keys).forEach(k => keys[k] = false); pressed.clear(); resetStick();
+  if (net && net.role === 'guest' && net.conn && net.conn.open) netSend({ t: 'in', i: {} });
+  document.querySelectorAll('#touch button.dn').forEach(b => b.classList.remove('dn'));
+}
+function refreshPause() {
+  const solo = !!game && !net;
+  if (game) {
+    game.orientationPaused = solo && portraitPhone.matches;
+    game.paused = solo && (!!game.manualPaused || game.orientationPaused || document.hidden);
+  }
+  $('pauseBtn').classList.toggle('hidden', !solo);
+  $('pausePanel').classList.toggle('hidden', !solo || !game.paused || portraitPhone.matches || document.hidden);
+  $('rotNote').textContent = game ? (net ? 'Online match stays live. Turn back to landscape to keep playing.' : 'Your solo fight is paused until you turn back.') : '';
+}
+function collapseFightTools() { $('topbtns').classList.remove('expanded'); $('fightToolsBtn').setAttribute('aria-expanded', 'false'); }
+$('fightToolsBtn').addEventListener('click', () => { const open = $('topbtns').classList.toggle('expanded'); $('fightToolsBtn').setAttribute('aria-expanded', String(open)); $('emoTray').classList.add('hidden'); });
+function setManualPause(paused) {
+  if (!game || net) return;
+  releaseControls(); collapseFightTools(); $('emoTray').classList.add('hidden'); game.manualPaused = !!paused; refreshPause();
+}
+portraitPhone.addEventListener('change', () => { releaseControls(); refreshPause(); });
+addEventListener('blur', () => {
+  releaseControls();
+  // Stay paused after returning from another app; resume is an explicit tap.
+  if (game && !net) setManualPause(true);
+});
+document.addEventListener('visibilitychange', () => {
+  releaseControls();
+  if (document.hidden && game && !net) game.manualPaused = true;
+  refreshPause();
+});
+$('pauseBtn').addEventListener('click', () => setManualPause(true));
+$('resumeBtn').addEventListener('click', () => setManualPause(false));
+$('pauseMenuBtn').addEventListener('click', () => { toMenu(); refreshPreview(); hubBack(); });
 addEventListener('keydown', e => {
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
   if (!e.repeat) pressed.add(e.code); keys[e.code] = true;
-  if (e.code === 'Escape' && game && !net) { game.paused = !game.paused; if (game.paused) { showCenter('PAUSED', '#ffffff'); centerTimer = 1e9; $('center').innerHTML = 'PAUSED<div style="font-size:24px;-webkit-text-stroke:0;text-shadow:none;color:#fff">Esc to resume · Q for the menu</div>'; } else { $('center').textContent = ''; centerTimer = 0; } }
+  if (e.code === 'Escape' && game && !net && !e.repeat) setManualPause(!game.manualPaused);
   if (e.code === 'KeyQ' && game && game.paused) toMenu();
   if (game && !e.repeat && /^Digit[1-8]$/.test(e.code) && !['INPUT', 'TEXTAREA'].includes((document.activeElement || {}).tagName)) myEmote(+e.code.slice(5) - 1);
   if (e.code === 'KeyN') setMute(!muted);
@@ -1316,7 +1496,8 @@ addEventListener('keyup', e => { keys[e.code] = false; });
   const st = $('stick'), kn = $('knob'); let id = null, wasUp = false;
   const set = (dx, dy) => { const m = Math.hypot(dx, dy), k = m > 46 ? 46 / m : 1; kn.style.transform = `translate(${dx * k}px,${dy * k}px)`; keys.ArrowLeft = dx < -11; keys.ArrowRight = dx > 11; keys.ArrowDown = dy > 26 && Math.abs(dx) < 46; keys.ArrowUp = dy < -18; window.__stick = [clamp(dx / 46, -1, 1), clamp(dy / 46, -1, 1)]; const up = dy < -30; if (up && !wasUp) pressed.add('ArrowUp'); wasUp = up; };
   let ox = 0, oy = 0; const mv = e => { if (e.pointerId !== id) return; e.preventDefault(); set(e.clientX - ox, e.clientY - oy); };
-  const end = e => { if (e.pointerId !== id) return; id = null; wasUp = false; kn.style.transform = ''; st.style.left = st.style.top = st.style.bottom = ''; keys.ArrowLeft = keys.ArrowRight = keys.ArrowDown = keys.ArrowUp = false; window.__stick = null; };
+  resetStick = () => { id = null; wasUp = false; kn.style.transform = ''; st.style.left = st.style.top = st.style.bottom = ''; keys.ArrowLeft = keys.ArrowRight = keys.ArrowDown = keys.ArrowUp = false; window.__stick = null; };
+  const end = e => { if (e.pointerId === id) resetStick(); };
   const zone = $('stickZone'), place = e => { ox = e.clientX; oy = e.clientY; st.style.left = clamp(e.clientX - 66, -40, innerWidth * 0.5 - 132) + 'px'; st.style.top = clamp(e.clientY - 66, 50, innerHeight - 96) + 'px'; st.style.bottom = 'auto'; };
   zone.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; try { zone.setPointerCapture(id); } catch (x) { } place(e); mv(e); }); zone.addEventListener('pointermove', mv); zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
   addEventListener('contextmenu', e => { if (COARSE) e.preventDefault(); });
@@ -1354,17 +1535,28 @@ const MOVES = {
   sweep:    { anim: 'sweep', cost: 12, special: true, low: true, knockdown: true, a: 0.12, b: 0.25, dur: 0.46, range: 1.38, dmg: 7, kb: 2.0, lunge: 0.08 },
   grab:     { anim: 'grab', cost: 13, special: true, grab: true, a: 0.08, b: 0.15, dur: 0.5, range: 0.95, dmg: 12, kb: 3.0, lunge: 0.15 },
 };
+// Sword normals trade slower close-range startup for reach and stronger confirmed hits.
+// Authored clips map their contact/recovery to these gameplay windows.
+const LYRA_MOVES = {
+ jab: {...MOVES.jab, hand:'R', a:.10,b:.20,dur:.36,range:1.48,dmg:6,lunge:.10},
+ cross: {...MOVES.cross,a:.12,b:.23,dur:.40,range:1.52,dmg:7,lunge:.12},
+ upper: {...MOVES.upper,a:.18,b:.31,dur:.56,range:1.45,dmg:11,lunge:.10},
+ lowpunch: {...MOVES.lowpunch,a:.10,b:.20,dur:.36,range:1.42,dmg:5},
+ dashpunch: {...MOVES.dashpunch,a:.15,b:.28,dur:.48,range:1.56,dmg:11,push:3.2},
+};
+function moveFor(f,name) { return f.key === 'lyra' && LYRA_MOVES[name] || MOVES[name]; }
 const NAMES = {
   himanshu: { jab: 'CHAI JAB', cross: 'BHAIYA CROSS', upper: 'REGRADE UPPERCUT', kick: 'SHIP-IT KICK', kick2: 'ONE-RUN ROUNDHOUSE', lowpunch: 'LOW CHAI', dashpunch: 'BHAIYA DASH', flykick: 'FLYING FIX', sweep: 'SPRINT SWEEP', grab: 'KIT THROW' },
   aman: { jab: 'VECTOR JAB', cross: 'DOT PRODUCT', upper: '0.97 UPPERCUT', kick: 'COSINE KICK', kick2: 'ANGLE ROUNDHOUSE', lowpunch: 'LOW VECTOR', dashpunch: 'EMBEDDING DASH', flykick: 'SIMILARITY DROP', sweep: 'REWRITE SWEEP', grab: 'TOO-SIMILAR THROW' },
   charan: { jab: 'OOPS JAB', cross: 'OF-COURSE CROSS', upper: 'GALTI UPPERCUT', kick: 'OF COURSE KICK', kick2: 'DOUBLE GALTI', lowpunch: 'LOW OOPS', dashpunch: 'SORRY DASH', flykick: 'OOPS FLYING KICK', sweep: 'SLIP SWEEP', grab: 'OF COURSE THROW' },
   big_vegas: { jab: 'CHIP JAB', cross: 'HIGH-ROLLER HOOK', upper: 'JACKPOT UPPERCUT', kick: 'LUCKY KICK', kick2: 'ROULETTE ROUNDHOUSE', lowpunch: 'LOW BET', dashpunch: 'RAISE', flykick: 'DOUBLE DOWN', sweep: 'HOUSE SWEEP', grab: 'CASH OUT' },
   ortiz: { jab: 'LUCHA JAB', cross: 'CLOTHESLINE', upper: 'POWERBOMB UPPERCUT', kick: 'DROPKICK', kick2: 'TOP-ROPE ROUNDHOUSE', lowpunch: 'LOW BLOW', dashpunch: 'SPEAR', flykick: 'FLYING CROSS-BODY', sweep: 'LEG SWEEP', grab: 'SUPLEX' },
+  lyra: { jab: 'QUICK SLASH', cross: 'CROSS CUT', upper: 'SKYWARD STRIKE', kick: 'TRAIL KICK', kick2: 'MOONLIT ROUNDHOUSE', lowpunch: 'LOW CUT', dashpunch: 'GALE LUNGE', flykick: 'HAWK DIVE', sweep: 'BRUSH SWEEP', grab: 'SNARE THROW' },
   ranveer: { jab: 'TRS MIC JAB', cross: 'BICEP CROSS', upper: 'YETI UPPERCUT', kick: 'SPIRITUAL KICK', kick2: 'KUNDALINI ROUNDHOUSE', lowpunch: 'LOW QUESTION', dashpunch: 'PODCAST DASH', flykick: 'ASTRAL DROP', sweep: 'MONK MODE SWEEP', grab: 'HOT SEAT SLAM' },
 };
 const CHAIN = { P: { P: 'cross', K: 'kick' }, PP: { P: 'upper', K: 'kick2' }, PK: { K: 'kick2' }, K: { K: 'kick2' } };   // P,P,P · P,P,K · P,K,K · K,K
 const RANVEER_PULSES = [0.20, 0.39, 0.58, 0.84];
-const SUPER_DUR = { himanshu: 0.95, aman: 1.25, charan: 1.1, big_vegas: 1.3, ortiz: 1.6, ranveer: 1.15 };
+const SUPER_DUR = { himanshu: 0.95, aman: 1.25, charan: 1.1, big_vegas: 1.3, ortiz: 1.6, ranveer: 1.15, lyra: 0.82 };
 
 // ---------------- audio: fight samples and browser-generated music
 let AC = null, musicOn = true, amb = null;
@@ -1395,7 +1587,7 @@ function stopRanveerVoice(slot) {
 }
 function syncRanveerVoiceSlot(slot, cue, buffer, elapsed, level) {
   const current = ranveerVoices[slot], loop = slot === 'laugh';
-  if (!cue || !buffer || elapsed < 0 || (!loop && (elapsed >= buffer.duration || cue.voicePlayed))) {
+  if (!cue || !buffer || !(elapsed >= 0) || (!loop && (elapsed >= buffer.duration || cue.voicePlayed))) {
     stopRanveerVoice(slot);
     return;
   }
@@ -1426,25 +1618,26 @@ function syncRanveerVoiceSlot(slot, cue, buffer, elapsed, level) {
   source.start(0, elapsed % buffer.duration);
 }
 function syncRanveerVoice(G) {
-  if (!G || G.paused || muted || G.phase !== 'fight' || AC?.state !== 'running') {
+  if (!G || G.paused || muted || AC?.state !== 'running') {
     stopRanveerVoice('question');
     stopRanveerVoice('laugh');
     return;
   }
   const { ult, dom, p1, p2 } = G;
   const caster = [p1, p2].find(f => f.key === 'ranveer' && f.state === 'super' && f.fired);
-  const question = caster && !ult && !G.clash && !G.clashHold ? caster : null;
+  const question = G.phase === 'fight' && caster && !ult && !G.clash && !G.clashHold ? caster : null;
   syncRanveerVoiceSlot('question', question?.fired, SMP.ranveerQuestion, question?.t, 0.95);
   const laugh = SMP.ranveerYetiLaugh;
   if (ult?.key === 'ranveer') return syncRanveerVoiceSlot('laugh', ult, laugh, ult.t - YETI_LAUGH_AT, ult.t < YETI_REVEAL_AT ? 0.9 : 0.55);
   if (ult || G.clash || G.clashHold) return stopRanveerVoice('laugh');
   if (dom?.key === 'ranveer') return syncRanveerVoiceSlot('laugh', dom, laugh, dom.t, question && question.t < 0.46 ? 0.24 : dom.t < 1.86 ? 0.83 : 0.55);
+  if (G.phase !== 'fight') return stopRanveerVoice('laugh');
   // After the question, keep laughing until all of the mic's waves have landed or faded.
   const tail = G.fx.find(effect => effect.ranveerCast);
   const cast = caster?.fired || tail?.ranveerCast;
   const elapsed = caster?.t ?? ((tail?.castT ?? 0) + (tail ? tail.max - tail.life : 0));
-  const laughAt = SMP.ranveerQuestion?.duration ?? 0.45;
-  syncRanveerVoiceSlot('laugh', cast, laugh, elapsed - laughAt, 0.6);
+  const offset = elapsed - (SMP.ranveerQuestion?.duration ?? 0.45);
+  syncRanveerVoiceSlot('laugh', cast, laugh, cast?.voicePlayed ? Math.max(0, offset) : offset, 0.6);
 }
 function beatTick() {                                   // a drum and bass line made on the spot: steady in the fight, faster when someone is nearly out
   if (!beatOn || muted || !game || game.paused) return; const a = audio(); if (!a || a.state !== 'running') return;
@@ -1506,6 +1699,12 @@ function ranveerCue(name) {
 function sfx(kind, amt = 6) {
   if (netGate(['sx', kind, amt])) return;
   if (muted) return; const a = audio(); if (!a) return; const t = a.currentTime; loadSamples(a);
+  if(kind==='blade'||kind==='bladeHit'){
+    const n=noise(a,kind==='blade'?.19:.12),f=a.createBiquadFilter(),g=a.createGain();
+    f.type='bandpass';f.Q.value=.7;f.frequency.setValueAtTime(kind==='blade'?900:2800,t);f.frequency.exponentialRampToValueAtTime(kind==='blade'?4200:900,t+.12);
+    g.gain.setValueAtTime(kind==='blade'?.16:.21,t);g.gain.exponentialRampToValueAtTime(.001,t+.19);n.connect(f);f.connect(g);g.connect(a.destination);n.start(t);
+    if(kind==='bladeHit') {playSample(a,'block',.20,1.65);playSample(a,amt>12?'heavy':'light',.48,.92);}return;
+  }
   if (kind === 'hit' && playSample(a, amt >= 16 ? 'big' : amt >= 9 ? 'heavy' : 'light', amt >= 16 ? 0.95 : amt >= 9 ? 0.8 : 0.6, amt >= 16 ? 0.9 : 1)) {
     if (amt >= 9) playSample(a, 'big', amt >= 16 ? 0.55 : 0.32, 0.62);       // a real punch, with a low thump under the heavier ones
     if (amt >= 9) { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(80, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.28); g.gain.setValueAtTime(Math.min(0.7, 0.3 + amt / 40), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.32); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.34); } return; }
@@ -1520,7 +1719,7 @@ function sfx(kind, amt = 6) {
     if (kind === 'hit') { const o = a.createOscillator(), og = a.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.16); og.gain.setValueAtTime(Math.min(0.9, 0.35 + amt / 25), t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(og); og.connect(a.destination); o.start(t); o.stop(t + 0.22); }
   } else if (kind === 'sonic') {
     const finalPulse = amt === 3;
-    const voiceMix = ranveerVoice ? 0.63 : 1;
+    const voiceMix = ranveerVoices.question ? 0.63 : 1;
     playSample(a, finalPulse ? 'studioBass' : 'studioPulse', (finalPulse ? 0.37 : 0.31) * voiceMix, finalPulse ? 1.2 : 1 + amt * 0.11);
     const duration = finalPulse ? 0.32 : 0.2;
     const pitch = finalPulse ? 137 : 230 + amt * 43;
@@ -1574,14 +1773,16 @@ function resetFighter(f, x, facing) {
 }
 function startFight() {
   showPowerMenu(false);
+  releaseControls(); collapseFightTools();
   if (game) { game.p1.dispose(); game.p2.dispose(); if (game.cameo) { game.cameo.dispose(); game.cameo = null; } clearFX(); }
   game = { p1: new Fighter(sel.p1, -1.8, 1, false), p2: new Fighter(sel.p2, 1.8, -1, true), phase: 'intro', t: 0, time: 90, clock: 0, shake: 0, fx: [], banner: null, round: 1, wins: [0, 0], roundLabel: 'ROUND 1' };
   game.p1.tag = net ? (net.role === 'host' ? 'YOU' : 'FRIEND') : 'YOU'; game.p2.tag = net ? (net.role === 'host' ? 'FRIEND' : 'YOU') : 'CPU';
+  $('tP').textContent = (net && net.role === 'guest' ? game.p2 : game.p1).key === 'lyra' ? 'SLASH' : 'PUNCH';
   if (hubGo) { Object.assign(game, hubGo); if (hubGo.boss) bossify(game.p2); if (hubGo.practice) game.p2.tag = 'DUMMY'; if (hubGo.bar) game.p1.meter = 100; if (hubGo.boss) setTimeout(() => { if (game && game.boss) setStage(1); }, 0); $('tips').classList.toggle('hidden', !hubGo.practice); hubGo = null; } else $('tips').classList.add('hidden');
   game.watch = watch && !net; if (game.watch) { game.p1.cpu = true; game.p1.tag = 'YOUR PICK'; } { const st = betStake(); game.bet = st > 0 ? { stake: st, odds: betOdds() } : null; }
   setStage(0);
   ['menu', 'end'].forEach(id => $(id).classList.add('hidden'));
-  ['hud', 'topbtns'].forEach(id => $(id).classList.remove('hidden'));
+  ['hud', 'topbtns'].forEach(id => $(id).classList.remove('hidden')); refreshPause();
   [game.p1, game.p2].forEach((f, i) => { $('pf' + i).src = window.FACE_PORTRAIT[f.key]; });
   audio(); if (AC) { loadSamples(AC); if (AC.state === 'suspended') AC.resume(); } setMusic(beatOn);
   say(game.p1, game.p1.c.lines.start);
@@ -1596,7 +1797,7 @@ function newRound() {
 function toMenu() {
   showPowerMenu(false);
   if (game) { game.p1.dispose(); game.p2.dispose(); if (game.cameo) { game.cameo.dispose(); game.cameo = null; } clearFX(); }
-  game = null; setStage(0); setMusic(false); if (window.speechSynthesis) speechSynthesis.cancel();
+  game = null; showPowerMenu(false); $('tP').textContent = 'PUNCH'; releaseControls(); collapseFightTools(); refreshPause(); setStage(0); setMusic(false); if (window.speechSynthesis) speechSynthesis.cancel();
   ['end', 'hud', 'topbtns', 'tips', 'showcaseTag'].forEach(id => $(id).classList.add('hidden')); $('menu').classList.remove('hidden');
   $('center').textContent = ''; centerTimer = 0; document.querySelectorAll('.bubble,.emote').forEach(b => b.remove()); $('emoTray').classList.add('hidden');
 }
@@ -1606,7 +1807,7 @@ function physics(f) {
   f.x = clamp(f.x + f.vx * DT, -ARENA_X, ARENA_X);
 }
 function startMove(f, name) {
-  const mv = MOVES[name];
+  const mv = moveFor(f, name);
   f.buf = null;
   if ((f.stam ?? 100) < mv.cost) {
     if (!(f.breathCue > 0)) { floatText(f, 'CATCH BREATH', '#dce3f2', 18); f.breathCue = 0.8; }
@@ -1619,7 +1820,7 @@ function startMove(f, name) {
   if (f.key === 'charan' && HEAVY.includes(name) && !(net && net.role === 'guest') && Math.random() < 0.1) { f.hitDone = true; floatText(f, 'OOPS', '#ff5a5f', 20); }
   if (f.key === 'big_vegas' && !(net && net.role === 'guest') && Math.random() < 0.1) { f.hitDone = true; floatText(f, 'BUST', '#ff5a5f', 20); }      // Big Vegas: one move in ten busts and hits nothing      // of course: one in ten of his big moves goes wrong and hits nothing
   if (mv.vy) f.vy = mv.vy; if (mv.vx0) f.vx = f.facing * mv.vx0;
-  sfx('whoosh');
+  if (f.key !== 'lyra' || !LYRA_MOVES[name]) sfx('whoosh');
   return true;
 }
 function rollEvades(f) {
@@ -1652,7 +1853,7 @@ function update(f, o, inp) {
   f.hpShow = lerp(f.hpShow, f.hp, 0.06);
   const grounded = f.y <= 0;
   if (inp.domain && game.dom && game.dom.o === f && game.dom.t < 0.97 && f.meter >= 100 && !f.domUsed && !game.clash) { startClash(game, f); return; }   // held, but with a domain of his own ready: answer it
-  if (f.state === 'domain' || f.state === 'domheld') return;
+  if (f.state === 'domain' || f.state === 'domheld' || f.state === 'riposte') return;
   if (f.state === 'ko' || f.state === 'win') { f.vx *= 0.9; physics(f); return; }
   if (f.state === 'down' && f.air) {
     const pvy = f.vy, py = f.y; physics(f);
@@ -1677,6 +1878,10 @@ function update(f, o, inp) {
   if (f.state === 'hit') { f.vx *= 0.88; if ((f.stun -= DT) <= 0) { f.state = 'idle'; f.t = 0; f.chain = ''; } }
   else if (f.state === 'atk') {
     const mv = f.move;
+    // A longer windup still gets the same hit-confirm buffer.
+    if (f.buf && (inp.punch || inp.kick) && !mv.special && CHAIN[f.chain]?.[f.buf.k]) {
+      f.buf.t = Math.max(f.buf.t, mv.b - f.t + 2 * DT);
+    }
     const next = f.attackLanded && f.buf && f.t >= mv.b && !mv.special && CHAIN[f.chain]?.[f.buf.k];
     if (next) {
       const chain = f.chain + f.buf.k;
@@ -1745,6 +1950,7 @@ function hit(att, def, dmg, kb, opts = {}) {
   const jug = def.state === 'down' && def.air && (def.juggle || 0) < 2 && !opts.super && !opts.grab;
   if (!game || def.state === 'ko' || (def.state === 'down' && !jug) || game.phase === 'ko') return;
   if (net && net.role === 'guest') return;   // the host decides every hit
+  if (lyraParry(att, def, opts)) return;
   if (def.invT > 0) return;                  // just got back up: untouchable for a moment
   if (!opts.grab && rollEvades(def)) {
     floatText(def, 'DODGE', '#aeefff', 22);
@@ -1812,11 +2018,12 @@ function hit(att, def, dmg, kb, opts = {}) {
     else if (def.key === 'ortiz' && def.state === 'atk' && !heavy) { def.vx = -toAtt * 0.5; }      // Ortiz: light hits do not stop his own move
     else if (def.state !== 'super') { def.state = 'hit'; def.t = 0; def.stun = guardBreak ? 0.48 : heavy ? 0.36 : 0.26; def.vx = -toAtt * kb * (heavy ? 1.5 : 1); if (heavy) skid(def); }
     def.flash = 0.12; const cp = contactPoint(att, def, hp, toAtt, opts); def.hitHi = cp.y > 1.12 ? 1 : 0; def.hitTw = Math.random() < 0.5 ? 1 : -1;
-    hitSpark(cp.x, cp.y, -toAtt, opts.launch ? 1 : crit ? 2 : heavy ? 1 : 0, pop ? 1 : 0);
+    const blade=att.key==='lyra'&&!opts.grab&&(opts.super||!!LYRA_MOVES[att.moveName]);
+    hitSpark(cp.x, cp.y, -toAtt, blade ? 5 : opts.launch ? 1 : crit ? 2 : heavy ? 1 : 0, pop ? 1 : 0);
     if (crit) speedLines();
     game.shake = Math.max(game.shake, crit ? 0.42 : dmg >= 20 ? 0.35 : heavy ? 0.16 : 0.08); game.hitstop = crit ? 0.22 : dmg >= 20 ? 0.15 : heavy ? 0.12 : 0.075; if (dmg >= 20 || crit) flash(crit ? 0.12 : 0.18);
     { const mk = game.rule === 'bar' ? 2 : 1; att.meter = Math.min(100, att.meter + dmg * 1.7 * mk); def.meter = Math.min(100, def.meter + dmg * 0.8 * mk); }
-    sfx('hit', dmg);
+    sfx(blade?'bladeHit':'hit', dmg);
     att.hits = (att.lastHitT !== undefined && game.t - att.lastHitT < 0.9) ? (att.hits || 0) + 1 : 1; att.lastHitT = game.t;
     if (att.key === 'ranveer' && !opts.super && att.hits > 0 && (att.hits % 4) === 0) { dmg += 4; att.meter = Math.min(100, att.meter + 8); fxRing(def.x, 1.15, 0.2, '#f59e0b', 0.25, 0.28, 8, 'x'); floatText(def, 'DEEP QUESTION!', '#ffb830', 22); sfx('studioWarning'); }
     if (att.hits >= 4 && att.hits % 2 === 0) floatText(def, att.hits + ' HITS', '#ffffff', 20);
@@ -1995,6 +2202,9 @@ function finisher(att, def) {                       // the blow that ends the ma
     });
     later(320, () => { ring('#ffb830', 0.05); ring('#68e8ff', 0.06); bolt(x - 0.3, 0.1, '#ffb830'); bolt(x + 0.3, 0.1, '#ffffff'); impactFrame(45); ranveerCue('micBassHit'); game.shake = 0.45; });
     later(620, () => { fxPillar(x, 0, '#ffb830', 0.36, 11, 0.35, 0.65, 1.7); ring('#ffffff', 0.07); word('EPISODE OVER.', '#ffb830', '#120802', 1.85, -0.06); flash(0.35); impactFrame(65); game.shake = 0.55; game.zoomK = 1; ranveerCue('studioCut'); });
+  } else if (att.key === 'lyra') {
+    [80, 230, 380].forEach((ms, i) => later(ms, () => { fxRing(x, 1.1, 0.2, i % 2 ? '#f2fff8' : '#69e6ae', 0.3, 0.3, 5, 'z'); sfx('whoosh'); }));
+    later(600, () => { word('STORM CLEARED', '#d8ffec', '#103b2c', 1.9, -0.05); ring('#69e6ae', 0.05); game.shake = 0.25; sfx('bell'); });
   } else {                                          // the hands clasp shut
     later(120, () => { PFX(glowSprite('#8f6bff', 3), V(x, 1.3, -0.2), Z, 0.4, { grow: 1.5 }); sfx('domain'); });
     later(430, () => { if (window.HANDS_PALM) [-1, 1].forEach(sd => { const m = new THREE.Mesh(window.HANDS_PALM, new THREE.MeshBasicMaterial({ color: '#c9b6ff', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })); m.scale.setScalar(1.3); m.rotation.set(0, sd > 0 ? Math.PI : 0, sd * Math.PI / 2); PFX(m, V(x + sd * 3.2, 1.25, 0.2), V(-sd * 13, 0, 0), 0.2, {}); }); });
@@ -2002,7 +2212,7 @@ function finisher(att, def) {                       // the blow that ends the ma
   }
 }
 // ---- ultimates: one per fighter, once a match, on a full bar. "Eightfold Cosine" is Aman's own idea and design (his branch); it is tightened here, and the other two are built in its shape.
-const ULT = { himanshu: { name: 'BHAIYA STAMPEDE', col: '#ff2424' }, aman: { name: 'EIGHTFOLD COSINE', col: '#7dffb0' }, charan: { name: 'GALTI CASCADE', col: '#ffcf4a' }, big_vegas: { name: 'JACKPOT', col: '#ffd25a' }, ortiz: { name: 'TAG TEAM', col: '#a07dff' }, ranveer: { name: 'PODCAST WITH THE YETI', col: '#ffb830' } };
+const ULT = { himanshu: { name: 'BHAIYA STAMPEDE', col: '#6fb0ff' }, aman: { name: 'EIGHTFOLD COSINE', col: '#7dffb0' }, charan: { name: 'GALTI CASCADE', col: '#ffcf4a' }, big_vegas: { name: 'JACKPOT', col: '#ffd25a' }, ortiz: { name: 'TAG TEAM', col: '#a07dff' }, lyra: { name: 'SKYFALL', col: '#69e6ae' }, ranveer: { name: 'PODCAST WITH THE YETI', col: '#ffb830' } };
 // Keep the same cue times for both players, including when one browser is muted.
 const YETI_LAUGH_AT = 0.16, YETI_REVEAL_AT = 2.17;
 function ghost(f) {                                     // a real, solid copy of a fighter, frozen in the pose he holds at that moment
@@ -2018,17 +2228,16 @@ function amanShatter(x, y, dir) {                       // Aman's: the one knock
 function startUlt(f, o) {
   const G = game; if (!G || G.ult || G.dom || G.clash || G.phase !== 'fight') return; const idx = f === G.p1 ? 0 : 1;
   if (netGate(['ul', idx])) return;
-  if (!(net && net.role === 'guest')) { (G.ultUsed = G.ultUsed || [0, 0])[idx] = 1; f.meter = 0; o.x = clamp(o.x, -1.8, 1.8); f.x = clamp(o.x - 2.4 * (Math.sign(o.x - f.x) || f.facing), -ARENA_X, ARENA_X); f.facing = Math.sign(o.x - f.x) || 1; o.facing = -f.facing; [f, o].forEach(q => Object.assign(q, { t: 0, vx: 0, vy: 0, y: 0, air: 0, buf: null, chain: '' })); f.state = 'domain'; o.state = 'domheld'; }
-  G.ult = { f, o, t: 0, key: f.key, fired: {}, ghosts: [], x0: f.x }; const U = ULT[f.key];
-  { const c = $('cut'); c.classList.add('hidden'); void c.offsetWidth; c.style.setProperty('--cc', U.col); $('cutImg').src = window.FACE_PORTRAIT[f.key]; $('cutName').textContent = U.name; $('cutSub').textContent = 'ULTIMATE'; c.classList.remove('hidden'); fitCut(); setTimeout(() => c.classList.add('hidden'), 1100); }
-  { const dk = $('dark'); dk.style.transition = 'opacity .25s'; dk.style.background = '#000'; dk.style.opacity = 0.5; } G.fin = { x: o.x, t: 99 };
-  if (f.key !== 'ranveer') { sfx('domain'); say(f, f.c.lines.super); }
+  if (!(net && net.role === 'guest')) { (G.ultUsed = G.ultUsed || [0, 0])[idx] = 1; f.meter = 0; if (f.key !== 'lyra') { o.x = clamp(o.x, -1.8, 1.8); f.x = clamp(o.x - 2.4 * (Math.sign(o.x - f.x) || f.facing), -ARENA_X, ARENA_X); } f.facing = Math.sign(o.x - f.x) || 1; o.facing = -f.facing; [f, o].forEach(q => Object.assign(q, { t: 0, vx: 0, vy: 0, y: 0, air: 0, buf: null, chain: '' })); f.state = 'domain'; o.state = 'domheld'; }
+  G.ult = { f, o, t: 0, key: f.key, fired: {}, ghosts: [], x0: f.x, ox0: o.x }; const U = ULT[f.key];
+  { const c = $('cut'); c.classList.add('hidden'); void c.offsetWidth; c.style.setProperty('--cc', U.col); $('cutImg').src = window.FACE_PORTRAIT[f.key]; $('cutName').textContent = U.name; $('cutSub').textContent = 'ULTIMATE'; c.classList.remove('hidden'); fitCut(); setTimeout(() => c.classList.add('hidden'), f.key === 'lyra' ? 320 : 1100); }
+  { const dk = $('dark'); dk.style.transition = 'opacity .25s'; dk.style.background = '#000'; dk.style.opacity = f.key === 'lyra' ? 0.16 : 0.5; } G.fin = { x: f.key === 'lyra' ? (f.x + o.x) / 2 : o.x, t: 99 }; sfx('domain'); say(f, f.key === 'lyra' ? L('Skyfall!', 'Skyfall!') : f.c.lines.super);
 }
 function ultVisFree(u) { u.ghosts.forEach(ghostFree); u.ghosts = []; const vz = u.vis; if (!vz || vz.freed) return; vz.freed = 1; vz.cl.forEach(c => { if (!c) return; scene.remove(c.orb, c.beam); c.orb.material.dispose(); }); scene.remove(vz.ring, vz.core); vz.ring.material.dispose(); vz.core.material.dispose(); if (vz.seal) { scene.remove(vz.seal); vz.seal.material.dispose(); } if (vz.fuga) { scene.remove(vz.fuga); vz.fuga.material.dispose(); } if (vz.arrow) { scene.remove(vz.arrow); vz.arrow.traverse(q => { if (q.material) q.material.dispose(); }); } if (vz.yeti) trash(vz.yeti); if (vz.bm) vz.bm.dispose(); }
 function ultEnd(G) {
   const u = G.ult; if (!u) return; G.ult = null; ultVisFree(u); if (!G.dom) $('dark').style.opacity = 0; if (G.fin) G.fin.t = 0;
   if (ranveerVoices.laugh?.cue === u) stopRanveerVoice('laugh');
-  if (!(net && net.role === 'guest')) { if (u.f.state === 'domain') { u.f.state = 'idle'; u.f.t = 0; } if (u.o.state === 'domheld') { u.o.state = 'idle'; u.o.t = 0; u.o.y = 0; } }
+  if (!(net && net.role === 'guest')) { if (u.f.state === 'domain') { u.f.state = 'idle'; u.f.t = 0; if (u.key === 'lyra') { u.f.y = 0; u.f.vx = 0; u.f.vy = 0; } } if (u.o.state === 'domheld') { u.o.state = 'idle'; u.o.t = 0; u.o.y = 0; } }
 }
 function ultJack(win) {                                    // the host decides JACKPOT or BUST; the guest is told
   if (netGate(['jp', win ? 1 : 0])) return; if (game && game.ult) game.ult.jack = !!win;
@@ -2093,7 +2302,32 @@ function ultStep(G) {
     else { sfx('thud'); sfx('bell'); }
     { const s2 = textSprite(word, { size: 70, bg: null, fg, stroke: st }, 0.5); s2.renderOrder = 40; s2.material.depthTest = false; PFX(s2, V(o.x, 2.3, 0.9), V(0, 0.2, 0), 0.9, {}); }
     if (host) { o.state = 'idle'; o.t = 0; hit(f, o, 20, 5, { super: true, launch: true }); if (u.key === 'aman' && o.state === 'ko') amanShatter(o.x, o.y, dir); } u.done = t + 0.7; };
-  if (u.key === 'aman') {                               // Aman's design: eight of him fly in and close a ring; each charges an orb; then all eight fire together and hold the beams on the target
+  if (u.key === 'lyra') {                              // one launch, three airborne cuts, then a grounded finish: 36 base damage
+    const side = Math.sign(u.ox0 - u.x0) || f.facing, approach = smooth(clamp((t - 0.22) / 0.18, 0, 1));
+    if (host && t < 1.90) {
+      f.x = lerp(u.x0, clamp(u.ox0 - side * 0.85, -ARENA_X, ARENA_X), approach); o.x = u.ox0;
+      const lift = 1.7 * Math.sin(Math.PI * clamp((t - 0.40) / 1.50, 0, 1));
+      o.y = lift; f.y = Math.max(0, lift - 0.12); f.vx = f.vy = o.vx = o.vy = 0;
+    }
+    if (G.fin) G.fin.x = (f.x + o.x) / 2;
+    if (at('launch', 0.40)) { tick(8, o.y + 1.1); sfx('blade'); sfx('bladeHit'); }
+    [0.85, 1.15, 1.45].forEach((time, i) => {
+      if (!at('airCut' + i, time)) return;
+      tick(4, o.y + 1.0); sfx('blade'); sfx('bladeHit');
+      const cut = windBlade(i % 2 ? '#e4fff2' : col); cut.scale.setScalar(0.75); cut.rotation.z = (i % 2 ? -1 : 1) * 0.65;
+      PFX(cut, V(o.x - side * 0.25, o.y + 1.0, 0.3), V(side * 1.5, 0, 0), 0.16, { fade: true });
+    });
+    if (at('finish', 1.90)) {
+      if (host) {
+        f.y = 0; f.vx = f.vy = 0; o.y = 0; o.state = 'idle'; o.t = 0; o.invT = 0;
+        hit(f, o, 16, 2, { super: true, knockdown: true, name: 'SKYFALL' });
+        if (o.state !== 'ko') { o.state = 'down'; o.y = 0; o.vy = 0; o.vx = 0; o.air = 0; o.t = 0; }
+        G.hitstop = 0;
+      }
+      dustPuff(o.x, 0.08, 0.1, side * 1.4, 0.35, 0.25, 0.45); sfx('thud'); G.shake = Math.max(G.shake, 0.23);
+      u.done = 2.35;
+    }
+  } else if (u.key === 'aman') {                               // Aman's design: eight of him fly in and close a ring; each charges an orb; then all eight fire together and hold the beams on the target
     const N = PHONE ? 4 : 8, TA = 0.35, TC = TA + N * 0.15 + 1.0, TF = TC + 0.9, TI = TF + 1.0, charge = clamp((t - TC) / (TF - TC), 0, 1), firing = t >= TF && t < TI, tgt = V(o.x, 1.2, 0);
     if (!u.vis) { const ring = new THREE.Mesh(sharedGeo('ring', () => new THREE.RingGeometry(0.8, 1, PHONE ? 28 : 48)), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.scale.setScalar(2.05); ring.position.set(o.x, 0.035, 0); ring.renderOrder = 3;
       const core = glowSprite('#ffffff', 1); core.visible = false; scene.add(ring, core); u.vis = { ring, core, bm: new THREE.MeshBasicMaterial({ color: '#b7ffdd', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), cl: [] }; }
@@ -2304,9 +2538,8 @@ function ultStep(G) {
   if (u.done && t > u.done) ultEnd(G); else if (t > 8) ultEnd(G);
 }
 function startSuper(f) {
-  f.meter = 0; f.state = 'super'; f.t = 0; f.vx = 0; f.fired = {};
-  sfx(f.key === 'ranveer' ? 'micPower' : 'super');
-  say(f, f.c.lines.super); showCenter(f.c.superName, f.c.ui); game.shake = 0.12; game.hitstop = 0.3;
+  f.meter = 0; f.state = 'super'; f.t = 0; f.vx = 0; f.fired = {}; f.galeTravel = 0; sfx(f.key === 'ranveer' ? 'micPower' : 'super');
+  say(f, f.c.lines.super); if (f.key === 'lyra') floatText(f, f.c.superName, f.c.ui, 22); else showCenter(f.c.superName, f.c.ui); game.shake = 0.12; game.hitstop = f.key === 'lyra' ? 0 : 0.3;
 }
 function once(f, tag, at) { if (f.t >= at && !f.fired[tag]) { f.fired[tag] = true; return true; } return false; }
 // ---- small building blocks for the big moves
@@ -2389,16 +2622,35 @@ function ranveerSoundwave(fighter, direction, heavy, color) {
   };
   animate(0);
   game.fx.push({
-    type: 'proj', ranveerCast: fighter.fired, castT: fighter.t, obj: wave, owner: fighter, life, vx: direction * (heavy ? 14 : 11),
+    type: 'proj', ranveerCast: fighter.fired, castT: fighter.t, obj: wave, owner: fighter, life, max: life, vx: direction * (heavy ? 14 : 11),
     dmg: heavy ? 9 : 5, kb: heavy ? 4.4 : 1.15, rad: heavy ? 0.62 : 0.45,
     verticalRadius: heavy ? 0.66 : 0.5, knockdown: heavy,
     onStep: effect => animate(life - effect.life),
     onDamage: opponent => ranveerWaveImpact(opponent.x, opponent.y, direction, heavy)
   });
 }
+function windBlade(col) {                             // one shared crescent mesh; materials belong to the effect lifecycle
+  const m = new THREE.Mesh(sharedGeo('lyra-wind', () => new THREE.RingGeometry(0.48, 0.62, PHONE ? 18 : 28, 1, -1.2, 2.4)), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.92, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+  m.userData.own = true; m.renderOrder = 14; return m;
+}
 function superStep(f, o) {
   const dir = f.facing, col = f.c.ui, V = (a, b, c) => new THREE.Vector3(a, b, c);
-  if (f.key === 'himanshu') {                           // five Dismantle Slash Waves: curved 3D GLSL blades slicing across the stage; the 5th is a massive World-Cut
+  if (f.key === 'lyra') {
+    const host = !(net && net.role === 'guest');
+    if (once(f, 'dash', 0.20)) {
+      f.galeTravel = 0;
+      fxStreak(f.x - dir * 0.35, 0.3, 0.15, col, 0, 0.7, 0.035, -dir * 2, 0, 0.22); sfx('blade');
+    }
+    if (host && f.t >= 0.20 && f.t <= 0.46 && !f.fired.contact) {
+      const gap = (o.x - f.x) * dir, travel = Math.max(0, Math.min(12 * DT, 2.8 - (f.galeTravel || 0), gap - 0.7));
+      const previous = f.x; f.x = clamp(f.x + dir * travel, -ARENA_X, ARENA_X); f.galeTravel = (f.galeTravel || 0) + Math.abs(f.x - previous);
+      const reach = (o.x - f.x) * dir;
+      if (f.t >= 0.33 && reach > 0 && reach <= 1.2 && Math.abs(o.y - f.y) < 1.0) {
+        f.fired.contact = true;
+        hit(f, o, 24, 2.2, { super: true, name: 'GALE STEP' });
+      }
+    }
+  } else if (f.key === 'himanshu') {                           // five shouts, each a wall of sound that tears down the stage; the fifth is the big one
     const crim = '#ff1822', angles = [-0.42, 0.36, -0.3, 0.46, -0.62];
     for (let i = 0; i < 5; i++) if (once(f, 'b' + i, 0.15 + i * 0.15)) {
       const big = i === 4, mp = (f.faceA && f.faceA.mouth) ? f.faceA.mouth.getWorldPosition(new THREE.Vector3()) : V(f.x + dir * 0.3, 1.55, 0.2), y = big ? 1.28 : mp.y;
@@ -2530,8 +2782,11 @@ function contactPoint(att, def, hp, toAtt, opts) {       // where the fist or th
   let y = hp.y + 0.1;
   if (att.state === 'atk' && att.move && !opts.super && att.bones) {
     const an = att.move.anim, b = mxLimb(att) || (an === 'kick' || an === 'flykick' || an === 'sweep') ? (mxLimb(att) || att.bones.RightFoot) : (att.gloves ? att.gloves[att.move.hand === 'L' ? 0 : 1] : att.bones[att.move.hand === 'L' ? 'LeftHand' : 'RightHand']);
-    if (b) { b.getWorldPosition(_cp); y = clamp(_cp.y, def.y + 0.25, def.y + 1.72); }
+    const sword = att.swordTip && ['jab', 'cross', 'upper', 'dashpunch', 'lowpunch'].includes(att.moveName);
+    if (sword || b) { (sword ? att.swordTip : b).getWorldPosition(_cp); y = clamp(_cp.y, def.y + 0.25, def.y + 1.72); }
     if (att.moveName === 'upper') y = def.y + 1.6;
+    // Combat resolves before the next render: a stale raised blade must not put a low-cut spark on the chest.
+    if (sword && att.move.low) y = Math.min(y, def.y + 0.65);
   }
   return { x: def.x + toAtt * 0.2, y };
 }
@@ -2550,6 +2805,14 @@ function streakTex() {                                  // one thrown spark: bri
 const HITCOL = [['#ffd27a', '#ff8a1f'], ['#fff0a8', '#ff7a18'], ['#ff8f8f', '#ff1f33'], ['#bfe6ff', '#3aa8ff'], ['#f2fdff', '#5fd0ff']];
 function hitSpark(x, y, dir, lvl, up) {                  // dir: the way the blow travels (+1 right, -1 left); level 3 = a blocked hit
   if (netGate(['hs', x, y, dir, lvl, up])) return;
+  if(lvl===5){
+    const p=new THREE.Vector3(x,y,.55),z=new THREE.Vector3();
+    PFX(glowSprite('#effff5',.48),p,z,.085,{grow:2});
+    const slash=fxSprite('slash','#d7ffe9',.72,{rot:up?1.1:-.6*dir,op:.85});if(slash)PFX(slash,p,z,.14,{grow:1.4});
+    for(let i=0;i<(PHONE?7:11);i++){const a=(dir>0?0:Math.PI)+(Math.random()-.5)*2.6,sp=3+Math.random()*6;fxStreak(x,y,.56,i%3?'#e4fff0':'#ffdba0',a,.16+sp*.025,.018,Math.cos(a)*sp,Math.sin(a)*sp,.12+Math.random()*.10);}
+    hitLight.position.set(x,y,.8);hitLight.color.set('#b5ffda');hitLight.intensity=7;
+    game.zoomK=Math.max(game.zoomK||0,.25);game.punchX=dir*.045;return;
+  }
   const [c1, c2] = HITCOL[lvl], blk = lvl === 3, par = lvl === 4; if (blk) lvl = 0; if (par) lvl = 1;
   const sz = lvl === 2 ? 1.3 : lvl ? 0.95 : 0.62, P = new THREE.Vector3(x, y, 0.55), Z = new THREE.Vector3();
   const spr = (map, col, rot) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, rotation: rot })); m.renderOrder = 30; return m; };
@@ -2670,7 +2933,9 @@ function stepFX(vis) {
         : e.obj.position.x;
       const crouched = opp.state === 'crouch' || (opp.state === 'block' && opp.crouchBlock);
       const chestY = opp.y + (crouched ? 0.78 : 1.07);
-      const overlapsY = !e.verticalRadius || Math.abs(e.obj.position.y - chestY) < e.verticalRadius;
+      const overlapsY = e.verticalRadius
+        ? Math.abs(e.obj.position.y - chestY) < e.verticalRadius
+        : e.owner.key !== 'lyra' || (e.obj.position.y > opp.y + 0.2 && e.obj.position.y < opp.y + 1.9);
       if (opp.state !== 'ko' && overlapsY && Math.abs(hitX - opp.x) < (e.rad || 0.4)) {
         if (e.onHit) e.onHit(e, opp);
         const previousHp = opp.hp;
@@ -2861,7 +3126,7 @@ function step() {
 function addRim(m) {                                    // light catching the edge of the body
   if (!m || m.userData.rim || !m.isMeshStandardMaterial) return; m.userData.rim = 1;
   const softFace = !!m.userData.softFace;
-  const accent = softFace ? '0.055' : PHONE ? '0.26' : LOOK ? '0.2' : '0.13';
+  const accent = softFace ? '0.055' : PHONE ? '0.21' : LOOK ? '0.17' : '0.13';
   const fill = softFace ? 'totalEmissiveRadiance += 0.16 * diffuseColor.rgb;' : '';
   const portraitBlend = !!m.userData.portraitBlend;
   m.onBeforeCompile = sh => {
@@ -2876,7 +3141,7 @@ function addRim(m) {                                    // light catching the ed
     }
     sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { float rimK = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 3.6);
-        totalEmissiveRadiance += vec3(0.42, 0.62, 1.0) * rimK * ${accent};
+        totalEmissiveRadiance += vec3(0.64, 0.73, 0.88) * rimK * ${accent};
         ${fill} }`);
   };
   m.customProgramCacheKey = () => 'rim:' + accent + ':' + portraitBlend;
@@ -2884,46 +3149,53 @@ function addRim(m) {                                    // light catching the ed
 }
 const rollAxis = new THREE.Vector3(), rollPivot = new THREE.Vector3();
 function syncFighter(f) {
-  if (f.wasRolling) { f.tilt.rotation.set(0, 0, 0); f.tilt.position.set(0, 0, 0); }
-  f.wasRolling = f.state === 'roll';
-  if (!f.rimDone && f.mats) { f.rimDone = 1; f.mats.forEach(addRim); }
-  if (!renderer.shadowMap.enabled) { if (!f.blob) { f.blob = new THREE.Mesh(sharedGeo('blob', () => new THREE.CircleGeometry(0.5, 20)), new THREE.MeshBasicMaterial({ map: glowTex('#000000'), color: '#000000', transparent: true, opacity: 0.55, depthWrite: false })); f.blob.rotation.x = -Math.PI / 2; f.blob.renderOrder = 4; scene.add(f.blob); } f.blob.position.set(f.x, 0.03, f.z || 0); f.blob.scale.setScalar(Math.max(0.5, 1 - f.y * 0.35)); f.blob.visible = f.root.visible; }   // a soft dark patch under the feet stands in for the real shadow
-  f.root.position.set(f.x + ((game && game.hitstop > 0 && (f.state === 'hit' || (f.state === 'down' && f.t < 0.06))) ? Math.sin(performance.now() / 11) * (game.hitstop > 0.1 ? 0.055 : 0.03) : 0), f.y, f.z || 0);
-  const turn = (f.state === 'atk' && f.move && !f.move.grab) ? 0.3 : f.key === 'ranveer' ? 0.66 : (MX && f.facing > 0 && f.real) ? 0.3 : f.real ? 0.92 : 0.42;   // real bodies stand three-quarters to the camera, like the reference games
-  const targetRot = f.yaw !== undefined ? f.yaw : f.facing > 0 ? Math.PI / 2 - turn : -Math.PI / 2 + turn;
-  f.root.rotation.y = lerp(f.root.rotation.y, targetRot, 0.35);
-  // falling over on a KO
-  let fall = f.state === 'ko' ? Math.min(1, f.t / 0.45) : 0;
-  if (f.state === 'down') fall = f.t < 0.35 ? f.t / 0.35 : f.t < 0.85 ? 1 : Math.max(0, 1 - (f.t - 0.85) / 0.3);
-  f.tilt.rotation.x = -Math.PI / 2 * smooth(fall); if (f.state === 'ko' || f.state === 'down') f.tilt.position.y = 0.12 * fall;
-  // locomotion blend
-  const walking = f.state === 'walk' ? 1 : 0;
-  f.locoW = lerp(f.locoW, walking, 0.2);
-  f.walk.setEffectiveWeight(0); f.idle.setEffectiveWeight(1);
-  const back = f.vx * f.facing < 0; f.walk.timeScale = back ? -1.1 : 1.1;
-  f.mixer.update(DT);
-  if (f.full && f.gloves) { f.bones.LeftHand.scale.setScalar(0.001); f.bones.RightHand.scale.setScalar(0.001); }
-  applyPose(f);
-  if (f.wasRolling) {
-    const yaw = f.root.rotation.y, turn = smooth(clamp((f.t - 0.035) / 0.36, 0, 1));
-    rollAxis.set(-Math.sin(yaw), 0, Math.cos(yaw));
-    f.tilt.quaternion.setFromAxisAngle(rollAxis, -(f.rollDir || -f.facing) * Math.PI * 2 * turn);
-    const pivotY = 0.59 * (f.aSc || 1);
-    f.tilt.position.copy(rollPivot.set(0, -pivotY, 0).applyQuaternion(f.tilt.quaternion));
-    f.tilt.position.y += pivotY;
+  // Freeze the displayed pose, including its blend/mixer clock, while paused or
+  // holding a hit. The first contact frame is still applied before the hold.
+  const holdPose = game && (game.paused || (game.hitstop > 0 && f.poseState === f.state && f.poseT === f.t && f.poseAnim === f.anim));
+  if (!holdPose) {
+    if (f.wasRolling) { f.tilt.rotation.set(0, 0, 0); f.tilt.position.set(0, 0, 0); }
+    f.wasRolling = f.state === 'roll';
+    f.poseState = f.state; f.poseT = f.t; f.poseAnim = f.anim;
+    if (!f.rimDone && f.mats) { f.rimDone = 1; f.mats.forEach(addRim); }
+    if (!renderer.shadowMap.enabled) { if (!f.blob) { f.blob = new THREE.Mesh(sharedGeo('blob', () => new THREE.CircleGeometry(0.5, 20)), new THREE.MeshBasicMaterial({ map: glowTex('#000000'), color: '#000000', transparent: true, opacity: 0.55, depthWrite: false })); f.blob.rotation.x = -Math.PI / 2; f.blob.renderOrder = 4; scene.add(f.blob); } f.blob.position.set(f.x, 0.03, f.z || 0); f.blob.scale.setScalar(Math.max(0.5, 1 - f.y * 0.35)); f.blob.visible = f.root.visible; }   // a soft dark patch under the feet stands in for the real shadow
+    f.root.position.set(f.x + ((game && game.hitstop > 0 && (f.state === 'hit' || (f.state === 'down' && f.t < 0.06))) ? Math.sin((f.anim || 0) * 1.5) * (game.hitstop > 0.1 ? 0.055 : 0.03) : 0), f.y, f.z || 0);
+    const turn = (f.state === 'atk' && f.move && !f.move.grab) ? 0.3 : f.key === 'ranveer' ? 0.66 : (MX && f.facing > 0 && f.real) ? 0.3 : f.real ? 0.92 : 0.42;   // real bodies stand three-quarters to the camera, like the reference games
+    const targetRot = f.yaw !== undefined ? f.yaw : f.facing > 0 ? Math.PI / 2 - turn : -Math.PI / 2 + turn;
+    f.root.rotation.y = lerp(f.root.rotation.y, targetRot, poseBlend(0.35));
+    // falling over on a KO
+    let fall = f.state === 'ko' ? Math.min(1, f.t / 0.45) : 0;
+    if (f.state === 'down') fall = f.t < 0.35 ? f.t / 0.35 : f.t < 0.85 ? 1 : Math.max(0, 1 - (f.t - 0.85) / 0.3);
+    f.tilt.rotation.x = -Math.PI / 2 * smooth(fall); if (f.state === 'ko' || f.state === 'down') f.tilt.position.y = 0.12 * fall;
+    // locomotion blend
+    const walking = f.state === 'walk' ? 1 : 0;
+    f.locoW = lerp(f.locoW, walking, poseBlend(0.2));
+    f.walk.setEffectiveWeight(0); f.idle.setEffectiveWeight(1);
+    const back = f.vx * f.facing < 0; f.walk.timeScale = back ? -1.1 : 1.1;
+    f.mixer.update(poseDT);
+    if (f.full && f.gloves) { f.bones.LeftHand.scale.setScalar(0.001); f.bones.RightHand.scale.setScalar(0.001); }
+    applyPose(f);
+    if (f.wasRolling) {
+      const yaw = f.root.rotation.y, turn = smooth(clamp((f.t - 0.035) / 0.36, 0, 1));
+      rollAxis.set(-Math.sin(yaw), 0, Math.cos(yaw));
+      f.tilt.quaternion.setFromAxisAngle(rollAxis, -(f.rollDir || -f.facing) * Math.PI * 2 * turn);
+      const pivotY = 0.59 * (f.aSc || 1);
+      f.tilt.position.copy(rollPivot.set(0, -pivotY, 0).applyQuaternion(f.tilt.quaternion));
+      f.tilt.position.y += pivotY;
+    }
   }
   // red flash on the photo head when hit
-  if (f.head) { const face = f.head.children[1].material; face.color.set(f.flash > 0 ? '#ff7070' : '#ffffff'); faceCamera(f); }
-  if (f.full) f.mats.forEach(m => { m.emissive.set('#ffffff'); m.emissiveIntensity = f.flash > 0.06 ? 0.45 : (f.emI ? f.emI * 0.4 : (f.emBase ?? (LOOK ? 0 : 0.12))); });
+  if (f.head) { const face = f.head.children[1].material; face.color.set(f.flash > 0 ? '#ff7070' : '#ffffff'); if (!holdPose) faceCamera(f); }
+  if (f.full) f.mats.forEach(m => { const base = m.userData.baseEmission; if (base && f.flash <= 0.06) m.emissive.copy(base.color); else m.emissive.set('#ffffff'); m.emissiveIntensity = f.flash > 0.06 ? 0.45 : base ? base.intensity : (f.emI ? f.emI * 0.4 : (f.emBase ?? (LOOK ? 0 : 0.12))); });
   if (f.tmats) f.tmats.forEach(m => m.emissive.set(f.flash > 0 ? '#5a1414' : '#000000'));
   else if (f.real) f.mats.forEach(m => { m.emissive.set(f.flash > 0.06 ? '#ffffff' : '#000000'); m.emissiveIntensity = f.flash > 0.06 ? 0.35 : 0; });
-  updateFace(f); fighterFX(f);
+  if (!holdPose) { updateFace(f); fighterFX(f); }
 }
 
 // the photo head always turns toward the camera (like the reference games), with a little tilt for hits and falls
 const _hp = new THREE.Vector3(), _e = new THREE.Euler(), _dq = new THREE.Quaternion(), _pq = new THREE.Quaternion();
 function faceCamera(f) {
   if (!f.head) return;
+  if (game && game.ult && game.ult.key === 'lyra' && game.ult.o === f && game.ult.t >= 0.40) return; // let the photo head follow the authored recoil
   f.head.getWorldPosition(_hp);
   const yaw = Math.atan2(camera.position.x - _hp.x, camera.position.z - _hp.z) * 0.85 + (f.facing > 0 ? 0.25 : -0.25);
   let pitch = 0, roll = 0;
@@ -2997,14 +3269,57 @@ function trailBuild(f) {
   }
   pos.needsUpdate = true; col.needsUpdate = true;
 }
+// Sample both ends of the actual blade: this ribbon traces its swept surface.
+function bladeTrailStep(f) {
+  if (!f.swordTip || !f.swordBase) return;
+  const t=f.t, u=game.ult?.f===f ? game.ult.t : -1;
+  // Sample the new contact pose once, then preserve it through hitstop.
+  const previous=f.bladeTrail;
+  if(game.hitstop>0&&previous?.lastT===t&&previous.lastU===u&&previous.lastState===f.state)return;
+  const cut=f.state==='atk' && ['jab','cross','upper','dashpunch','lowpunch'].includes(f.moveName);
+  const beat=u>=0 ? [.40,.85,1.15,1.45,1.90].findIndex(k=>u>k-.13&&u<k+.08) : -1;
+  const active=cut ? t>f.move.a*.64 && t<f.move.b+.035 : f.state==='super' ? t>.18&&t<.48 : f.state==='riposte' ? t>.10&&t<.29 : beat>=0;
+  if(active&&!f.bladeActive)sfx('blade'); f.bladeActive=active;
+  if(!f.bladeTrail&&!active)return;
+  const phase=u<0 ? -1 : u<.55 ? 0 : u<1.0 ? 1 : u<1.3 ? 2 : u<1.65 ? 3 : 4;
+  const N=12,life=.075,key=phase>=0 ? 'ult:'+phase : cut ? 'atk:'+f.moveName : f.state;
+  if(!f.bladeTrail){
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*6),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*6),3));
+    const ix=[];for(let i=0;i<N-1;i++)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);g.setIndex(ix);
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.frustumCulled=false;scene.add(m);f.bladeTrail={mesh:m,points:[],clock:0};
+  }
+  const T=f.bladeTrail;T.clock+=poseDT;T.points=T.points.filter(p=>T.clock-p.time<life);
+  if(phase>=0&&T.key!==key)T.points.length=0; // The authored ultimate clip changed, even between hit windows.
+  if(active&&poseDT>0){
+    // Each cut has its own ribbon; animation resets and network corrections never bridge.
+    if(!T.active||T.key!==key||t<T.lastT-.0001||T.facing!==f.facing||poseDT>life)T.points.length=0;
+    const a=f.swordBase.getWorldPosition(new THREE.Vector3()),b=f.swordTip.getWorldPosition(new THREE.Vector3());
+    const length=a.distanceTo(b);a.lerp(b,1-Math.min(.11,length*.16)/Math.max(length,.001));
+    const last=T.points[0],maxStep=Math.min(2.4,Math.max(1.6,poseDT*55));
+    if(last&&(b.distanceToSquared(last.b)>maxStep*maxStep||a.distanceToSquared(last.a)>maxStep*maxStep||Math.abs(f.x-last.x)>.45||Math.abs(f.y-last.y)>.45))T.points.length=0;
+    // Only the outer blade leaves light: a narrow arc instead of the entire swept blade surface.
+    if(!T.points.length||b.distanceToSquared(T.points[0].b)>.000004){
+      T.points.unshift({a,b,time:T.clock,x:f.x,y:f.y});if(T.points.length>N)T.points.length=N;
+    }
+  }
+  T.active=active;T.key=key;T.lastT=t;T.lastU=u;T.lastState=f.state;T.facing=f.facing;
+  const P=T.points,n=P.length;T.mesh.visible=n>1;T.mesh.geometry.setDrawRange(0,Math.max(0,n-1)*6);if(n<2)return;
+  const pos=T.mesh.geometry.attributes.position,col=T.mesh.geometry.attributes.color;
+  for(let i=0;i<n;i++){const p=P[i],k=Math.pow(Math.max(0,1-(T.clock-p.time)/life),2);
+    pos.setXYZ(i*2,p.a.x,p.a.y,p.a.z);pos.setXYZ(i*2+1,p.b.x,p.b.y,p.b.z);
+    col.setXYZ(i*2,.02*k,.10*k,.065*k);col.setXYZ(i*2+1,.80*k,k,.90*k);
+  }pos.needsUpdate=true;col.needsUpdate=true;
+}
 function fighterFX(f) {
   if (!game || game.paused) return;
   const s = f.state;
+  if(f.key==='lyra')bladeTrailStep(f);
   if (s === 'atk' && f.move && f.t > f.move.a * 0.4 && f.t < f.move.b + 0.06) {          // streak behind the fist or foot
     const an = f.move.anim, src = mxLimb(f) || (an === 'kick' || an === 'flykick' || an === 'sweep') ? (mxLimb(f) || f.bones.RightFoot) : (f.gloves ? f.gloves[f.move.hand === 'L' ? 0 : 1] : f.bones[f.move.hand === 'L' ? 'LeftHand' : 'RightHand']);
-    if (src) { src.getWorldPosition(_wp); trailPush(f, _wp, an === 'punch' ? 0.065 : 0.095); }
+    const sword = f.swordTip && ['jab', 'cross', 'upper', 'dashpunch', 'lowpunch'].includes(f.moveName);
+    if (!sword && src) { src.getWorldPosition(_wp); trailPush(f, _wp, an === 'punch' ? 0.065 : 0.095); }
   } else if (f.trail && f.trail.pts.length && !(game.hitstop > 0)) { f.trail.pts.pop(); f.trail.pts.pop(); trailBuild(f); }
-  if (s === 'super') {                                                                   // power-up aura
+  if (s === 'super' && f.key !== 'lyra') {                                               // power-up aura
     { const a = Math.random() * 6.28; fxStreak(f.x + Math.cos(a) * 0.5, 0.1 + Math.random() * 0.5, Math.sin(a) * 0.3, Math.random() < 0.3 ? '#ffffff' : f.c.ui, Math.PI / 2, 0.5 + Math.random() * 0.7, 0.035, 0, 4.5 + Math.random() * 3.5, 0.28); if ((f.anim % 8) === 0) fxRing(f.x, 0.04, 0, f.c.ui, 0.4, 0.3, 5, 'y'); }
     if (!f.sLight && LPOOL.length > 3) { const sl = LPOOL[f === game.p1 ? 2 : 3]; if (!sl.userData.busy) { f.sLight = poolLight(f === game.p1 ? 2 : 3, f.c.ui, 7, 2); f.sLight.userData.busy = 2; } } if (f.sLight) f.sLight.position.set(f.x, f.y + 1.5, 0.9);
   }
@@ -3017,6 +3332,36 @@ function fighterFX(f) {
   if (s !== 'down' && s !== 'ko') f.dusted = false;
 }
 function updateFace(f) {
+  if ((window.MODEL_META[f.key] || {}).nativeFace) {
+    if (!f.nativeBlink) {
+      const targets = [];
+      f.model.traverse(o => {
+        const d = o.morphTargetDictionary;
+        if (d && Number.isInteger(d.BlinkHalf) && Number.isInteger(d.Blink) && o.morphTargetInfluences) {
+          o.morphTargetInfluences = o.morphTargetInfluences.slice(); // each fighter owns its facial weights
+          o.morphTargetInfluences[d.BlinkHalf] = 0;
+          o.morphTargetInfluences[d.Blink] = 0;
+          targets.push({ o, half: d.BlinkHalf, full: d.Blink });
+        }
+      });
+      f.nativeBlink = { targets, clock: f.cpu ? 1.1 : 0, cycle: 0, weight: 0, intervals: [3.8, 4.35, 3.55, 4.05] };
+    }
+    const b = f.nativeBlink;
+    if (!b.targets.length || poseDT <= 0) return;
+    b.clock += poseDT;
+    let wait = b.intervals[b.cycle % b.intervals.length];
+    while (b.clock >= wait + 0.208) { b.clock -= wait + 0.208; b.cycle++; wait = b.intervals[b.cycle % b.intervals.length]; }
+    const age = b.clock - wait;
+    const weight = age <= 0 ? 0 : age < 0.070 ? smooth(age / 0.070) : age < 0.088 ? 1 : 1 - smooth(clamp((age - 0.088) / 0.120, 0, 1));
+    if (weight !== b.weight) {
+      for (const { o, half, full } of b.targets) {
+        o.morphTargetInfluences[half] = Math.min(weight * 2, (1 - weight) * 2);
+        o.morphTargetInfluences[full] = Math.max(0, weight * 2 - 1);
+      }
+      b.weight = weight;
+    }
+    return; // Native facial geometry changes only through its authored lid morphs.
+  }
   if (!f.faceA) return;
   const s = f.state, E = f.faceA.eyes, now = performance.now() / 1000;
   if (!f.fx) {
@@ -3056,6 +3401,7 @@ function updateFace(f) {
 }
 // ---------------------------------------------------------------- domain expansions: each fighter's own world, with a summon
 const DOMAIN = {
+  lyra: { name: 'EMERALD TEMPEST', tint: '#69e6ae', floor: '#04110d', line: '#4bc78b', hemi: '#96c9b3', wa: '#03150d', wb: '#52c28d', wo: 0.38 },
   himanshu: { name: 'FINAL QC TRIBUNAL', tint: '#ff2a1f', floor: '#070102', line: '#c1121f', dark: true, hemi: '#58b4e6', wa: '#01080f', wb: '#3fd4ff', wo: 0.45 },
   aman:     { name: 'COSINE VOID', tint: '#d9ffe6', floor: '#020403', line: '#9dffc4', maho: true, hemi: '#8fa89a', wa: '#010302', wb: '#c8ffe0', wo: 0.45 },
   big_vegas: { name: 'THE CASINO', tint: '#f0c050', floor: '#0a0702', line: '#e8b730', hemi: '#8a7a5a', wa: '#050402', wb: '#e8b730', wo: 0.45, casino: true },
@@ -3064,11 +3410,17 @@ const DOMAIN = {
   ranveer:  { name: 'THE RANVEER STUDIO', tint: '#ffb830', floor: '#080502', line: '#ff9500', studio: true, hemi: '#8a6842', wa: '#060301', wb: '#ffb830', wo: 0.45 },
 };
 const _domTex = {};
+const LYRA_DOM_STR = [1.8, 2.8, 3.8, 4.8, 5.8], LYRA_DOM_END = 6.6;
 const DOM_SIGN = 0.8, DOM_STR = [2.0, 3.45, 4.9, 6.3, 7.7], DOM_MARK = 0.55, DOM_END = 8.5;      // 28 Nov: nobody is held; the owner makes the sign (cannot be hit), then both fight on while the summon strikes 5 marked spots
 function domainTex(key) {
   if (_domTex[key]) return _domTex[key];
   const t = canvasTex(1024, 512, (g, w, h) => {
-    if (key === 'himanshu') {            // abyssal void, bruised crimson clouds, jagged lightning veins in the dark, and cold cyan mist on the water horizon
+    if (key === 'lyra') {
+      const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#061d25'); sky.addColorStop(.6, '#123a37'); sky.addColorStop(1, '#081e22'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#bee7d1'; g.beginPath(); g.arc(w*.66, h*.58, 24, 0, Math.PI*2); g.fill();
+      for (let i=0;i<24;i++) { if(i>=14&&i<=16)continue; const x=i*47-30, y=h*(.42+(i%5)*.055), tall=h-y; g.fillStyle=i%2?'#092d2a':'#071f24'; g.beginPath(); g.moveTo(x,y); for(let k=1;k<=4;k++){g.lineTo(x+9+k*7,y+tall*k/5);g.lineTo(x+3+k*3,y+tall*k/5);} g.lineTo(x+38,h);g.lineTo(x-38,h);for(let k=4;k>=1;k--){g.lineTo(x-3-k*3,y+tall*k/5);g.lineTo(x-9-k*7,y+tall*k/5);}g.closePath();g.fill(); }
+      for (let i=0;i<8;i++) { g.strokeStyle=i%2?'#58a99b':'#8bcab5'; g.globalAlpha=.22; g.lineWidth=2; g.beginPath(); g.moveTo(-30,70+i*49); g.bezierCurveTo(w*.3,-40+i*52,w*.6,190+i*34,w+30,60+i*48); g.stroke(); } g.globalAlpha=1;
+    } else if (key === 'himanshu') {            // abyssal void, bruised crimson clouds, jagged lightning veins in the dark, and cold cyan mist on the water horizon
       g.fillStyle = '#020104'; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 160; i++) { const x = (i * 173.3) % w, y = 185 + ((i * 97.1) % 165) * (0.5 + 0.5 * Math.sin(i)), r = 40 + (i * 37) % 95; const gr = g.createRadialGradient(x, y, 0, x, y, r); const a = 0.09 + ((i * 13) % 10) / 34; gr.addColorStop(0, `rgba(${150 + (i % 5) * 20},${6 + (i % 3) * 6},${14 + (i % 4) * 5},${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); if (x < r) g.fillRect(x - r + w, y - r, r * 2, r * 2); }
       for (let i = 0; i < 45; i++) { const x = (i * 311.7) % w, y = 205 + (i * 53) % 140, r = 18 + (i * 29) % 42; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,0.84)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
@@ -3095,7 +3447,7 @@ function domainTex(key) {
       g.globalAlpha = 1; for (let x = -60; x < w; x += 60) { g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(x, h); g.lineTo(x + 30, h - 56); g.lineTo(x + 60, h - 56); g.lineTo(x + 30, h); g.fill(); } g.fillStyle = '#0a0a0a'; g.fillRect(0, h - 60, w, 4);
     }
   });
-  t.wrapS = THREE.RepeatWrapping; t.repeat.set(3, 1); return _domTex[key] = t;
+  t.wrapS = THREE.RepeatWrapping; t.repeat.set(key === 'lyra' ? 1 : 3, 1); return _domTex[key] = t;
 }
 const _sealTex = {};
 function sealTex(key) {
@@ -3370,16 +3722,76 @@ function buildRanveerStudio() {
   studio.userData.release = () => { screen.dispose(); meter.dispose(); };
   return studio;
 }
+function lyraParry(att, def, opts) {
+  const d = game.dom;
+  if (!d || d.key !== 'lyra' || d.f !== def || def.state !== 'domain' || d.t > 1.0 || d.fired.counter || opts.grab || opts.unblock) return false;
+  if (Math.sign(att.x - def.x) !== def.facing) return false;
+  d.fired.counter = true; d.counterTravel = 0;
+  def.state = 'riposte'; def.t = 0; def.vx = 0; def.invT = 0; def.buf = null;
+  // A distant projectile can be deflected, but does not teleport its owner into the counter.
+  if (Math.abs(att.x - def.x) <= 3.2) { att.state = 'hit'; att.t = 0; att.stun = 0.38; att.vx = 0; att.buf = null; }
+  hitSpark(def.x + def.facing * 0.35, def.y + 1.2, def.facing, 3, 0);
+  floatText(def, 'RIPOSTE', '#c8ffe9', 24); sfx('block'); game.shake = Math.max(game.shake, 0.1); game.hitstop = 0.08;
+  return true;
+}
+function lyraDomainStep(G, d, host) {
+  const { f, o } = d, t = (d.t += DT), D = DOMAIN.lyra;
+  const once = (key, at) => { if (t >= at && !d.fired[key]) { d.fired[key] = true; return true; } return false; };
+  if (G.phase !== 'fight' || d.breakNow || (host && t < 1 && !d.fired.counter && !['domain','riposte'].includes(f.state)) || (!host && t > .2 && !f.inDom)) { domainEnd(G, true); return false; }
+  if (!d.guard) { d.guard = windBlade('#c8ffe9'); d.guard.scale.setScalar(.8); scene.add(d.guard); d.objs.push(d.guard); }
+  d.guard.position.set(f.x + f.facing*.28, f.y+1.1, .3); d.guard.rotation.z = f.facing > 0 ? 0 : Math.PI;
+  d.guard.material.opacity = t < 1 ? .3+.15*Math.sin(t*9) : 0;
+  if (once('arena', .25)) {
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(18,8), new THREE.MeshBasicMaterial({map:domainTex('lyra'),side:THREE.DoubleSide,transparent:true,opacity:0}));
+    wall.position.set(d.cx,3.5,-5.5); d.wall=wall;
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(6.4,PHONE?32:48), waterMat(D)); floor.rotation.x=-Math.PI/2; floor.position.set(d.cx,.014,4.7); floor.renderOrder=1; d.floor=floor;
+    d.rings=[1.2,2.1,3.2].map(r=>{ const m=new THREE.Mesh(new THREE.RingGeometry(r,r+.035,PHONE?40:64),new THREE.MeshBasicMaterial({color:'#92edc8',transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(d.cx,.04,0);return m; });
+    d.winds=Array.from({length:PHONE?5:8},(_,i)=>{const m=windBlade(i%2?'#70cbb5':'#d3ffdf');m.scale.set(2.8+i*.25,.24,1);m.renderOrder=2;return m;});
+    [wall,floor,...d.rings,...d.winds].forEach(m=>{m.userData.own=true;scene.add(m);d.objs.push(m);});
+    stageShow(false);d.hidArena=true;fxRing(f.x,.05,0,D.tint,.4,.5,6,'y');sfx('whoosh');
+  }
+  if (d.wall) {
+    const fade=smooth(clamp((t-.25)/.6,0,1))*smooth(clamp((LYRA_DOM_END-t)/.6,0,1));
+    d.wall.material.opacity=fade;
+    d.floor.material.uniforms.uT.value=t;d.floor.material.uniforms.uG.value=.65*fade;d.floor.material.uniforms.uO.value=.5*fade;
+    d.rings.forEach((m,i)=>{m.material.opacity=(.22+.1*Math.sin(t*2+i))*fade;m.rotation.z=t*(i%2?.3:-.2);});
+    d.winds.forEach((m,i)=>{const a=t*(.5+i*.05)+i*2.4;m.position.set(d.cx+Math.cos(a)*(2.4+i*.17),1.4+(i%3)*.65+Math.sin(a)*.2,-1.4+Math.sin(a)*.7);m.rotation.set(.25,0,.15*Math.sin(a));m.material.opacity=.12*fade;});
+  }
+  if (f.state === 'riposte') {
+    if (host && f.t >= .05 && f.t < .20) {
+      const travel=Math.max(0,Math.min(12*DT,1.8-(d.counterTravel||0),(o.x-f.x)*f.facing-.7)),previous=f.x;
+      f.x=clamp(f.x+f.facing*travel,-ARENA_X,ARENA_X);d.counterTravel=(d.counterTravel||0)+Math.abs(f.x-previous);
+    }
+    if (host && f.t >= .20 && !d.fired.returnCut) {
+      d.fired.returnCut=true;const reach=(o.x-f.x)*f.facing;
+      if(reach>0&&reach<=1.35&&Math.abs(o.y-f.y)<1.1)hit(f,o,18,2,{super:true,unblock:true,name:'RIPOSTE'});
+    }
+    if(host&&f.t>=.55){f.state='idle';f.t=0;}
+  } else if (host && t >= 1 && f.state === 'domain') { f.state='idle';f.t=0; }
+  d.soon=LYRA_DOM_STR.some(at=>t>at-DOM_MARK&&t<at+.03);
+  LYRA_DOM_STR.forEach((at,i)=>{
+    if(host&&once('mark'+i,at-DOM_MARK))domMark(i,clamp(o.x,-ARENA_X+.2,ARENA_X-.2));
+    if(host&&once('wind'+i,at)){
+      const lx=d.marks[i],valid=!['down','ko'].includes(o.state)&&o.invT<=0&&Math.abs(o.x-lx)<=.85&&o.y<=.9;
+      domStrikeFx(i,valid?1:0);
+      if(valid)hit(f,o,i===4?12:8,1.1,{super:true,dom:true,name:'TEMPEST CUT'});
+      else floatText(o,'DODGED','#c8ffe9',18);
+    }
+  });
+  if(t>=LYRA_DOM_END)domainEnd(G,true);
+  return false;
+}
 function startDomain(f, o) {
   if (!game || game.dom || game.phase !== 'fight') return;
   if (netGate(['dm', f === game.p1 ? 0 : 1])) return;
   const D = DOMAIN[f.key], isGuest = net && net.role === 'guest';
-  if (!isGuest) { f.inDom = 1; f.domUsed = true; f.meter = 0; f.state = 'domain'; f.t = 0; f.vx = 0; f.invT = DOM_SIGN; }
+  if (!isGuest) { f.inDom = 1; f.domUsed = true; f.meter = 0; f.state = 'domain'; f.t = 0; f.vx = 0; f.invT = f.key === 'lyra' ? 0 : DOM_SIGN; }
   game.dom = { f, o, t: 0, key: f.key, objs: [], fired: {}, marks: {}, cx: clamp((f.x + o.x) / 2, -2.2, 2.2) };
   game.cine = { f, t: DOM_SIGN };
-  if (!D.studio) { sfx('domain'); say(f, f.c.lines.super); }
-  if (!isGuest && o.meter >= 100 && !o.domUsed) { if (!net && o.cpu) { if (!window.__cpuOff && Math.random() < { easy: 0.35, normal: 0.6, hard: 0.9 }[diff]) game.dom.clashAt = 0.6; } else floatText(o, COARSE ? 'TAP DOMAIN: CLASH!' : 'PRESS O: CLASH!', '#ffe08a', 24); }   // the other fighter may answer with his own domain
-  { const c = $('cut'); c.classList.add('hidden'); void c.offsetWidth; c.style.setProperty('--cc', D.tint); $('cutImg').src = window.FACE_PORTRAIT[f.key]; $('cutName').textContent = D.name; $('cutSub').textContent = D.studio ? 'HA HA · HA HA' : 'DOMAIN EXPANSION'; c.classList.remove('hidden'); fitCut(); clearTimeout(startDomain.cutTimer); startDomain.cutTimer = setTimeout(() => c.classList.add('hidden'), 1500); }
+  if (!D.studio) { sfx(f.key === 'lyra' ? 'block' : 'domain'); say(f, f.key === 'lyra' ? L('Emerald Tempest!', 'Emerald Tempest!') : f.c.lines.super); }
+  if (!isGuest && o.meter >= 100 && !o.domUsed) { if (!net && o.cpu) { if (!window.__cpuOff && Math.random() < { easy: 0.35, normal: 0.6, hard: 0.9 }[diff]) game.dom.clashAt = 0.6; } else floatText(o, COARSE ? 'POWER · DOMAIN: CLASH!' : 'PRESS O: CLASH!', '#ffe08a', 24); }   // the other fighter may answer with his own domain
+  if (f.key === 'lyra') { game.cine = null; floatText(f, 'RIPOSTE · COUNTER READY', D.tint, 20); }
+  { const c = $('cut'); c.classList.add('hidden'); void c.offsetWidth; c.style.setProperty('--cc', D.tint); $('cutImg').src = window.FACE_PORTRAIT[f.key]; $('cutName').textContent = D.name; $('cutSub').textContent = D.studio ? 'HA HA · HA HA' : 'DOMAIN EXPANSION'; c.classList.remove('hidden'); fitCut(); clearTimeout(startDomain.cutTimer); startDomain.cutTimer = setTimeout(() => c.classList.add('hidden'), f.key === 'lyra' ? 550 : 1500); }
 }
 function domainEnd(G, quiet) {
   const d = G.dom; if (!d) return; G.dom = null;
@@ -3388,8 +3800,8 @@ function domainEnd(G, quiet) {
   if (d.studio) d.studio.userData.release();
   d.objs.forEach(trash); poolFree(); [d.f, d.o].forEach(x => { x.sLight = null; }); window.__hemi.color.set(HEMI_COL); if (d.hidArena) stageShow(true); clearTimeout(impactFrame.t); $('c').style.filter = ''; { const v = $('vig'); v.style.opacity = 0; v.style.boxShadow = 'inset 0 0 140px 40px #ff2a2a'; }
   if (!(net && net.role === 'guest')) d.f.inDom = 0;
-  if (d.f.state === 'domain') { d.f.state = 'idle'; d.f.t = 0; } if (d.o.state === 'domheld') { d.o.state = 'idle'; d.o.t = 0; }
-  if (quiet) return;
+  if (d.f.state === 'domain' || d.f.state === 'riposte') { d.f.state = 'idle'; d.f.t = 0; } if (d.o.state === 'domheld') { d.o.state = 'idle'; d.o.t = 0; }
+  if (quiet || d.key === 'lyra') return;
   flash(0.5); game.shake = 0.3;
   if (d.key === 'ranveer') ranveerCue('studioCut');
   else sfx('bell');
@@ -3421,6 +3833,13 @@ function domStrikeFx(i, res) {                                     // what every
   if (netGate(['dsx', i, res])) return;
   const d = game && game.dom; if (!d) return;
   const D = DOMAIN[d.key], last = i === DOM_STR.length - 1, lx = d.marks[i] ?? d.o.x, col = new THREE.Color(D.tint).lerp(new THREE.Color('#ffffff'), 0.3), body = new THREE.Vector3(res ? d.o.x : lx, 1.15, 0.5);
+  if (d.key === 'lyra') {
+    const cut=windBlade(i%2?'#dffff0':D.tint);cut.scale.setScalar(last?1.5:1.1);cut.rotation.z=(i%2?-1:1)*.7;
+    PFX(cut,new THREE.Vector3(lx,1.05,.4),new THREE.Vector3(i%2?-1.8:1.8,.2,0),.25,{fade:true});
+    fxRing(lx,.05,0,D.tint,.35,.3,3,'y');sfx('blade');
+    if(res){hitSpark(lx,1.1,d.f.facing,1,0);sfx('bladeHit');game.shake=Math.max(game.shake,.10);}
+    return;
+  }
   flip('dust', lx, 0.5, 0.25, last ? 2.6 : 1.8, { col: '#d9d1c4', op: 0.42, dur: 0.95, grow: 0.6 });
   for (let k = 0; k < (last ? 28 : 16); k++) { const a = Math.PI * (0.15 + Math.random() * 0.7), sp = 3 + Math.random() * 4; PFX(glowSprite(k % 3 ? '#ffd9a0' : '#ffffff', 0.06 + Math.random() * 0.05), new THREE.Vector3(lx, 0.15, 0.2), new THREE.Vector3(Math.cos(a) * sp, Math.sin(a) * sp, (Math.random() - .5) * 2), 0.6, { g: 14 }); }
   fxRing(lx, 0.05, 0, '#d8d8d8', 0.3, 0.35, last ? 9 : 6, 'y');
@@ -3462,6 +3881,7 @@ function domStrikeFx(i, res) {                                     // what every
 function domainStep(G) {
   if (G.clashHold) return true;
   const d = G.dom, { f, o } = d, D = DOMAIN[d.key], host = !(net && net.role === 'guest');
+  if (d.key === 'lyra') return lyraDomainStep(G, d, host);
   if (d.breakNow) { const own = d.f; domainEnd(G); if (host) { own.state = 'hit'; own.t = 0; own.stun = 0.9; own.hitHi = 1; own.vx = -own.facing * 2.5; floatText(own, 'DOMAIN BROKEN', '#ffffff', 30); G.shake = 0.4; flash(0.3); sfx('thud'); } return false; }   // three strikes parried: the domain shatters early
   const cin = false;                                                 // 28 Nov: no cutscene freeze; both fighters keep control
   d.t += DT;
@@ -3798,12 +4218,16 @@ function updateHUD() {
     { const mw = Math.round(f.meter) + '%', mb = $('mb' + i); if (mb._w !== mw) { mb._w = mw; mb.style.width = mw; } } $('mt' + i).classList.toggle('full', f.meter >= 100);
     { const sv = Math.round(Math.max(0, f.stam ?? 100)), sb = $('sb' + i); if (sb._w !== sv) { sb._w = sv; sb.style.width = sv + '%'; } $('st' + i).classList.toggle('low', sv < 26); }
     let rdT = f.meter >= 100 ? ((f.cpu || COARSE) ? 'SUPER READY' : 'SUPER (L)' + (f.domUsed ? '' : '  ·  DOMAIN (O)') + ((G.ultUsed && G.ultUsed[i]) ? '' : '  ·  ULTIMATE (U)')) : '';
-    if (G.dom && G.dom.f === f) rdT = 'DOMAIN  ' + Math.max(0, Math.ceil((G.dom.key === 'himanshu' ? 1.95 : 1.6) + 10.6 + 0.75 - G.dom.t)) + 's';
+    if (G.dom && G.dom.f === f) rdT = 'DOMAIN  ' + Math.max(0, Math.ceil((G.dom.key === 'lyra' ? LYRA_DOM_END : DOM_END) - G.dom.t)) + 's';
     setT($('rd' + i), rdT); setC($('dm' + i), 'dm' + (f.domUsed ? ' used' : f.meter >= 100 ? ' on' : ''));
     if (COARSE && i === (net?.role === 'guest' ? 1 : 0)) {
-      const powerReady = G.phase === 'fight' && !G.watch && !G.ult && f.meter >= 100;
+      const powerReady = G.phase === 'fight' && !G.paused && !G.watch && !G.ult && f.meter >= 100;
       $('tPower').classList.toggle('hidden', !powerReady);
       if (!powerReady && !$('powerMenu').classList.contains('hidden')) showPowerMenu(false);
+      if (powerReady && G.dom?.o === f && G.dom.t < 0.97 && !f.domUsed && G.touchClashOffer !== G.dom) {
+        G.touchClashOffer = G.dom;
+        showPowerMenu(true);
+      }
       $('tD').classList.toggle('hidden', !!f.domUsed);
       $('tU').classList.toggle('hidden', !!G.ultUsed?.[i] || !!G.dom);
       $('tR').classList.toggle('spent', (f.stam ?? 100) < ROLL_COST || f.rollCd > 0);
@@ -3867,6 +4291,23 @@ function poolFree() { LPOOL.forEach(l => { l.intensity = 0; l.userData.busy = 0;
 function updateCamera(time) {
   if (window.__camFreeze) return;
   if (hub && !game) { camera.position.lerp(new THREE.Vector3(hub.p.x * 0.8, 5.4, hub.p.z + 7.4), 0.07); camTarget.lerp(new THREE.Vector3(hub.p.x * 0.9, 1.0, hub.p.z - 0.8), 0.1); camera.lookAt(camTarget); return; }
+  if (game && game.ult && game.ult.key === 'lyra') {
+    const u = game.ult, f = u.f, o = u.o;
+    // Follow Skyfall's airborne pair inside the unobscured viewport. Reserve
+    // head/blade room above both bodies instead of using the grounded finisher zoom.
+    if (!u.cameraSafe || u.cameraSafe.w !== innerWidth || u.cameraSafe.h !== innerHeight) {
+      u.cameraSafe = { w: innerWidth, h: innerHeight, top: clamp(($('hud').getBoundingClientRect().bottom + 10) / innerHeight, 0.14, 0.32) };
+    }
+    const top = Math.max(f.y + 2.55, o.y + 2.30), bottom = Math.min(f.y, o.y) - 0.15;
+    const bottomMargin = 0.10, visible = 1 - u.cameraSafe.top - bottomMargin;
+    const viewHeight = (top - bottom) / visible, halfFov = Math.tan(camera.fov * Math.PI / 360);
+    const z = Math.max(6.6, viewHeight / (2 * halfFov) + 0.60, (Math.abs(f.x - o.x) + 3.2) / (2 * halfFov * camera.aspect * 0.86) + 0.60);
+    const mid = (f.x + o.x) / 2, y = (top + bottom) / 2 + viewHeight * (u.cameraSafe.top - bottomMargin) / 2;
+    const blend = poseBlend(0.24);
+    camera.position.lerp(new THREE.Vector3(mid, y + 0.5, z), blend);
+    camTarget.lerp(new THREE.Vector3(mid, y, 0), blend);
+    camera.lookAt(camTarget); return;
+  }
   if (game && game.fin && game.fin.t > 0) { game.fin.t -= 1 / 60; camera.position.lerp(new THREE.Vector3(game.fin.x, 1.75, 5.9), 0.14); camTarget.lerp(new THREE.Vector3(game.fin.x, 1.45, 0), 0.2); camera.lookAt(camTarget); return; }   // the finisher: the camera stays wide on the one going down
   const cf = game && (game.cine ? game.cine.f : (game.slowT > 0 && game.winner ? game.winner : null));
   if (cf) { const side = cf.facing; camera.position.lerp(new THREE.Vector3(cf.x + side * 1.3, 1.5, 3.1), 0.2); camTarget.lerp(new THREE.Vector3(cf.x, 1.3, 0), 0.25); camera.lookAt(camTarget); return; }
@@ -3885,7 +4326,7 @@ function updateCamera(time) {
 let previews = [], picking = 'p1';
 sel = { p1: 'himanshu', p2: 'aman' };
 function buildMenu() {
-  const box = $('cards'); box.innerHTML = '';
+  const box = $('cards'); box.innerHTML = ''; box.style.setProperty('--roster-count', KEYS.length + 1);
   for (const k of [...KEYS, 'random']) {
     const d = document.createElement('div'); d.className = 'tile'; d.dataset.k = k;
     d.innerHTML = k === 'random' ? '<div class="tags"></div><div class="rnd">?</div><div class="tn">RANDOM</div>'
@@ -3956,9 +4397,9 @@ function fsToggle() {
 ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { fsLabel(); resize(); }));
 { const tr = $('emoTray'); EMOTES.forEach((e, k) => { const b = document.createElement('button'); b.textContent = e; b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); myEmote(k); }); tr.appendChild(b); });
   const h = document.createElement('div'); h.className = 'hint'; h.textContent = COARSE_DEV ? 'tap to react' : 'or press 1 to 8'; tr.appendChild(h);
-  $('emoBtn').addEventListener('click', () => tr.classList.toggle('hidden')); }
+  $('emoBtn').addEventListener('click', () => { collapseFightTools(); tr.classList.toggle('hidden'); }); }
 $('qBtn').textContent = 'QUALITY: ' + QMODE.toUpperCase(); $('qBtn').addEventListener('click', () => { const nx = { auto: 'high', high: 'low', low: 'auto' }[QMODE] || 'auto'; try { localStorage.setItem('qcs_quality', JSON.stringify({ mode: nx, level: nx === 'auto' ? 0 : nx === 'low' ? 6 : 0 })); } catch (e) { } location.reload(); });      // AUTO adapts to the device; HIGH keeps everything on; LOW is the light version
-$('fsBtn').addEventListener('click', fsToggle); $('fsTop').addEventListener('click', fsToggle); fsLabel();
+$('fsBtn').addEventListener('click', fsToggle); $('fsTop').addEventListener('click', () => { fsToggle(); collapseFightTools(); }); fsLabel();
 addEventListener('keydown', e => { if (e.code === 'KeyF' && !e.repeat && !['INPUT', 'TEXTAREA'].includes((document.activeElement || {}).tagName)) fsToggle(); });
 let bet = 0, watch = false;                              // play money only: nothing here is real
 function wallet() { let S = {}; try { S = JSON.parse(localStorage.getItem('qcs_stats') || '{}'); } catch (e) { } if (typeof S.coins !== 'number') S.coins = 500; return S; }
@@ -4009,7 +4450,8 @@ function hubBuild() {
 }
 function enterHub() {
   if (game || hub || net) return; hubGroup = hubGroup || hubBuild(); previews.forEach(p => p.dispose()); previews = [];
-  const S0 = wallet(), pool = KEYS.filter(k => k !== sel.p1).sort(() => Math.random() - 0.5), others = [...pool.filter(k => !(S0.beat || {})[k]), ...pool.filter(k => (S0.beat || {})[k])].slice(0, 2), P = new Fighter(sel.p1, 0, 1, false);      // two desks: the ones you have not beaten yet come first P.z = 2.6; P.yaw = Math.PI; P.tag = '';
+  const S0 = wallet(), pool = KEYS.filter(k => k !== sel.p1).sort(() => Math.random() - 0.5), others = [...pool.filter(k => !(S0.beat || {})[k]), ...pool.filter(k => (S0.beat || {})[k])].slice(0, 2), P = new Fighter(sel.p1, 0, 1, false);      // two desks: the ones you have not beaten yet come first
+  P.z = 2.6; P.yaw = Math.PI; P.tag = '';
   const sts = hubGroup.userData.st, npcs = others.map((k, i) => { const s2 = sts.find(q => q.id === 'npc' + i), f = new Fighter(k, s2.x, 1, true); f.z = s2.z - 0.85; f.yaw = 0; f.tag = ''; f.state = 'idle'; s2.key = k; s2.label.material.map.dispose(); const c = textCanvas(CHARS[k].name, { size: 64, bg: null, fg: s2.col === '#7dffb0' ? '#7dffb0' : '#ff8f8f', stroke: '#05060f' }); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; s2.label.material.map = tx; s2.label.scale.set(0.34 * c.width / c.height, 0.34, 1); return { f, key: k }; });
   hub = { p: P, npcs, near: null, t: 0 }; hubGroup.visible = true; stageShow(false); document.body.classList.add('inhub');
   ['menu', 'end', 'hud', 'topbtns'].forEach(id => $(id).classList.add('hidden')); ['hubHud', 'hubExit'].forEach(id => $(id).classList.remove('hidden')); if (hubPrevDiff) { diff = hubPrevDiff; hubPrevDiff = null; } if (hubWatch) { watch = false; hubWatch = false; }
@@ -4036,6 +4478,7 @@ function hubStep() {
   if (best && (pressed.has('KeyJ') || pressed.has('Enter') || pressed.has('Space') || pressed.has('KeyZ'))) hubUse(best);
 }
 const HUB_LINES = {
+  lyra: { fresh: ['Your footwork leaves a trail.', 'Ready? Keep your eyes on the target.', 'One clean opening is enough.'], beat: ['You found the opening. Try again.', 'A new trail. A new round.'], won: ['Right on target.', 'Stay sharp.'] },
   big_vegas: { fresh: ['Place your bets.', 'Feeling lucky?', 'The table is open.'], beat: ['The house will win it back.', 'Lucky streak. It ends.'], won: ['House wins.', 'Better luck next time.'] },
   ortiz:    { fresh: ['Step into the ring.', 'Two falls out of three?', 'The ropes are waiting.'], beat: ['Rematch. Tonight.', 'You got lucky in there.'], won: ['Pinned.', 'Stay down.'] },
   aman:     { fresh: ['Pehle cosine check karte hain. Ready?', 'Tumhara stance pichhle wale se 0.91 similar hai.', 'Ek round? Similarity dekhte hain.'], beat: ['Woh haar ek anomaly thi. Rematch?', 'Threshold badal diya hai. Phir se aao.'] },
@@ -4071,19 +4514,39 @@ function hubUse(s2) {
 }
 $('hubBtn').addEventListener('click', () => { if (net) return; enterHub(); }); $('hubExit').addEventListener('click', () => { leaveHub(); $('menu').classList.remove('hidden'); refreshPreview(); });
 function setMute(m) { muted = m; if (m && window.speechSynthesis) speechSynthesis.cancel(); if (m) { stopRanveerVoice('question'); stopRanveerVoice('laugh'); } updateFightMusicLevel(); $('muteBtn').textContent = m ? '🔇 SOUND OFF' : '🔊 SOUND ON'; $('muteTop').textContent = m ? '🔇' : '🔊'; }
-$('muteBtn').addEventListener('click', () => setMute(!muted)); $('muteTop').addEventListener('click', () => setMute(!muted));
+$('muteBtn').addEventListener('click', () => setMute(!muted)); $('muteTop').addEventListener('click', () => { setMute(!muted); collapseFightTools(); });
 $('tickText').textContent = TICKER.join('      ●      ');
 
 
 // ================================================================== online: play with a friend (PeerJS room code; the host runs the fight)
 let net = null;
+const GAME_VERSION = '2026.12.01.1';
 const SNAP = ['x', 'y', 'vx', 'vy', 'facing', 'hp', 'meter', 'state', 't', 'moveName', 'chain', 'stun', 'flash', 'tauntCd', 'crouchBlock', 'anim', 'hits', 'air', 'domUsed', 'inDom', 'stam', 'rollDir', 'rollCd', 'guardLock'];
 function netGate(ev) {            // true = do not run locally
   if (!net || !game) return false;
   if (net.role === 'guest') return !net.replay;
   net.ev.push(ev); return false;
 }
-function netSend(m) { try { if (net && net.conn && net.conn.open) net.conn.send(m); } catch (e) {} }
+function netSend(m) { try { if (net && net.conn && net.conn.open && (net.compatible || m.t === 'hello')) net.conn.send(m); } catch (e) {} }
+function netHandshakeClear(session) { clearInterval(session.helloRetry); clearTimeout(session.helloTimeout); }
+function netVersionFail(session) {
+  if (net !== session) return;
+  netHandshakeClear(session); net = null;
+  try { session.conn.close(); session.peer && session.peer.destroy(); } catch (e) {}
+  if (game) toMenu();
+  refreshCards(); refreshPreview(); refreshPause();
+  $('fightBtn').textContent = 'FIGHT!';
+  netStatus('Game versions differ. Both players: refresh the game, then open a new room.');
+  $('netPanel').classList.remove('hidden');
+}
+// Menu refreshes can enable these buttons while a connection is pending.
+// Keep host simulation stopped until the peer has confirmed the same build.
+['fightBtn', 'rematch'].forEach(id => $(id).addEventListener('click', e => {
+  if (net && !net.compatible) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    $('netPanel').classList.remove('hidden');
+  }
+}, true));
 function remoteInput() {
   const r = net.remote, inp = { left: r.left, right: r.right, down: r.down, guard: r.guard || r.guardTap, roll: r.roll, up: r.up, punch: r.punch, kick: r.kick, grab: r.grab, super: r.super, taunt: r.taunt, domain: r.domain, ult: r.ult };
   r.guardTap = r.roll = r.up = r.punch = r.kick = r.grab = r.super = r.taunt = r.domain = r.ult = false; return inp;
@@ -4105,7 +4568,7 @@ function guestStep() {
       const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0), fwd = dir !== 0 && dir === me.facing, k = inp.kick ? 'K' : 'P';
       const name = inp.down ? (k === 'K' ? 'sweep' : 'lowpunch') : fwd ? (k === 'K' ? 'flykick' : 'dashpunch') : (k === 'K' ? 'kick' : 'jab');
       const backGuard = dir === -me.facing && guardThreat(me, G.p1);
-      if (!backGuard && name !== 'flykick' && (me.stam ?? 100) >= MOVES[name].cost) { me.state = 'atk'; me.moveName = name; me.move = MOVES[name]; me.t = 0; net.pred = { name, at: now }; net.predN = (net.predN || 0) + 1; }
+      if (!backGuard && name !== 'flykick' && (me.stam ?? 100) >= moveFor(me, name).cost) { me.state = 'atk'; me.moveName = name; me.move = moveFor(me, name); me.t = 0; net.pred = { name, at: now }; net.predN = (net.predN || 0) + 1; }
     }
     if (net.pred && now - net.pred.at > 450) net.pred = null; }
   if (G.ult) ultStep(G);
@@ -4121,7 +4584,7 @@ function guestStep() {
     [G.p1, G.p2].forEach((f, i) => { const o = s.f[i], was = f.state, wasMv = f.moveName, lt = f.t, la = f.anim, x0 = f.x, y0 = f.y, pr = i === 1 ? net.pred : null;
       const keep = pr && was === 'atk' && wasMv === pr.name && ['idle', 'walk', 'crouch', 'block'].includes(o.state);      // the host has not seen the press yet: keep showing the swing we started
       if (pr && !keep) net.pred = null;                                                                                    // the host has caught up (or something else happened to him): the host wins
-      SNAP.forEach(k => f[k] = o[k]); if (keep) { f.state = 'atk'; f.moveName = pr.name; f.t = lt; } f.move = f.moveName ? MOVES[f.moveName] : null; if (f.state === 'super' && was !== 'super') f.fired = {};
+      SNAP.forEach(k => f[k] = o[k]); if (keep) { f.state = 'atk'; f.moveName = pr.name; f.t = lt; } f.move = f.moveName ? moveFor(f,f.moveName) : null; if (f.state === 'super' && was !== 'super') f.fired = {};
       if (f.state === was && f.moveName === wasMv && lt !== undefined && Math.abs(o.t - lt) < 0.2) f.t = lt; if (la !== undefined && f.it !== undefined) f.anim = la;      // same move as before: keep our own smooth clock
       const jump = f.it === undefined || Math.abs(o.x - x0) > 1.6 || Math.abs(o.y - y0) > 1.6; f.ix1 = o.x; f.iy1 = o.y; f.ivx = o.vx || 0; f.ivy = o.vy || 0; f.it = now; f.x = jump ? o.x : x0; f.y = jump ? o.y : y0; });
   }
@@ -4139,25 +4602,47 @@ function guestStep() {
   stepFX();
   if (G.matchOver && G.phase === 'ko' && G.t > 2.6 && !G.endShown) { G.endShown = true; showEnd(); }
 }
-function netStatus(t) { $('netStatus').textContent = t; $('netMsg').textContent = t; }
+function netStatus(t) { $('netStatus').textContent = t; $('netMsg').textContent = t; $('hostBtn').disabled = false; $('joinBtn').disabled = false; $('codeIn').disabled = false; }
 function netOnData(m) {
+  if (!net || !m || typeof m !== 'object') return;
+  if (m.t === 'hello') {
+    if (m.version !== GAME_VERSION) return netVersionFail(net);
+    if (!m.ack) netSend({ t: 'hello', version: GAME_VERSION, ack: true });
+    if (net.compatible) {
+      // A retried hello may mean the first acknowledgement or pick arrived
+      // before the peer attached its listener (notably the direct fallback).
+      if (!m.ack && !game) netSend({ t: 'pick', side: net.role === 'host' ? 'p1' : 'p2', k: sel[net.role === 'host' ? 'p1' : 'p2'] });
+      return;
+    }
+    net.compatible = true; netHandshakeClear(net);
+    const role = net.role;
+    $('netPanel').classList.add('hidden');
+    netStatus(role === 'host' ? 'FRIEND CONNECTED. Pick your fighter, then press FIGHT.' : 'CONNECTED. Pick your fighter. The host starts the fight.');
+    $('fightBtn').textContent = role === 'host' ? 'FIGHT!' : 'WAITING FOR HOST';
+    picking = role === 'host' ? 'p1' : 'p2'; refreshCards();
+    netSend({ t: 'pick', side: role === 'host' ? 'p1' : 'p2', k: sel[role === 'host' ? 'p1' : 'p2'] });
+    return;
+  }
+  if (!net.compatible) return;
   if (m.t === 'in' && net.role === 'host') { const r = net.remote, i = m.i; r.left = !!i.left; r.right = !!i.right; r.down = !!i.down; if (i.guard && !r.guard) r.guardTap = true; r.guard = !!i.guard; ['roll', 'up', 'punch', 'kick', 'grab', 'super', 'taunt', 'domain', 'ult'].forEach(k => { if (i[k]) r[k] = true; }); }
   else if (m.t === 's' && game) { net.evq.push(...m.ev); if (m.n === undefined || !(m.n < (net.gotN || 0)) || m.n < 5) { net.gotN = m.n || 0; net.last = m; net.fresh = true; } }   // effects always count; an older state arriving late is ignored
   else if (m.t === 'em') emote(m.i ? 1 : 0, m.k | 0, true);
-  else if (m.t === 'pick') { sel[m.side] = m.k; if (!game) { refreshCards(); refreshPreview(); } }
-  else if (m.t === 'start') { sel.p1 = m.p1; sel.p2 = m.p2; previews.forEach(p => p.dispose()); previews = []; net.last = null; net.evq = []; startFight(); }
+  else if (m.t === 'pick' && m.side === (net.role === 'host' ? 'p2' : 'p1') && KEYS.includes(m.k)) { sel[m.side] = m.k; if (!game) { refreshCards(); refreshPreview(); } }
+  else if (m.t === 'start' && net.role === 'guest' && KEYS.includes(m.p1) && KEYS.includes(m.p2)) { sel.p1 = m.p1; sel.p2 = m.p2; previews.forEach(p => p.dispose()); previews = []; net.last = null; net.evq = []; startFight(); }
   else if (m.t === 'again' && net.role === 'host') $('rematch').click();
   else if (m.t === 'menu') { toMenu(); refreshPreview(); }
 }
 function netReady(role, conn) {
-  net.conn = conn; net.remote = {}; net.ev = []; net.evq = []; net.last = null; net.gotN = 0; net.sn = 0; net.fresh = false; net.sentT = 0;
-  conn.on('data', netOnData);
-  conn.on('close', () => { net = null; if (game) toMenu(); refreshCards(); refreshPreview(); netStatus('Your friend left the room.'); $('fightBtn').textContent = 'FIGHT!'; });
-  $('netPanel').classList.add('hidden');
-  netStatus(role === 'host' ? 'FRIEND CONNECTED. Pick your fighter, then press FIGHT.' : 'CONNECTED. Pick your fighter. The host starts the fight.');
-  $('fightBtn').textContent = role === 'host' ? 'FIGHT!' : 'WAITING FOR HOST';
-  picking = role === 'host' ? 'p1' : 'p2'; refreshCards();
-  netSend({ t: 'pick', side: role === 'host' ? 'p1' : 'p2', k: sel[role === 'host' ? 'p1' : 'p2'] });
+  refreshPause();
+  const session = net;
+  net.conn = conn; net.compatible = false; net.remote = {}; net.ev = []; net.evq = []; net.last = null; net.gotN = 0; net.sn = 0; net.fresh = false; net.sentT = 0;
+  conn.on('data', m => { if (net === session) netOnData(m); });
+  conn.on('close', () => { netHandshakeClear(session); if (net !== session) return; net = null; if (game) toMenu(); refreshCards(); refreshPreview(); netStatus('Your friend left the room.'); $('fightBtn').textContent = 'FIGHT!'; });
+  netStatus('Checking your friend’s game version…');
+  showFriendPanel(); $('fightBtn').textContent = 'CHECKING VERSION';
+  session.helloRetry = setInterval(() => { if (net === session) netSend({ t: 'hello', version: GAME_VERSION }); }, 500);
+  session.helloTimeout = setTimeout(() => netVersionFail(session), 8000);
+  netSend({ t: 'hello', version: GAME_VERSION });
 }
 // Friend play goes through the game's own server (a relay), so it works on any network; the old direct link is only a fallback.
 let RELAY_HTTP = location.port === '8777' ? 'http://127.0.0.1:8788' : location.origin;
@@ -4194,20 +4679,20 @@ function relayConn(code, role, onReady, onOpen, onNoRoom, onFail) {
 }
 function roomMsg(code, base) { const invite = new URL(base);
   if (invite.pathname === '/' && !invite.hostname.endsWith('.trycloudflare.com')) invite.pathname = location.pathname.replace(/[^\/]*$/, '');
-  invite.search = new URLSearchParams({ room: code }).toString(); invite.hash = ''; const link = invite.href;
+  invite.search = new URLSearchParams({ room: code, v: GAME_VERSION }).toString(); invite.hash = ''; const link = invite.href;
   $('netMsg').innerHTML = 'ROOM CODE: <b style="font-size:44px;letter-spacing:6px;color:#fff">' + code + '</b><br>Send your friend this link:<br><span id="roomLink" style="color:#fff;user-select:all;-webkit-user-select:all;word-break:break-all">' + link + '</span><br><button id="copyLink" style="margin-top:8px">COPY LINK</button><br>Waiting for your friend…';
   $('copyLink').onclick = () => { try { navigator.clipboard.writeText(link); $('copyLink').textContent = 'COPIED'; } catch (e) {} }; }
 function hostRoom() { RELAY_READY.then(hostRoom0); }
 function hostRoom0() {
   const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
-  netStatus('Opening room…'); net = { role: 'host', code };
+  netStatus('Opening room…'); net = { role: 'host', code }; showFriendPanel();
   relayConn(code, 'host',
     () => { fetch(RELAY_HTTP + '/share.json').then(r => r.json()).then(j => roomMsg(code, (location.hostname === '127.0.0.1' || location.hostname === 'localhost') && j.url ? j.url : location.origin)).catch(() => roomMsg(code, location.origin)); },
     c => netReady('host', c), null,
     () => hostRoomPeer(code));
 }
 function hostRoomPeer(code) {                  // fallback: direct browser-to-browser link
-  if (!window.Peer) return netStatus('Could not open the room. Check the internet connection.');
+  if (!window.Peer) { net = null; return netStatus('Could not open the room. Check the internet connection.'); }
   const peer = new Peer('qcshowdown-' + code); net = { role: 'host', peer, code };
   peer.on('open', () => roomMsg(code, location.origin));
   peer.on('connection', c => { let done = false; const go = () => { if (!done) { done = true; netReady('host', c); } }; if (c.open) go(); else { c.on('open', go); c.on('data', go); } });
@@ -4216,7 +4701,7 @@ function hostRoomPeer(code) {                  // fallback: direct browser-to-br
 function joinRoom(code) { RELAY_READY.then(() => joinRoom0(code)); }
 function joinRoom0(code) {
   code = (code || '').toUpperCase().trim(); if (code.length !== 4) return netStatus('Type the 4-letter room code.');
-  netStatus('Joining room ' + code + '…'); net = { role: 'guest', code };
+  netStatus('Joining room ' + code + '…'); net = { role: 'guest', code }; showFriendPanel();
   relayConn(code, 'guest', null, c => netReady('guest', c),
     () => { netStatus('No room with that code. Ask your friend to open a room first.'); net = null; },
     () => joinRoomPeer(code));
@@ -4227,7 +4712,14 @@ function joinRoomPeer(code) {
   peer.on('open', () => { const c = peer.connect('qcshowdown-' + code, { reliable: true }); c.on('open', () => netReady('guest', c)); });
   peer.on('error', e => { netStatus('Could not join: ' + (e.type === 'peer-unavailable' ? 'no room with that code' : e.type)); net = null; });
 }
-$('friendBtn').addEventListener('click', () => { if (net) return; $('netPanel').classList.remove('hidden'); });
+function showFriendPanel() {
+  // Back only closes this view: an existing room remains available to share.
+  const waiting = !!net;
+  $('hostBtn').disabled = waiting; $('joinBtn').disabled = waiting; $('codeIn').disabled = waiting;
+  if (net && net.conn && net.conn.open) $('netMsg').textContent = net.compatible ? 'FRIEND CONNECTED. Go back to select your fighter.' : 'Checking your friend’s game version…';
+  $('netPanel').classList.remove('hidden');
+}
+$('friendBtn').addEventListener('click', showFriendPanel);
 $('netClose').addEventListener('click', () => $('netPanel').classList.add('hidden'));
 $('hostBtn').addEventListener('click', hostRoom);
 $('joinBtn').addEventListener('click', () => joinRoom($('codeIn').value));
@@ -4280,8 +4772,10 @@ function adaptQuality(ms) {                                 // AUTO: judge the t
 function frame(now) {
   const t0 = performance.now();
   const el = Math.min(0.1, (now - last) / 1000); adaptQuality(now - last); aoWatch(now - last); fpsMeter(now - last); last = now; time += el;
-  if (game && game.slowT > 0) { game.slowT -= el; acc += el * 0.3 * (window.__ts || 1); } else acc += el * (window.__ts || 1);
-  if (game && game.cine && (game.cine.t -= el) <= 0) game.cine = null;
+  const activeEl = game && game.paused ? 0 : el;
+  poseDT = activeEl * (window.__ts || 1) * (game && game.slowT > 0 ? 0.3 : 1);
+  if (game && game.slowT > 0) { game.slowT -= activeEl; acc += el * 0.3 * (window.__ts || 1); } else acc += el * (window.__ts || 1);
+  if (game && game.cine && (game.cine.t -= activeEl) <= 0) game.cine = null;
   while (acc >= DT) {
     acc -= DT;
     if (game) { if (net && net.role === 'guest') guestStep(); else { step(); if (net && game) sendSnap(); } }
@@ -4290,9 +4784,9 @@ function frame(now) {
   }
   if (game) { syncFighter(game.p1); syncFighter(game.p2); if (game.cameo) syncFighter(game.cameo); updateHUD(); }
   else if (hub) [hub.p, ...hub.npcs.map(n => n.f)].forEach(syncFighter);
-  else previews.forEach(f => { f.root.position.set(f.x, 0, 0); f.mixer.update(el); f.guardW = 1; applyPose(f); faceCamera(f); });
-  if (centerTimer > 0 && centerTimer < 1e8 && (centerTimer -= el) <= 0) $('center').textContent = '';
-  { const sup = game && (game.p1.state === 'super' || game.p2.state === 'super' || game.cine || (game.dom && game.dom.wall && DOMAIN[game.dom.key].dark)); window.__hemi.intensity = lerp(window.__hemi.intensity, sup ? 0.22 : 0.55, 0.15); window.__key.intensity = lerp(window.__key.intensity, sup ? 0.5 : 1.7, 0.15); }
+  else previews.forEach(f => { f.root.position.set(f.x, 0, 0); f.mixer.update(el); f.guardW = 1; applyPose(f); faceCamera(f); if ((window.MODEL_META[f.key] || {}).nativeFace) updateFace(f); });
+  if (centerTimer > 0 && centerTimer < 1e8 && (centerTimer -= activeEl) <= 0) $('center').textContent = '';
+  { const sup = game && (game.p1.state === 'super' || game.p2.state === 'super' || game.cine || (game.dom && game.dom.wall && DOMAIN[game.dom.key].dark)); const lightBlend = 1 - Math.exp(-10 * el); window.__hemi.intensity = lerp(window.__hemi.intensity, sup ? 0.22 : 0.62, lightBlend); window.__key.intensity = lerp(window.__key.intensity, sup ? 0.5 : 1.95, lightBlend); window.__fill.intensity = lerp(window.__fill.intensity, sup ? 0.85 : 1.08, lightBlend); }   // reuse the existing rig; no extra lights or shadow passes on phones
   if (game && window.__rims) [game.p1, game.p2].forEach((f, i) => { const r = window.__rims[i]; r.color.set(f.c.ui); r.position.set(f.x - f.facing * 1.6, 4.2, -3.6); if (r.target) { r.target.position.set(f.x, 1.2, 0); r.target.updateMatrixWorld(); } });      // a thin rim of each fighter's own colour, from behind him
   updateArena(time); updateStages(time); updateCamera(time); syncRanveerVoice(game); beatTick();
   if (aoPass) aoPass.enabled = !(game && (game.dom || game.ult));
@@ -4331,9 +4825,6 @@ setTimeout(() => { try { const w = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
 new GLTFLoader().setDRACOLoader(DRACO).parse(b64ToBuf(window.XBOT_B64), '', gltf => {
   BASE = gltf;
   const loader = new GLTFLoader().setDRACOLoader(DRACO);
-  const embeddedBodies = Object.entries(window.MODEL_B64 || {}).map(([key, data]) =>
-    loader.parseAsync(b64ToBuf(data), '').then(body => { BODIES[key] = body; })
-      .catch(err => console.warn('Body ' + key + ' failed, using the stand-in', err)));
   const ranveerBody = loader.loadAsync('models/ranveer_arena.glb?v=portrait').then(body => {
     if (!AB.every(name => boneByName(body.scene, name))) throw new Error('Incomplete Ranveer skeleton');
     window.MODEL_META ||= {};
@@ -4346,6 +4837,7 @@ new GLTFLoader().setDRACOLoader(DRACO).parse(b64ToBuf(window.XBOT_B64), '', gltf
   const yetiBody = loader.loadAsync('models/yeti.glb').then(gltf => {
     ranveerYeti = gltf.scene;
   }).catch(err => console.warn('Yeti model failed, using the spirit fallback', err));
+  const keys = [...new Set([...Object.keys(window.MODEL_B64 || {}), ...Object.keys(window.MODEL_URL || {})])];
   const done = () => {
     $('loading').classList.add('hidden'); $('menuBody').classList.remove('hidden');
     buildMenu(); refreshPreview();
@@ -4395,7 +4887,18 @@ new GLTFLoader().setDRACOLoader(DRACO).parse(b64ToBuf(window.XBOT_B64), '', gltf
     }
     requestAnimationFrame(frame);
   };
-  Promise.all([...embeddedBodies, ranveerBody, yetiBody]).then(done);
+  let left = keys.length;
+  const loadedExtra = () => Promise.all([ranveerBody, yetiBody]).then(done);
+  if (!left) return loadedExtra();
+  keys.forEach(k => {
+    const loader = new GLTFLoader().setDRACOLoader(DRACO), loaded = g => { BODIES[k] = g; if (--left === 0) loadedExtra(); };
+    const failed = e => {
+      if (window.MODEL_URL?.[k]) { $('loading').textContent = 'Could not load ' + CHARS[k].name + '. Check your connection and reload.'; console.error('Fighter asset failed', k, e); return; }
+      console.warn('body ' + k + ' failed, using the stand-in', e); if (--left === 0) loadedExtra();
+    };
+    if (window.MODEL_URL?.[k]) loader.load(window.MODEL_URL[k], loaded, undefined, failed);
+    else loader.parse(b64ToBuf(window.MODEL_B64[k]), '', loaded, failed);
+  });
 }, err => { $('loading').textContent = 'Could not load the fighters: ' + err; });
 window.__dbg = { get game() { return game; }, get net() { return net; }, CHARS, hit, startSuper, startMove, camera, THREE, worldEvent, renderer, scene, startDomain, startClash, ko, startUlt, setStage, get stage() { return stageI; }, get hub() { return hub; }, enterHub, showcaseHimanshu: startShowcase, samples: () => Object.keys(SMP).length + ' of ' + SMP_FILES.length };
 </script>

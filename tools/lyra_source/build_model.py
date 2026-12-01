@@ -1,0 +1,431 @@
+"""Independent screenshot-inspired character. Run with Blender --background --python.
+No Meshy assets, paid APIs, or downloaded meshes are used.
+"""
+import bpy, math, json, sys
+from pathlib import Path
+from mathutils import Vector
+from math import sin, cos, pi
+
+OUT = Path(__file__).resolve().parent
+bpy.ops.object.select_all(action='SELECT')
+bpy.ops.object.delete(use_global=False)
+for x in list(bpy.data.materials): bpy.data.materials.remove(x)
+scene = bpy.context.scene
+character = bpy.data.collections.new('Adventurer • independent recreation')
+scene.collection.children.link(character)
+
+def material(name, color, roughness=.55, metal=0):
+    m = bpy.data.materials.new(name); m.diffuse_color = (*color, 1); m.use_nodes = True
+    p = m.node_tree.nodes.get('Principled BSDF')
+    p.inputs['Base Color'].default_value = (*color, 1)
+    p.inputs['Roughness'].default_value = roughness
+    p.inputs['Metallic'].default_value = metal
+    return m
+
+skin = material('Warm porcelain skin', (.72,.395,.235), .56)
+earmat = material('Ear and lip warmth', (.52,.205,.12), .6)
+lip = material('Rose peach lips', (.58,.22,.135), .5)
+lipLight = material('Lower lip', (.72,.32,.20), .53)
+hair = material('Chestnut hair', (.078,.030,.013), .51)
+hairLight = material('Chestnut raised strands', (.105,.043,.019), .5)
+hairDark = material('Deep hair channels', (.059,.022,.010), .55)
+for m in [hair,hairLight,hairDark]:m.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value=.28
+cloth = material('Midnight undersuit', (.012,.024,.028), .9)
+pants = material('Deep olive trousers', (.035,.042,.025), .91)
+leather = material('Honey saddle leather', (.19,.075,.018), .76)
+leatherDark = material('Dark leather armor', (.105,.075,.024), .7)
+leatherEdge = material('Leather edge piping', (.37,.20,.052), .62)
+gold = material('Antique bronze', (.28,.15,.035), .48, .65)
+goldDark = material('Shadow bronze', (.21,.12,.025), .5,.6)
+silver = material('Worn steel fittings', (.45,.47,.43), .34,.8)
+sole = material('Boot soles', (.013,.020,.018), .92)
+ivory = material('Ivory cape', (.82,.80,.72), .93)
+ivoryLight = material('Scarf highlights', (.94,.92,.84), .9)
+white = material('Eye whites', (.94,.95,.88), .3)
+iris = material('Olive green iris', (.16,.24,.047), .34)
+irisRim = material('Dark green limbal ring', (.032,.07,.012), .42)
+irisGold = material('Amber iris fibers', (.39,.39,.10), .42)
+black = material('Lashes and pupils', (.008,.011,.007), .4)
+glint = material('Eye catchlight', (1,1,1), .2)
+
+def finish(o, name, mat):
+    o.name = name
+    for c in list(o.users_collection): c.objects.unlink(o)
+    character.objects.link(o)
+    if mat: o.data.materials.append(mat)
+    if o.type == 'MESH':
+        for p in o.data.polygons: p.use_smooth = True
+    return o
+
+def mesh(name, verts, faces, mat, sub=0):
+    d = bpy.data.meshes.new(name); d.from_pydata(verts, [], faces); d.update()
+    o = bpy.data.objects.new(name,d); character.objects.link(o)
+    if mat: d.materials.append(mat)
+    for p in d.polygons: p.use_smooth = True
+    if sub:
+        m=o.modifiers.new('Smooth silhouette','SUBSURF');m.levels=sub;m.render_levels=sub
+    return o
+
+def uv(name, loc, scale, mat, seg=32, rings=20):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg,ring_count=rings,location=loc)
+    o=finish(bpy.context.object,name,mat);o.scale=scale
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    return o
+
+def cube(name, loc, scale, mat, bevel=.01):
+    bpy.ops.mesh.primitive_cube_add(size=1,location=loc)
+    o=finish(bpy.context.object,name,mat);o.dimensions=scale
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    if bevel:
+        m=o.modifiers.new('Rounded leather edges','BEVEL');m.width=bevel;m.segments=3
+        m=o.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
+    return o
+
+def tube(name, pts, radius, mat, radii=None, resolution=3):
+    d=bpy.data.curves.new(name,'CURVE');d.dimensions='3D';d.resolution_u=resolution
+    d.bevel_depth=radius;d.bevel_resolution=2;d.resolution_u=8
+    s=d.splines.new('BEZIER');s.bezier_points.add(len(pts)-1)
+    for i,(p,co) in enumerate(zip(s.bezier_points,pts)):
+        p.co=co;p.handle_left_type='AUTO';p.handle_right_type='AUTO';p.radius=radii[i] if radii else 1
+    d.use_fill_caps=True
+    o=bpy.data.objects.new(name,d);character.objects.link(o);d.materials.append(mat)
+    return o
+
+def limb(name,a,b,r1,r2,mat,depth=1):
+    # Smooth tapered section with rounded ends; local z follows the limb.
+    a,b=Vector(a),Vector(b);v=b-a
+    levels=[(0, .45*r1),(.06,r1),(.25,r1),(.75,r2),(.94,r2),(1,.45*r2)]
+    vs=[];fs=[];q=v.to_track_quat('Z','Y')
+    for t,r in levels:
+        for i in range(24):
+            p=q@Vector((r*cos(2*pi*i/24),depth*r*sin(2*pi*i/24),t*v.length)) + a
+            vs.append(p)
+    for j in range(len(levels)-1):
+        for i in range(24):
+            k=j*24+i;n=j*24+(i+1)%24;fs.append((k,n,n+24,k+24))
+    fs.extend([tuple(range(23,-1,-1)),tuple((len(levels)-1)*24+i for i in range(24))])
+    return mesh(name,vs,fs,mat,1)
+
+def loft(name, levels, mat, n=48, sub=1):
+    # z, half width, half depth, y offset, x offset
+    vs=[];fs=[]
+    for z,rx,ry,cy,cx in levels:
+        for i in range(n):
+            a=2*pi*i/n;vs.append((cx+rx*cos(a),cy+ry*sin(a),z))
+    for j in range(len(levels)-1):
+        for i in range(n):
+            k=j*n+i;l=j*n+(i+1)%n;fs.append((k,l,l+n,k+n))
+    fs.extend([tuple(range(n-1,-1,-1)),tuple((len(levels)-1)*n+i for i in range(n))])
+    return mesh(name,vs,fs,mat,sub)
+
+def ring(name,z,rx,ry,mat,r=.006,cx=0,cy=0):
+    p=[(cx+rx*cos(2*pi*i/48),cy+ry*sin(2*pi*i/48),z) for i in range(49)]
+    return tube(name,p,r,mat)
+
+def strap(name,pts,width,mat=leather,edge=True):
+    vs=[]
+    for i,p in enumerate(pts):
+        a=Vector(pts[max(0,i-1)]);b=Vector(pts[min(len(pts)-1,i+1)])
+        d=b-a;n=Vector((-d.z,0,d.x)).normalized()*width/2
+        vs.extend([Vector(p)-n,Vector(p)+n])
+    fs=[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(pts)-1)]
+    o=mesh(name,vs,fs,mat)
+    m=o.modifiers.new('Leather thickness','SOLIDIFY');m.thickness=.006
+    m=o.modifiers.new('Soft strap edges','BEVEL');m.width=.002;m.segments=2
+    if edge:
+        for j in range(2): tube(name+' stitching', [tuple(vs[i*2+j]+Vector((0,-.003,0))) for i in range(len(pts))],.0013,leatherEdge)
+    return o
+
+def buckle(name, center,w,h,angle=0):
+    x,y,z=center
+    pts=[]
+    for xx,zz in [(-w/2,-h/2),(-w/2,h/2),(w/2,h/2),(w/2,-h/2),(-w/2,-h/2)]:
+        pts.append((x+xx*cos(angle)-zz*sin(angle),y,z+xx*sin(angle)+zz*cos(angle)))
+    o=tube(name,pts,.0045,silver)
+    for p in o.data.splines[0].bezier_points:p.handle_left_type='VECTOR';p.handle_right_type='VECTOR'
+    tube(name+' tongue',[(x-w*.34*cos(angle),y-.003,z-w*.34*sin(angle)),(x+w*.2*cos(angle),y-.003,z+w*.2*sin(angle))],.0025,silver)
+
+# Body and fitted dark clothing.
+loft('Fitted midnight tunic',[(.76,.13,.082,0,0),(.81,.155,.092,0,0),(.91,.118,.078,0,0),(1.02,.128,.086,0,0),(1.13,.167,.104,0,0),(1.23,.182,.09,0,0),(1.28,.17,.072,0,0)],cloth)
+loft('Shaped leather cuirass',[(.86,.126,.085,0,0),(.91,.124,.086,0,0),(1.02,.14,.097,-.002,0),(1.12,.176,.115,-.002,0),(1.22,.182,.1,0,0),(1.265,.15,.075,0,0)],leatherDark)
+limb('Neck',(0,0,1.24),(0,-.008,1.455),.055,.058,skin)
+ring('Dark stand collar',1.32,.071,.064,cloth,.018)
+# Armor panel lines follow the front breastplate.
+for s in [-1,1]:
+    tube('Curved cuirass panel',[(s*.035,-.079,1.255),(s*.09,-.105,1.19),(s*.142,-.097,1.12),(s*.10,-.095,1.02),(s*.06,-.084,.90)],.0048,goldDark)
+    tube('Armor outer edging',[(s*.148,-.055,1.25),(s*.172,-.06,1.19),(s*.157,-.06,1.06),(s*.128,-.052,.96),(s*.124,-.05,.88)],.004,gold)
+    tube('Lower cuirass crescent',[(s*.123,-.052,.98),(s*.081,-.083,1.00),(s*.031,-.097,.97)],.0035,gold)
+    for z in [1.08,.94]: uv('Armor rivet',(s*.105,-.095,z),(.007,.004,.007),silver,16,10)
+tube('Center chest seam',[(0,-.083,1.25),(0,-.119,1.13),(0,-.1,1.0),(0,-.09,.88)],.0027,sole)
+
+# T-pose sleeves, arms, bracers and articulated-looking fingerless gloves.
+for s,side in [(-1,'Right'),(1,'Left')]:
+    uv(side+' shoulder cloth',(s*.188,0,1.255),(.09,.078,.075),cloth)
+    limb(side+' upper sleeve',(s*.18,0,1.255),(s*.46,0,1.255),.071,.052,cloth)
+    limb(side+' forearm sleeve',(s*.44,0,1.255),(s*.72,0,1.255),.053,.037,cloth)
+    limb(side+' bronze bracer',(s*.49,0,1.255),(s*.69,0,1.255),.057,.044,leather)
+    for x,r in [(.50,.058),(.525,.056),(.66,.048),(.685,.046)]:
+        tube(side+' bracer rim',[(s*x,r*cos(2*pi*i/32),1.255+r*sin(2*pi*i/32)) for i in range(33)],.006,gold if x in [.50,.685] else silver)
+    tube(side+' bracer front rib',[(s*.505,-.057,1.255),(s*.60,-.053,1.255),(s*.681,-.045,1.255)],.0038,goldDark)
+    for x in [.54,.585,.63]: uv(side+' bracer rivet',(s*x,-.055,1.27),(.005,.004,.005),silver,12,8)
+    limb(side+' glove cuff',(s*.70,0,1.255),(s*.745,0,1.255),.038,.036,cloth)
+    uv(side+' glove palm',(s*.782,0,1.255),(.062,.043,.023),cloth)
+    for i in range(4):
+        yy=-.031+i*.021;end=.90-[.017,0,.005,.027][i]
+        limb(side+' glove finger '+str(i),(s*.795,yy,1.255),(s*.845,yy,1.255),.0115,.010,cloth,.95)
+        limb(side+' exposed finger '+str(i),(s*.838,yy,1.255),(s*end,yy,1.253),.0102,.0084,skin,.95)
+    limb(side+' glove thumb',(s*.771,-.024,1.25),(s*.797,-.063,1.24),.016,.013,cloth)
+    limb(side+' exposed thumb',(s*.797,-.060,1.24),(s*.828,-.071,1.242),.013,.010,skin)
+    # Lower body.
+    limb(side+' upper trouser',(s*.085,0,.82),(s*.112,.002,.49),.079,.057,pants,1.0)
+    limb(side+' calf trouser',(s*.112,.002,.51),(s*.117,0,.25),.055,.040,pants)
+    tube(side+' trouser seam',[(s*.155,-.022,.80),(s*.165,-.02,.67),(s*.163,-.018,.52)],.0017,leatherDark)
+    ring(side+' thigh strap',.699,.078,.08,leather,.012,s*.097)
+    buckle(side+' thigh buckle',(s*.143,-.07,.70),.025,.025,.10*s)
+    # Knee shield: curved pointed surface.
+    uv(side+' knee armor',(s*.113,-.046,.482),(.052,.026,.065),leatherDark,24,16)
+    tube(side+' knee piping',[(s*.113-.045,-.059,.50),(s*.113-.037,-.07,.535),(s*.113+.034,-.07,.535),(s*.113+.045,-.059,.50),(s*.113,-.073,.426),(s*.113-.045,-.059,.50)],.0045,goldDark)
+    loft(side+' boot shaft',[(.095,.058,.061,-.005,s*.117),(.16,.055,.06,.005,s*.117),(.28,.057,.059,.004,s*.117),(.38,.068,.071,.006,s*.117),(.418,.073,.074,.006,s*.117)],leather)
+    boot=cube(side+' rounded boot foot',(s*.117,-.056,.077),(.142,.24,.108),leather,.045)
+    cube(side+' thick sole',(s*.117,-.052,.025),(.15,.252,.042),sole,.013)
+    ring(side+' ankle seam',.113,.06,.069,leatherDark,.003,s*.117,0)
+    ring(side+' rolled boot cuff',.414,.074,.075,leatherEdge,.009,s*.117,.006)
+    ring(side+' boot strap',.363,.071,.076,leather,.014,s*.117,.006)
+    buckle(side+' boot buckle',(s*.117,-.076,.363),.045,.038,-s*.15)
+    tube(side+' toe cap seam',[(s*.117-.057,-.086,.085),(s*.117-.047,-.11,.118),(s*.117,-.125,.129),(s*.117+.047,-.11,.118),(s*.117+.057,-.086,.085)],.0032,leatherDark)
+    tube(side+' boot side seam',[(s*.117+s*.054,-.005,.12),(s*.117+s*.049,-.013,.24),(s*.117+s*.061,-.009,.40)],.0024,leatherEdge)
+    for j in range(5):
+        cube(side+' sole tread',(s*.117,-.15+j*.044,.022),(.146,.015,.022),sole,.003)
+
+# Utility belts, buckle and hip pouches.
+loft('Wide waist belt',[(.873,.135,.095,0,0),(.88,.14,.099,0,0),(.918,.139,.1,0,0),(.923,.132,.093,0,0)],leather,48,0)
+ring('Waist upper piping',.919,.139,.10,leatherEdge,.0028)
+ring('Waist lower piping',.876,.139,.10,leatherEdge,.0028)
+buckle('Main square steel buckle',(0,-.105,.899),.055,.04)
+strap('Crossbody leather baldric',[(.145,-.074,1.253),(.10,-.111,1.16),(.035,-.126,1.06),(-.048,-.11,.968),(-.115,-.085,.89)],.032)
+for i in range(5):
+    t=(i+.4)/5;x=.145-.26*t;z=1.253-.363*t
+    uv('Baldric stud',(x,-.127 if .2<t<.75 else -.104,z),(.0045,.003,.0045),silver,12,8)
+buckle('Baldric keeper',(.042,-.132,1.071),.035,.025,-.59)
+strap('Low diagonal utility belt',[(-.14,-.04,.863),(-.09,-.105,.83),(0,-.119,.786),(.11,-.087,.755),(.153,-.025,.767)],.032)
+strap('Crossing hip belt',[(-.15,-.04,.768),(-.10,-.103,.774),(0,-.121,.82),(.10,-.09,.859),(.142,-.03,.865)],.025)
+buckle('Hip belt buckle',(.085,-.115,.766),.038,.029,.36)
+for s,side in [(-1,'Right'),(1,'Left')]:
+    for j in range(2):
+        x=s*(.152+.032*j);z=.813-.012*j;y=-.06+.045*j
+        o=cube(side+' utility pouch '+str(j),(x,y,z),(.061,.06,.12),leather,.009);o.rotation_euler.y=-s*.15
+        o=cube(side+' pouch flap '+str(j),(x,y-.035,z+.039),(.065,.013,.045),leatherEdge,.008);o.rotation_euler.y=-s*.15
+        uv(side+' pouch snap',(x,y-.044,z+.033),(.006,.003,.006),silver,16,8)
+        for dx in [-.023,.023]:tube(side+' pouch stitched edge',[(x+dx,y-.033,z-.045),(x+dx,y-.036,z+.014)],.0013,leatherEdge)
+
+# Cape with sculpted longitudinal folds and a softly scalloped hem.
+vs=[];fs=[];NU=56;NT=28
+def cape_point(u,t):
+    w=.211+.213*t**.8
+    return (u*w,.078+.165*t+.029*(.25+.75*t)*cos(u*5.4*pi),1.306-.566*t+.022*t**5*cos(u*5.4*pi)-.028*t*abs(u)**4)
+for j in range(NT+1):
+    for i in range(NU+1): vs.append(cape_point(-1+2*i/NU,j/NT))
+for j in range(NT):
+    for i in range(NU):
+        a=j*(NU+1)+i;fs.append((a,a+1,a+NU+2,a+NU+1))
+o=mesh('White folded traveling cape',vs,fs,ivory,1)
+m=o.modifiers.new('Cloth thickness','SOLIDIFY');m.thickness=.004
+tube('Cape tailored hem',[cape_point(-1+2*i/70,1) for i in range(71)],.0026,ivoryLight)
+for s in [-1,1]:tube('Cape side seam',[cape_point(s,j/30) for j in range(31)],.0024,ivoryLight)
+# Layered bronze pauldron on the braid shoulder.
+for i in range(3):
+    x=.207+i*.023
+    uv('Layered left shoulder bronze '+str(i),(x,0,1.276-i*.012),(.096-i*.009,.094-i*.008,.036),goldDark,32,16)
+    tube('Pauldron engraved rim '+str(i),[(x+.082*cos(pi*k/24),-.08*sin(pi*k/24),1.282-i*.012+.014*sin(pi*k/24)) for k in range(25)],.004,gold)
+# Continuous draped cowl: gathered at the neck and wider across the shoulders.
+vs=[];fs=[]
+for j in range(13):
+    t=j/12
+    for i in range(64):
+        a=2*pi*i/64;front=max(0,-sin(a))
+        x=(.081+.171*t)*cos(a);y=(.066+.064*t)*sin(a)-.014*t
+        z=1.351-.061*t-.035*front*t+.008*sin(t*5*pi)*(front+.3)
+        vs.append((x,y,z))
+for j in range(12):
+    for i in range(64):
+        k=j*64+i;n=j*64+(i+1)%64;fs.append((k,k+64,n+64,n))
+o=mesh('Draped folded ivory cowl',vs,fs,ivoryLight,1)
+m=o.modifiers.new('Cowl cloth thickness','SOLIDIFY');m.thickness=.005
+for t in [.35,.68,.97]:
+    pts=[]
+    for i in range(33):
+        a=pi+pi*i/32;front=-sin(a)
+        pts.append(((.081+.171*t)*cos(a),(.066+.064*t)*sin(a)-.014*t-.002,1.351-.061*t-.035*front*t+.008*sin(t*5*pi)*(front+.3)+.003))
+    tube('Soft scarf crease',pts,.0035,ivory)
+uv('Cape clasp',(.187,-.103,1.295),(.022,.012,.023),silver,24,12)
+uv('Cape clasp bronze center',(.187,-.114,1.295),(.012,.004,.013),gold,20,12)
+
+# Revised continuous face and integrated eyes.
+exec((OUT/'face_v2.py').read_text(), globals())
+
+# Sculpted hair flows from an offset crown and gathers at the braid-side nape.
+# These broad channels are geometry, not separate painted strands or scalp dots.
+def hair_cap(phi,t):
+    front=(1+cos(phi))/2
+    end=2.35-1.73*front**2
+    a=.025+(end-.025)*t
+    flow=phi+.44*sin(pi*t)*(1-front)+.24*t*t*sin(phi)
+    envelope=sin(pi*t)**.75
+    ridge=(.0075*((1+cos(11*flow))*.5)**2-.0015)*envelope
+    gather=max(0,(t-.64)/.36)**2*(1-front)
+    x=(.202+ridge)*sin(a)*sin(phi)+.035*(1-t)**3+.058*gather
+    back_flat=.026*(1-front)**2*sin(pi*t)**.5
+    y=.014-(.184-back_flat+ridge)*sin(a)*cos(phi)-.035*gather
+    z=1.59+(.232+ridge*.7)*cos(a)+.012*gather
+    # Keep a skin clearance even where the asymmetric nape pulls inward.
+    if PROFILE[0][0]<z<PROFILE[-1][0]:
+        rx,ry,cy=face_dims(z);rx+=.012;ry+=.012
+        q=(x/rx)**2+((y-cy)/ry)**2
+        if q<1 and q>1e-8:
+            k=q**-.5;x*=k;y=cy+(y-cy)*k
+    return (x,y,z)
+vs=[];fs=[];NP=144;NL=56
+for j in range(NL+1):
+    for i in range(NP):vs.append(hair_cap(2*pi*i/NP,j/NL))
+for j in range(NL):
+    for i in range(NP):
+        a=j*NP+i;b=j*NP+(i+1)%NP;fs.append((a,a+NP,b+NP,b))
+fs.append(tuple(range(NP)))
+o=mesh('Swept crown and gathered back locks',vs,fs,hair,1)
+m=o.modifiers.new('Protective hair shell','SOLIDIFY');m.thickness=.010
+
+# Closed, rounded lock volumes. The old open ribbons made hard flange seams.
+def lock(name,pts,widths,depth=.018,facing=(0,-1,0)):
+    centers=[];ww=[]
+    def cat(p0,p1,p2,p3,t):
+        return .5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t)
+    pp=[Vector(p) for p in pts]
+    for i in range(len(pp)-1):
+        for j in range(8):
+            t=j/8;centers.append(cat(pp[max(0,i-1)],pp[i],pp[i+1],pp[min(len(pp)-1,i+2)],t))
+            ww.append(max(.002,cat(widths[max(0,i-1)],widths[i],widths[i+1],widths[min(len(pp)-1,i+2)],t)))
+    centers.append(pp[-1]);ww.append(widths[-1]);verts=[];faces=[];N=16
+    for i,p in enumerate(centers):
+        tangent=(centers[min(i+1,len(centers)-1)]-centers[max(0,i-1)]).normalized()
+        side=tangent.cross(Vector(facing))
+        if side.length<.01:side=tangent.cross(Vector((0,0,1)))
+        side.normalize();out=side.cross(tangent).normalized()
+        thick=max(.0015,depth*(ww[i]/max(widths))**.7)
+        for j in range(N):
+            ang=2*pi*j/N;verts.append(p+side*(ww[i]*.5*cos(ang))+out*(thick*sin(ang)))
+    for i in range(len(centers)-1):
+        for j in range(N):
+            a=i*N+j;b=i*N+(j+1)%N;faces.append((a,a+N,b+N,b))
+    faces.extend([tuple(range(N)),tuple((len(centers)-1)*N+j for j in range(N-1,-1,-1))])
+    return mesh(name,verts,faces,hair,1)
+
+# Broad, shallow clumps overlap the shell; root cross-sections stay buried.
+# Reduced depth keeps the sweep from reading as separate cylindrical pieces.
+lock('Main diagonal fringe',[(.062,.006,1.797),(.012,-.103,1.764),(-.080,-.132,1.696),(-.150,-.111,1.618),(-.182,-.083,1.524),(-.169,-.075,1.443),(-.133,-.063,1.397)],[.010,.080,.092,.080,.066,.045,.003],.012)
+lock('Outer swept temple wave',[(.045,.022,1.799),(-.065,-.070,1.755),(-.148,-.070,1.675),(-.188,-.039,1.580),(-.192,-.029,1.487),(-.173,-.031,1.425),(-.148,-.038,1.405)],[.008,.078,.081,.073,.064,.040,.002],.009)
+# Upper right-side locks follow the cap surface instead of floating above it.
+def cap_lock_point(phi,t):
+    x,y,z=hair_cap(phi,t)
+    # Bury the crown start fully, then let only a shallow crest emerge.
+    # This avoids a near-tangent intersection that produces a bright split seam.
+    root=max(0,1-(t-.22)/.33)**2
+    return (x*.955,.014+(y-.014)*.955,z-.005-.014*root)
+lock('Right parted wave',[cap_lock_point(.2,.22),cap_lock_point(.7,.55),cap_lock_point(1.,.78),cap_lock_point(1.3,.88),cap_lock_point(1.55,.96)],[.003,.058,.061,.046,.003],.008,facing=(1,-.55,0))
+# A single descending gather exits behind the right ear and enters the plait.
+# Its tiny root is inside the cap; no standalone horizontal nape loop remains.
+lock('Braid side gather',[(.171,.047,1.599),(.184,.025,1.545),(.184,-.004,1.482),(.172,-.059,1.413),(.158,-.114,1.351)],[.006,.046,.044,.038,.032],.012,facing=(1,-.5,0))
+# Three continuous rounded plait volumes, with enough depth to read the weave.
+# One material lets the union blend their junctions and avoids a striped zipper.
+for strand in range(3):
+    pts=[];rr=[]
+    for j in range(81):
+        t=j/80;a=t*4.5*2*pi+strand*2*pi/3
+        cx=.157+.016*sin(t*pi);cy=-.115-.043*t;z=1.373-.239*t
+        r=.0175*(1-.38*t)
+        pts.append((cx+r*sin(a),cy+.011*cos(2*a),z));rr.append(1-.38*t)
+    tube('Woven braid volume '+str(strand),pts,.0135,hair,rr)
+ring('Braid tie',1.132,.020,.017,gold,.004,.157,-.158)
+for j in range(5):
+    a=2*pi*j/5
+    lock('Braid tapered end '+str(j),[(.158+.010*cos(a),-.158+.008*sin(a),1.133),(.162+.018*cos(a),-.161+.012*sin(a),1.090),(.160+.019*cos(a),-.164+.012*sin(a),1.065+.008*sin(a))],[.012,.014,.002],.005)
+
+# Apply geometry modifiers and convert curves so the GLB has the same shape.
+bpy.ops.object.select_all(action='DESELECT')
+for o in list(character.objects):
+    bpy.context.view_layer.objects.active=o;o.select_set(True)
+    if o.type=='CURVE': bpy.ops.object.convert(target='MESH')
+    for mod in list(o.modifiers):
+        try: bpy.ops.object.modifier_apply(modifier=mod.name)
+        except RuntimeError: pass
+    o.select_set(False)
+
+# Combine by material to keep draw calls reasonable and retain editable components.
+for mat in bpy.data.materials:
+    objects=[o for o in character.objects if o.type=='MESH' and o.data.materials and o.data.materials[0]==mat]
+    if not objects: continue
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objects:o.select_set(True)
+    bpy.context.view_layer.objects.active=objects[0]
+    bpy.ops.object.join();bpy.context.object.name=mat.name
+    if mat == hair:
+        # Union the cap and swept locks into soft continuous sculpted clumps.
+        o=bpy.context.object
+        rem=o.modifiers.new('Seamless hair clumps','REMESH');rem.mode='VOXEL';rem.voxel_size=.0018;rem.use_smooth_shade=True
+        bpy.ops.object.modifier_apply(modifier=rem.name)
+        sm=o.modifiers.new('Soften hair transitions','SMOOTH');sm.factor=.5;sm.iterations=4
+        bpy.ops.object.modifier_apply(modifier=sm.name)
+bpy.ops.object.select_all(action='DESELECT')
+
+# Studio presentation; these objects are excluded from the exported asset.
+studio=bpy.data.collections.new('Studio • not exported');scene.collection.children.link(studio)
+def studio_object(o):
+    for c in list(o.users_collection):c.objects.unlink(o)
+    studio.objects.link(o)
+    return o
+floorMat=material('Studio charcoal',(.032,.043,.049),.86)
+bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-.005));o=studio_object(bpy.context.object);o.name='Studio floor';o.data.materials.append(floorMat)
+def area(name,loc,power,color,size):
+    d=bpy.data.lights.new(name,'AREA');d.energy=power;d.color=color;d.shape='DISK';d.size=size
+    o=bpy.data.objects.new(name,d);studio.objects.link(o);o.location=loc;o.rotation_euler=(Vector((0,0,1))-o.location).to_track_quat('-Z','Y').to_euler()
+area('Warm key',(-3,-4,5),420,(1,.88,.75),4)
+area('Soft cool fill',(3,-2,2.8),220,(.77,.87,1),3)
+area('Cape rim',(1,3,3.6),500,(1,.92,.8),3)
+world=scene.world or bpy.data.worlds.new('Studio world');scene.world=world;world.use_nodes=True
+world.node_tree.nodes.get('Background').inputs[0].default_value=(.12,.15,.18,1)
+world.node_tree.nodes.get('Background').inputs[1].default_value=.35
+bpy.ops.object.camera_add();cam=studio_object(bpy.context.object);scene.camera=cam;cam.data.type='ORTHO';cam.data.ortho_scale=2.23
+def camera(loc,target=(0,0,.95),scale=2.23):
+    cam.location=loc;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=scale
+camera((2.7,-6,2.45))
+scene.render.engine='CYCLES';scene.cycles.samples=48;scene.cycles.use_denoising=True
+scene.render.resolution_x=1400;scene.render.resolution_y=1500;scene.render.resolution_percentage=100
+scene.view_settings.view_transform='AgX'
+scene.render.image_settings.file_format='PNG'
+scene.render.film_transparent=False
+scene['Asset notes']='Independent screenshot-inspired recreation. Not the Meshy original. Static T-pose; no skeletal rig or animation.'
+
+# Export a portable, actual 3D file with native PBR materials.
+for o in character.objects:o.select_set(True)
+bpy.context.view_layer.objects.active=next(iter(character.objects))
+bpy.ops.export_scene.gltf(filepath=str(OUT/'adventurer.glb'),export_format='GLB',use_selection=True,export_animations=False,export_cameras=False,export_lights=False)
+bpy.ops.object.select_all(action='DESELECT')
+counts={'mesh_objects':len(character.objects),'vertices':sum(len(o.data.vertices) for o in character.objects),'triangles':sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in character.objects),'rigged':False,'animated':False,'source':'Independent geometry built from screenshot references; no downloaded source asset.'}
+(OUT/'model-info.json').write_text(json.dumps(counts,indent=2))
+bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'adventurer.blend'))
+review = '--review' in sys.argv
+views = [('face-side-right',(6,-.03,1.565),(0,0,1.565),.62),('face-side-left',(-6,-.03,1.565),(0,0,1.565),.62),('face-front',(0,-6,1.57),(0,0,1.565),.60),('face-angle',(2.7,-7,1.9),(0,0,1.565),.64)]
+if not review: views = [('three-quarter',(2.7,-6,2.45),(0,0,.95),2.23),('front',(0,-6,1.45),(0,0,.95),2.23),('back',(0,6,1.55),(0,0,.95),2.23),('side',(6,0,1.45),(0,0,.95),2.23)] + views
+if review:
+    scene.render.resolution_x=900;scene.render.resolution_y=1000;scene.cycles.samples=32
+for name,loc,target,scale in views:
+    camera(loc,target,scale);scene.render.filepath=str(OUT/'previews'/f'{name}.png');bpy.ops.render.render(write_still=True)
+camera((2.7,-6,2.45))
+for screen in bpy.data.screens:
+    for area in screen.areas:
+        if area.type=='VIEW_3D':
+            area.spaces.active.region_3d.view_location=(0,0,.95)
+            area.spaces.active.region_3d.view_rotation=cam.rotation_euler.to_quaternion()
+            area.spaces.active.region_3d.view_distance=2.7
+            area.spaces.active.shading.type='MATERIAL'
+bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'adventurer.blend'))
+print('MODEL_COMPLETE',json.dumps(counts),flush=True)

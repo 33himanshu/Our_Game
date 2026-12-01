@@ -2,7 +2,68 @@
 
 A 3D fighting game about our team, played in the browser on a computer or a phone.
 
-Fighters: **Himanshu** ("bhaiya bhaiya"), **Aman** ("cosine similarity") and **Charan** ("galti ho gayi... of course").
+Fighters: **Himanshu**, **Aman**, **Charan**, **Big Vegas**, **Ortiz**, and **Lyra**, the emerald wind ranger.
+
+## Lyra
+
+Lyra carries a broad steel sword with a wrapped grip and keeps her white cape, chestnut braid,
+and green eyes. SLASH/J performs sword cuts; kicks, grabs and movement use the
+existing controls. She walks slightly faster than the standard fighter. Her three
+confirmed sword cuts deal 6/7/11 base damage, with longer reach and slightly
+slower startup than ordinary punches. Buffer the next cut during a swing;
+a missed slash keeps its full active window before the follow-up starts.
+
+- **Gale Step** (SUPER/L): a brief windup, then a short dash into one 24-damage
+  sword strike. It can be blocked and misses outside its reach.
+- **Emerald Tempest** (DOMAIN/O): a 6.6-second wind arena. Its opening Riposte
+  counters the first frontal strike for 18 damage; grabs beat the opening.
+  Five marked wind strikes deal 44 total damage if all hit. Dodge the rings,
+  hold back to reduce damage, or parry three strikes to break the arena.
+  Both fighters regain normal control after the opening. Once per round;
+  opponents can answer with a domain clash.
+- **Skyfall** (ULT/U): a launcher, three airborne sword cuts, and a grounded
+  finish for 36 base damage. Once per match.
+
+The model is an independent screenshot-inspired recreation, not a Meshy download.
+Its 600 KB GLB has about 87,000 triangles. Eight directly downloaded Adobe Mixamo
+clips drive her sword cuts, low attack, dash, idle, walking and hit reaction.
+The counter and ultimate reuse the new cuts, aligned to their existing damage beats.
+Her raised-sword guard remains a Quaternius clip; the KayKit sword follows her right hand.
+Blade trails form a thin, short-lived arc and reset between swings.
+The cape follows the torso; the sword hand has a fixed grip rather than finger
+or cloth simulation. Face, eyelid and iris vertex colors are preserved. Skin eyelids blink over fixed eyes;
+blinking freezes with the fighter during pause and hit-stop.
+
+To rebuild with Blender (tested with 5.3):
+
+```bash
+mkdir -p tools/lyra_source/previews
+blender --background --python tools/lyra_source/build_model.py
+blender --background --python tools/lyra_source/prepare_mobile.py
+blender --background --python tools/rig_lyra.py -- tools/lyra_source/adventurer-mobile.glb
+```
+
+The selected free weapon source and license are included under
+`tools/assets/kaykit-sword/`. To regenerate the animation pack, first use `tools/export_lyra_animation.py` for
+the retained Quaternius guard, then run `python3 tools/build_lyra_mixamo.py
+--source-dir /path/to/local/mixamo-downloads`. Download the clips listed in
+`tools/lyra_mixamo_manifest.json` from Mixamo using FBX Binary, Without Skin,
+30 fps and no keyframe reduction, and name the local files as listed. The build
+uses Blender to retarget the animations and retains each source hash and credit
+in `LYRA_ANIM_META`. Original Mixamo FBXs are not included in the repository.
+
+The first two steps create editable source geometry and its reduced export;
+the last creates the rigged game GLB, portrait, posed preview, and validation JSON.
+Run the game on a local relay server, then check desktop, phone controls and
+two-player selection with `uv run --python 3.12 --with playwright python
+tests/lyra_character.py http://127.0.0.1:8821/`.
+
+[View Emerald Tempest](docs/lyra-domain.png) or
+[watch the mobile gameplay preview](docs/lyra-gameplay.mp4) or
+[inspect the rigged character](models/lyra-posed.png).
+[Front face](docs/lyra-face-front.png) · [Right profile](docs/lyra-profile-right.png) · [Left profile](docs/lyra-profile-left.png).
+Both profiles are rendered from the exported game GLB with
+`tools/render_lyra_profile.py`; the complete face is bound to the head.
 
 
 **Ranveer Allahbadia** joins the roster as a fictional podcast fighter. Select **RANVEER**
@@ -12,7 +73,8 @@ directly with `?showcase=ranveer` on the local game URL.
 
 ## Play it
 
-Online game: **https://33himanshu.github.io/Our_Game/**. Choose **PLAY WITH A
+Online game: **https://33himanshu.github.io/Our_Game/?v=2026.11.30.4**.
+Friend matches verify both players have the same version before starting. Choose **PLAY WITH A
 FRIEND**, open a room, and send its link to your friend. Online rooms use the
 Cloudflare relay configured in `relay.json`; the owner's laptop can be off.
 See [relay deployment and tests](server/cloudflare/README.md).
