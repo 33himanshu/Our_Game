@@ -249,6 +249,7 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
 .bars{min-width:0}
 #cards{display:grid;grid-template-columns:repeat(var(--roster-count,7),minmax(0,1fr));gap:6px}
 #cards .tile{width:100%!important;min-width:0}
+#cards .tile{width:100%!important;min-width:0}
 #cards .tn{font-size:14px;letter-spacing:.4px}
 #pausePanel{z-index:45;background:rgba(5,7,16,.88)}
 #pausePanel .sub{max-width:420px}
@@ -396,6 +397,7 @@ button{font-family:Oswald,Teko,Impact,sans-serif;letter-spacing:.08em}
 <script src="faces_real.js?v=1795767587"></script>
 <script src="models/bodies.js?v=1795840845"></script>
 <script src="models/lyra.js?v=20261130-face6"></script>
+<script src="models/kishan.js?v=20261201-kishan1"></script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
@@ -503,6 +505,20 @@ CHARS.lyra = {
   outfit: { top: '#226e53', pants: '#283e36', shoe: '#493c2f', sole: '#b4a885', skin: '#d4a17e' },
   lines: { start: L('Follow the wind.', 'Follow the wind.'), super: L('Gale Step!', 'Gale Step!'), win: L('One clean opening.', 'One clean opening.'), lose: L('Even the wind must rest.', 'Even the wind must rest.'), taunt: [L('Try to keep up.', 'Try to keep up.')], hit: [L('Still standing.', 'Still standing.')] }
 };
+CHARS.kishan = {
+  name: 'KISHAN', ui: '#4f8cff', pitch: 1.02, rate: 1.0, superName: 'DRIP TORNADO', ownHands: true,
+  catch: '"Chappal chhod aaya, speed pakadne ke liye."', superDesc: 'Super: DRIP TORNADO — beyblade skirt spin, twin gales & 100% Attendance stamp', build: 1.0, team: 'Barefoot Whirlwind',
+  superLong: 'ECHO FLOW + FLYING CHAPPAL: Fastest barefoot footwork & light rolls. Dodging attacks (CHAPPAL LEFT AT HOME) or landing hits stores up to 3 Echoes; heavies at 2+ Echoes trigger a Phantom Echo Strike from behind! Taunt throws a stamina-draining Flying Chappal. Super: DRIP TORNADO. Domain: MORNING ASSEMBLY. Ult: FULL ATTENDANCE.',
+  outfit: { top: '#eceff4', pants: '#1f2f52', shoe: '#947062', sole: '#947062', skin: '#947062' },
+  lines: {
+    start: L('Chappal baahar hai. Fight andar.', 'चप्पल बाहर है। फ़ाइट अंदर।'),
+    super: L('Drip Tornado! Uniform check pass karo!', 'ड्रिप टॉर्नेडो! यूनिफ़ॉर्म चेक पास करो!'),
+    win: L('Zero chappal, full attendance.', 'ज़ीरो चप्पल, फ़ुल अटेंडेंस।'),
+    lose: L('Aaj half-day chahiye tha...', 'आज हाफ़-डे चाहिए था...'),
+    taunt: [L('Chappal chhod aaya... par yeh lo!', 'चप्पल छोड़ आया... पर ये लो!'), L('Uniform check! Shoes kahaan hain?', 'यूनिफ़ॉर्म चेक! शूज़ कहाँ हैं?')],
+    hit: [L('Sirf hawa lagi!', 'सिर्फ़ हवा लगी!'), L('Pinafore armour active hai.', 'पिनाफ़ोर आर्मर एक्टिव है।')]
+  }
+};
 const KEYS = Object.keys(CHARS);
 const WIN_CAPTION = {
   himanshu: 'Bhaiya ne bulaya, chai aa gayi, match khatam.',
@@ -511,7 +527,8 @@ const WIN_CAPTION = {
   big_vegas: 'The house always wins. Tonight the house was Big Vegas.',
   ortiz: 'One, two, three: pinned. El Regrado keeps the belt.',
   ranveer: 'Episode wrapped. Even the Himalayan Yeti hit subscribe.',
-  lyra: 'One clean opening. One decisive cut.'
+  lyra: 'One clean opening. One decisive cut.',
+  kishan: 'Quiet footsteps, long navy pleats, and an echo that hits right after the whistle.'
 };
 // Credit: shrine model "Malevolent Shrine | Jujutsu Kaisen" (https://skfb.ly/oKUGz) by NexusB, licensed CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Reduced and recompressed for the web.
 // Credit: hands model "Self Embodiment of Perfection | Jujutsu Kaisen" (https://skfb.ly/oLDy6) by NexusB, licensed CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Reduced and recompressed for the web.
@@ -520,6 +537,7 @@ const TICKER = [
   'Charan says "galti ho gayi". Sources confirm: of course.',
   'Himanshu calls "bhaiya, bhaiya". Chai arrives. Fight resumes.',
   'Ranveer asks the referee: "Have you ever seen a Yeti in the server room?"',
+  'Kishan dodges a full combo barefoot, smiles once, and his echo finishes the job.',
   'Judge login expired mid-round. Referee asks both fighters to run codex login.',
   'Opus scores exactly 0.50. Medium or Easy? Exit polls, as usual, were wrong.',
   'Docker restarted during the fight. Nobody re-read it.',
@@ -928,7 +946,7 @@ function Fighter(key, x, facing, cpu) {
       if (modelMeta.preserveMaterials) {
         o.material = o.material.clone();
         if (key === 'lyra') o.material.userData.baseEmission = { color: o.material.emissive.clone(), intensity: o.material.emissiveIntensity };
-        if (key === 'ranveer' && /skin|face pigment|ear shadow|natural lip/i.test(o.material.name)) {
+        if ((key === 'ranveer' && /skin|face pigment|ear shadow|natural lip/i.test(o.material.name)) || (key === 'kishan' && /kishan_face|kishan_skin/i.test(o.material.name))) {
           o.material.userData.softFace = true;
           if (o.material.map && o.geometry.hasAttribute('_portrait_blend')) {
             o.material.vertexColors = false;
@@ -966,7 +984,7 @@ function Fighter(key, x, facing, cpu) {
     this.head.position.copy(hp).add(new THREE.Vector3(0, 0.13, 0.02)); this.head.quaternion.identity();
     scene.add(this.head); this.bones.Neck.attach(this.head); this.hideHead = true;
   }
-  if (this.real && !DARKSTAGE && key !== 'ranveer' && key !== 'lyra') {
+  if (this.real && !DARKSTAGE && key !== 'ranveer' && key !== 'lyra' && key !== 'kishan') {
     this.gloves = [];
     for (const side of ['Left', 'Right']) {
       const fa = this.bones[side + 'ForeArm'], hd = this.bones[side + 'Hand'];
@@ -1113,7 +1131,7 @@ const _mq1 = new THREE.Quaternion(), _mq2 = new THREE.Quaternion();
 const MX = !!(window.ANIM && ANIM.clips.mx_jab) && !/[?&]mx=0/.test(location.search);          // animator-made fight clips (anim_mx.js); ?mx=0 shows the old movement
 const MXMAP = { jab: 'mx_jab', cross: 'mx_cross', upper: 'mx_upper', dashpunch: 'mx_dash', kick: 'mx_kick', kick2: 'mx_kick2', flykick: 'mx_fly', sweep: 'mx_sweep' };
 const MXBLOCK = /[?&]blk=B/.test(location.search) ? 'mx_blockB' : 'mx_blockA';
-const MXVAR = { himanshu: { cross: 'mx_hook' }, aman: { cross: 'mx_elbow', kick: 'mx_side' }, charan: { cross: 'mx_combo' }, big_vegas: { cross: 'mx_hook' }, ortiz: { cross: 'mx_elbow', kick: 'mx_side' }, ranveer: { cross: 'mx_hook', kick: 'mx_side' } };   // each fighter throws some moves his own way
+const MXVAR = { himanshu: { cross: 'mx_hook' }, aman: { cross: 'mx_elbow', kick: 'mx_side' }, charan: { cross: 'mx_combo' }, big_vegas: { cross: 'mx_hook' }, ortiz: { cross: 'mx_elbow', kick: 'mx_side' }, ranveer: { cross: 'mx_hook', kick: 'mx_side' }, kishan: { cross: 'mx_hook', kick: 'mx_side' } };   // each fighter throws some moves his own way
 function mxClip(f) { if (!(MX && f.state === 'atk' && f.moveName)) return null; const k = (MXVAR[f.key] || {})[f.moveName] || MXMAP[f.moveName]; return k ? ANIM.clips[k] || ANIM.clips[MXMAP[f.moveName]] || null : null; }
 function mxLimb(f) { const c = mxClip(f); if (!c || !c.limb) return null; return /Hand/.test(c.limb) && f.gloves ? f.gloves[c.limb === 'LeftHand' ? 0 : 1] : f.bones[c.limb]; }
 // Absolute bends in body axes keep both knees drawn toward the chest during the roll.
@@ -1137,8 +1155,14 @@ function animFor(f) {
   if (f.key === 'lyra') { const ranger = lyraAnimation(f, C, st); if (ranger) return ranger; }
   if (MX && C.mx_idle && (s === 'idle' || s === 'walk')) {            // each fighter has his own way of standing; walking keeps it going above the legs
     const ic = f.key === 'himanshu' ? C.mx_idleH : C.mx_idle, base = { c: ic, u: (f.anim || 0) / 60 * (f.key === 'charan' ? 1.35 : 1) };
+    const flick = f.key === 'kishan' && (f.tauntAnim || 0) > 0 ? Math.sin(clamp((0.28 - f.tauntAnim) / 0.28, 0, 1) * Math.PI) : 0;
     const headPose = f.key === 'ranveer' ? (i, rotation) => {
       if (AB[i] === 'Head') rotation.premultiply(_afq.setFromAxisAngle(XAX, -0.14));
+    } : flick > 0 ? (i, rotation) => {
+      const n = AB[i];
+      if (n === 'RightArm') rotation.premultiply(_afq.setFromAxisAngle(XAX, -1.15 * flick)).premultiply(_afq.setFromAxisAngle(YAX, -0.45 * flick));
+      else if (n === 'RightForeArm' || n === 'RightHand') rotation.premultiply(_afq.setFromAxisAngle(XAX, -0.55 * flick));
+      else if (A_UPPER[i]) rotation.premultiply(_afq.setFromAxisAngle(YAX, 0.24 * flick));
     } : null;
     if (s === 'idle' && (f.locoW || 0) < 0.001) return { base, fn: headPose };
     if (s === 'walk') f.walkU = (f.walkU || 0) + poseDT * 1.3 * (f.vx * f.facing >= 0 ? 1 : -1);
@@ -1200,6 +1224,23 @@ function animFor(f) {
         if (AB[i] === 'Head') q.premultiply(_afq.setFromAxisAngle(XAX, -0.1 * accent));
       }
     };
+  }
+  if (s === 'super' && f.key === 'kishan') {
+    if (t < 0.72) {
+      const sp = smooth(clamp(t / 0.16, 0, 1)) * (1 - smooth(clamp((t - 0.62) / 0.10, 0, 1)));
+      return { base: { c: C.cast, u: t * 1.5 }, fast: 1, fn: (i, q) => {
+        const n = AB[i];
+        if (n === 'LeftArm') q.premultiply(_afq.setFromAxisAngle(ZAX, 0.85 * sp));
+        else if (n === 'RightArm') q.premultiply(_afq.setFromAxisAngle(ZAX, -0.85 * sp));
+        else if (A_UPPER[i]) q.premultiply(_afq.setFromAxisAngle(XAX, 0.18 * sp));
+      } };
+    }
+    if (t < 0.96) {
+      const dc = C.mx_dash || C.cross;
+      return { base: { c: dc, u: clamp((t - 0.72) / 0.24, 0, 1) * aLen(dc) }, fast: 1, lunge: 0.22 };
+    }
+    const sc = C.slam || C.mx_kick2 || C.mx_upper;
+    return { base: { c: sc, u: clamp((t - 0.96) / 0.20, 0, 1) * aLen(sc) }, fast: 1, lunge: 0.18 };
   }
   if (s === 'super' && f.key === 'charan') return { base: { c: C.slam, u: clamp(t / 0.9, 0, 1) * aLen(C.slam) }, fast: 1 };
   if (s === 'domain') {
@@ -1463,7 +1504,7 @@ const RULES = {                                        // from the second round 
   tired: { name: 'LONG SPRINT',     sub: 'breath comes back at half speed' },
   crit:  { name: 'REGRADE ROUND',   sub: 'one hit in four is a critical' },
 };
-const HEAVY = ['kick2', 'dashpunch', 'flykick', 'upper', 'sweep'], SPD = { himanshu: 0.9, aman: 1, charan: 1.14, big_vegas: 0.95, ortiz: 0.82, ranveer: 1.02, lyra: 1.08 };
+const HEAVY = ['kick2', 'dashpunch', 'flykick', 'upper', 'sweep'], SPD = { himanshu: 0.9, aman: 1, charan: 1.14, big_vegas: 0.95, ortiz: 0.82, ranveer: 1.02, lyra: 1.08, kishan: 1.15 };
 const BANTER = {                                      // one line each before the first round, aimed at the one across the ring
   himanshu: { aman: L('Bhaiya, cosine baad mein. Pehle ship karo.', 'भैया, कोसाइन बाद में। पहले शिप करो।'), charan: L('Bhaiya, is baar galti mat karna.', 'भैया, इस बार गलती मत करना।'), ranveer: L('Bhaiya podcast baad mein, pehle ship karo.', 'भैया पॉडकास्ट बाद में, पहले शिप करो।') },
   aman: { himanshu: L('Yeh fight pichhli se 0.97 similar hai.', 'यह फ़ाइट पिछली से ज़ीरो पॉइंट नाइन सेवन सिमिलर है।'), charan: L('Tumhari galti bhi similar hai.', 'तुम्हारी गलती भी सिमिलर है।'), ranveer: L('Yeh question pichhle episode se 0.94 similar hai.', 'यह क्वेश्चन पिछले एपिसोड से ज़ीरो पॉइंट नाइन फ़ोर सिमिलर है।') },
@@ -1482,6 +1523,16 @@ const BANTER = {                                      // one line each before th
 BANTER.himanshu.lyra = L('Bhaiya, aim once. Ship once.', 'भैया, एक निशाना। एक बार शिप।');
 BANTER.aman.lyra = L('Your aim is suspiciously similar.', 'तुम्हारा निशाना कुछ ज़्यादा ही सिमिलर है।');
 BANTER.charan.lyra = L('I meant to dodge that. Of course.', 'मुझे उससे बचना था। ऑफ़ कोर्स।');
+BANTER.kishan = {
+  himanshu: L('Bhaiya ship baad mein, pehle mere echo se bacho.', 'भैया शिप बाद में, पहले मेरे एको से बचो।'),
+  aman: L('Do baar maroonga, cosine dono mein alag aayega.', 'दो बार मारूँगा, कोसाइन दोनों में अलग आएगा।'),
+  charan: L('Tum phisloge, main bina awaaz nikal jaunga.', 'तुम फिसलोगे, मैं बिना आवाज़ निकल जाऊँगा।'),
+  ranveer: L('Podcast ke baad ek barefoot sprint ho jaaye, bro.', 'पॉडकास्ट के बाद एक बेयरफुट स्प्रिंट हो जाए, ब्रो।'),
+  lyra: L('Fast wind, faster shadow.', 'तेज़ हवा, उससे तेज़ परछाईं।')
+};
+BANTER.himanshu.kishan = L('Bhaiya nange paon bhi release block nahi kar paoge.', 'भैया नंगे पाँव भी रिलीज़ ब्लॉक नहीं कर पाओगे।');
+BANTER.aman.kishan = L('Tumhara echo aur original 0.98 similar lag rahe hain.', 'तुम्हारा एको और ओरिजिनल 0.98 सिमिलर लग रहे हैं।');
+BANTER.ranveer.kishan = L('Bro, uniform aur barefoot aura bilkul viral material hai!', 'ब्रो, यूनिफ़ॉर्म और बेयरफुट ऑरा बिल्कुल वायरल मटेरियल है!');
 for (const k in CHARS) { const ln = CHARS[k].lines; for (const n in ln) { if (Array.isArray(ln[n])) ln[n].forEach((l, i) => l.id = k + '/' + n + (i + 1)); else ln[n].id = k + '/' + n; } }   // every line has a name a recording can replace: himanshu/super, aman/taunt2 ...
 let game = null, diff = 'normal', sel = { p1: null, p2: null };
 const keys = {}, pressed = new Set();
@@ -1668,10 +1719,11 @@ const NAMES = {
   ortiz: { jab: 'LUCHA JAB', cross: 'CLOTHESLINE', upper: 'POWERBOMB UPPERCUT', kick: 'DROPKICK', kick2: 'TOP-ROPE ROUNDHOUSE', lowpunch: 'LOW BLOW', dashpunch: 'SPEAR', flykick: 'FLYING CROSS-BODY', sweep: 'LEG SWEEP', grab: 'SUPLEX' },
   lyra: { jab: 'QUICK SLASH', cross: 'CROSS CUT', upper: 'SKYWARD STRIKE', kick: 'TRAIL KICK', kick2: 'MOONLIT ROUNDHOUSE', lowpunch: 'LOW CUT', dashpunch: 'GALE LUNGE', flykick: 'HAWK DIVE', sweep: 'BRUSH SWEEP', grab: 'SNARE THROW' },
   ranveer: { jab: 'TRS MIC JAB', cross: 'BICEP CROSS', upper: 'YETI UPPERCUT', kick: 'SPIRITUAL KICK', kick2: 'KUNDALINI ROUNDHOUSE', lowpunch: 'LOW QUESTION', dashpunch: 'PODCAST DASH', flykick: 'ASTRAL DROP', sweep: 'MONK MODE SWEEP', grab: 'HOT SEAT SLAM' },
+  kishan: { jab: 'LIGHT JAB', cross: 'PLEAT CROSS', upper: 'WHIRLWIND UPPER', kick: 'BAREFOOT SNAP', kick2: 'CRESCENT ROUNDHOUSE', lowpunch: 'LOW PALM', dashpunch: 'PHANTOM LUNGE', flykick: 'SKY STEP KICK', sweep: 'HEM SWEEP', grab: 'SHADOW FLIP' },
 };
 const CHAIN = { P: { P: 'cross', K: 'kick' }, PP: { P: 'upper', K: 'kick2' }, PK: { K: 'kick2' }, K: { K: 'kick2' } };   // P,P,P · P,P,K · P,K,K · K,K
 const RANVEER_PULSES = [0.20, 0.39, 0.58, 0.84];
-const SUPER_DUR = { himanshu: 0.95, aman: 1.25, charan: 1.1, big_vegas: 1.3, ortiz: 1.6, ranveer: 1.15, lyra: 0.82 };
+const SUPER_DUR = { himanshu: 0.95, aman: 1.25, charan: 1.1, big_vegas: 1.3, ortiz: 1.6, ranveer: 1.15, lyra: 0.82, kishan: 1.16 };
 
 // ---------------- audio: fight samples and browser-generated music
 let AC = null, musicOn = true, amb = null;
@@ -1885,7 +1937,7 @@ function emote(i, k, fromNet) {
 function myEmote(k) { emote(net && net.role === 'guest' ? 1 : 0, k); $('emoTray').classList.add('hidden'); }
 function say(f, line) { }                         // dialogue is off: no voice, no speech bubble, nothing sent to a friend
 function resetFighter(f, x, facing) {
-  Object.assign(f, { x, y: 0, vx: 0, vy: 0, facing, hp: MAXHP, hpShow: MAXHP, state: 'idle', t: 0, chain: '', buf: null, stun: 0, flash: 0, move: null, hits: 0, air: 0, bounced: 0, critNext: false, rageOn: false, airRot: 0, domUsed: false, invT: 0, inDom: 0, stam: 100, staminaDelay: 0, breathCue: 0, blockAge: 9, guardHeld: false, guardLock: 0, rollCd: 0, rollDir: 0, parryCd: 0, parryNext: false, juggle: 0 });
+  Object.assign(f, { x, y: 0, vx: 0, vy: 0, facing, hp: MAXHP, hpShow: MAXHP, state: 'idle', t: 0, chain: '', buf: null, stun: 0, flash: 0, move: null, hits: 0, air: 0, bounced: 0, critNext: false, rageOn: false, airRot: 0, domUsed: false, invT: 0, inDom: 0, stam: 100, staminaDelay: 0, breathCue: 0, blockAge: 9, guardHeld: false, guardLock: 0, rollCd: 0, rollDir: 0, parryCd: 0, parryNext: false, juggle: 0, echo: 0 });
   f.tilt.rotation.set(0, 0, 0); f.tilt.position.set(0, 0, 0);
 }
 function startFight(training = false) {
@@ -1953,8 +2005,9 @@ function startMove(f, name) {
 function rollEvades(f) {
   return f.state === 'roll' && f.t >= 0.035 && f.t < 0.28;
 }
+function rollCost(f) { return f.key === 'kishan' ? 14 : ROLL_COST; }
 function canRoll(f) {
-  return f.y <= 0 && !(f.rollCd > 0) && !(f.guardLock > 0) && (f.stam ?? 100) >= ROLL_COST && READY_STATES.includes(f.state);
+  return f.y <= 0 && !(f.rollCd > 0) && !(f.guardLock > 0) && (f.stam ?? 100) >= rollCost(f) && READY_STATES.includes(f.state);
 }
 function guardThreat(f, o) {
   return (['atk', 'super'].includes(o.state) && Math.abs(o.x - f.x) < 2.6)
@@ -1964,7 +2017,7 @@ function guardThreat(f, o) {
 }
 function update(f, o, inp) {
   f.t += DT; f.anim = (f.anim || 0) + 1;
-  if (f.flash > 0) f.flash -= DT; if (f.bubbleT > 0) f.bubbleT -= DT; if (f.tauntCd > 0) f.tauntCd -= DT; if (f.invT > 0) f.invT -= DT;
+  if (f.flash > 0) f.flash -= DT; if (f.bubbleT > 0) f.bubbleT -= DT; if (f.tauntCd > 0) f.tauntCd -= DT; if (f.tauntAnim > 0) f.tauntAnim = Math.max(0, f.tauntAnim - DT); if (f.invT > 0) f.invT -= DT;
   if (f.buf && (f.buf.t -= DT) <= 0) f.buf = null;
   if (inp.punch) f.buf = { k: 'P', t: 0.3 }; else if (inp.kick) f.buf = { k: 'K', t: 0.3 };
   if (f.parryCd > 0) f.parryCd -= DT;
@@ -1974,6 +2027,14 @@ function update(f, o, inp) {
   if (f.staminaDelay > 0) f.staminaDelay -= DT;
   f.blockAge = (f.blockAge ?? 9) + DT;
   if (f.key === 'charan' && f.state === 'atk') f.t += DT * 0.12;
+  if (f.key === 'kishan' && (f.echo || 0) > 0 && (f.anim % 5) === 0 && READY_STATES.includes(f.state)) {
+    const cnt = f.echo;
+    for (let k = 0; k < cnt; k++) {
+      const a = f.anim * 0.18 + (k * Math.PI * 2) / cnt;
+      const ox = f.x + Math.cos(a) * 0.48, oy = f.y + 0.98 + Math.sin(a) * 0.22, oz = Math.sin(a * 0.5) * 0.28;
+      PFX(glowSprite(cnt >= 2 ? '#8ec5ff' : '#4f8cff', 0.10 + cnt * 0.025), new THREE.Vector3(ox, oy, oz), new THREE.Vector3(0, 0.22, 0), 0.14, {});
+    }
+  }
   if ((f.stam ?? 100) < 100 && !(f.staminaDelay > 0) && READY_STATES.includes(f.state)) {
     const recovery = f.state === 'block' ? 10 : 28;
     f.stam = Math.min(100, f.stam + recovery * (game.rule === 'tired' ? 0.5 : 1) * DT);
@@ -2024,8 +2085,8 @@ function update(f, o, inp) {
     const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0), fwd = dir !== 0 && dir === f.facing, away = dir !== 0 && dir === -f.facing;
     const guard = !!(inp.guard || away), crouch = !!(inp.down && grounded);
     if (inp.roll && canRoll(f)) {
-      Object.assign(f, { state: 'roll', t: 0, rollDir: dir || -f.facing, rollCd: ROLL_COOLDOWN, blockAge: 9, buf: null, chain: '', vx: 0 });
-      f.stam = (f.stam ?? 100) - ROLL_COST;
+      Object.assign(f, { state: 'roll', t: 0, rollDir: dir || -f.facing, rollCd: f.key === 'kishan' ? 0.14 : ROLL_COOLDOWN, blockAge: 9, buf: null, chain: '', vx: 0 });
+      f.stam = (f.stam ?? 100) - rollCost(f);
       f.staminaDelay = 0.35;
       flipNet('dust', f.x, 0.12, 0.24, 0.78, { col: '#dce5e9', op: 0.26, dur: 0.36, grow: 0.4 });
       sfx('whoosh');
@@ -2060,7 +2121,7 @@ function update(f, o, inp) {
     else if (inp.ult && f.meter >= 100 && grounded && !game.dom && !(game.ultUsed && game.ultUsed[f === game.p1 ? 0 : 1])) startUlt(f, o);
     else if (inp.domain && f.meter >= 100 && !f.domUsed && grounded) startDomain(f, o);
     else if (inp.super && f.meter >= 100) startSuper(f);
-    else if (inp.taunt && f.tauntCd <= 0) { say(f, pick(f.c.lines.taunt)); f.tauntCd = 2; f.meter = Math.min(100, f.meter + 6); }
+    else if (inp.taunt && f.tauntCd <= 0) { say(f, pick(f.c.lines.taunt)); f.tauntCd = 2; f.meter = Math.min(100, f.meter + 6); if (f.key === 'kishan') { f.tauntAnim = 0.28; floatText(f, 'CHAPPAL THROW!', '#ffd166', 21); spawnKishanChappal(f, f.facing); } }
   }
   physics(f);
 }
@@ -2138,14 +2199,24 @@ function attackCheck(f, o, mv) {
   f.attackLanded = hit(f, o, mv.dmg, mv.kb, { low: mv.low, overhead: mv.air, grab: mv.grab, knockdown: mv.knockdown || f.moveName === 'upper', name: NAMES[f.key][f.moveName] }) === true;
 }
 function hit(att, def, dmg, kb, opts = {}) {
-  const jug = def.state === 'down' && def.air && (def.juggle || 0) < 2 && !opts.super && !opts.grab;
+  const jug = def.state === 'down' && ((def.air && (def.juggle || 0) < 2) || opts.echoHit) && !opts.super && !opts.grab;
   if (!game || def.state === 'ko' || (def.state === 'down' && !jug) || game.phase === 'ko') return;
   if (net && net.role === 'guest') return;   // the host decides every hit
   if (lyraParry(att, def, opts)) return;
   if (def.invT > 0) return;                  // just got back up: untouchable for a moment
   if (!opts.grab && rollEvades(def)) {
     recordTrainingHit(att, def, 'dodge');
-    floatText(def, 'DODGE', '#aeefff', 22);
+    if (def.key === 'kishan') {
+      def.echo = Math.min(3, (def.echo || 0) + 1);
+      def.meter = Math.min(100, def.meter + 12);
+      const dg = echoGhost(def);
+      dg.position.set(def.x, def.y, -0.05);
+      dg.rotation.y = def.facing > 0 ? Math.PI / 2 - 0.55 : -Math.PI / 2 + 0.55;
+      scene.add(dg);
+      game.fx.push({ type: 'echoDecoy', ghost: dg, life: 0.24, max: 0.24 });
+      fxRing(def.x, 0.9, 0.2, '#4f8cff', 0.3, 0.28, 7, 'y');
+      floatText(def, 'CHAPPAL AT HOME! x' + def.echo, '#78b8ff', 22);
+    } else floatText(def, 'DODGE', '#aeefff', 22);
     return;
   }
   const toAtt = Math.sign(att.x - def.x) || 1;
@@ -2219,6 +2290,18 @@ function hit(att, def, dmg, kb, opts = {}) {
     sfx(blade?'bladeHit':'hit', dmg);
     att.hits = (att.lastHitT !== undefined && game.t - att.lastHitT < 0.9) ? (att.hits || 0) + 1 : 1; att.lastHitT = game.t;
     if (att.key === 'ranveer' && !opts.super && att.hits > 0 && (att.hits % 4) === 0) { dmg += 4; att.meter = Math.min(100, att.meter + 8); fxRing(def.x, 1.15, 0.2, '#f59e0b', 0.25, 0.28, 8, 'x'); floatText(def, 'DEEP QUESTION!', '#ffb830', 22); sfx('studioWarning'); }
+    if (att.key === 'kishan' && !opts.super && !opts.echoHit) {
+      const n = Math.min(3, (att.echo || 0) + 1);
+      const release = (opts.grab || (att.state === 'atk' && HEAVY.includes(att.moveName))) ? n >= 2 : n >= 3;
+      if (release) {
+        att.echo = 0;
+        spawnKishanEcho(att, def, n);
+      } else {
+        att.echo = n;
+        fxRing(att.x, 1.05, 0.2, '#4f8cff', 0.22, 0.24, 6, 'y');
+        floatText(att, 'ECHO x' + n, '#78b8ff', 20);
+      }
+    }
     if (att.hits >= 4 && att.hits % 2 === 0) floatText(def, att.hits + ' HITS', '#ffffff', 20);
     if (Math.random() < 0.07 && def.bubbleT <= 0) say(def, pick(def.c.lines.hit));
   }
@@ -2399,6 +2482,12 @@ function finisher(att, def) {                       // the blow that ends the ma
   } else if (att.key === 'lyra') {
     [80, 230, 380].forEach((ms, i) => later(ms, () => { fxRing(x, 1.1, 0.2, i % 2 ? '#f2fff8' : '#69e6ae', 0.3, 0.3, 5, 'z'); sfx('whoosh'); }));
     later(600, () => { word('STORM CLEARED', '#d8ffec', '#103b2c', 1.9, -0.05); ring('#69e6ae', 0.05); game.shake = 0.25; sfx('bell'); });
+  } else if (att.key === 'kishan') {
+    [70, 220, 370].forEach((ms, i) => later(ms, () => {
+      spawnSlashArc(x, 1.12, 0.45, (i % 2 ? 0.65 : -0.65), (i - 1) * 0.35, 1.9 + i * 0.2, 0.24, '#ffffff', '#4f8cff');
+      fxRing(x, 0.05 + i * 0.35, 0.2, i % 2 ? '#ffffff' : '#4f8cff', 0.35, 0.3, 7, 'y'); sfx('whoosh');
+    }));
+    later(600, () => { fxPillar(x, 0, '#4f8cff', 0.36, 11, 0.36, 0.65, 1.7); word('ABSENT TODAY.', '#d8ecff', '#091a3e', 1.85, -0.05); ring('#4f8cff', 0.05); ring('#ffffff', 0.07); flash(0.32); impactFrame(55); game.shake = 0.52; sfx('bell'); });
   } else {                                          // the hands clasp shut
     later(120, () => { PFX(glowSprite('#8f6bff', 3), V(x, 1.3, -0.2), Z, 0.4, { grow: 1.5 }); sfx('domain'); });
     later(430, () => { if (window.HANDS_PALM) [-1, 1].forEach(sd => { const m = new THREE.Mesh(window.HANDS_PALM, new THREE.MeshBasicMaterial({ color: '#c9b6ff', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })); m.scale.setScalar(1.3); m.rotation.set(0, sd > 0 ? Math.PI : 0, sd * Math.PI / 2); PFX(m, V(x + sd * 3.2, 1.25, 0.2), V(-sd * 13, 0, 0), 0.2, {}); }); });
@@ -2406,7 +2495,7 @@ function finisher(att, def) {                       // the blow that ends the ma
   }
 }
 // ---- ultimates: one per fighter, once a match, on a full bar. "Eightfold Cosine" is Aman's own idea and design (his branch); it is tightened here, and the other two are built in its shape.
-const ULT = { himanshu: { name: 'BHAIYA STAMPEDE', col: '#6fb0ff' }, aman: { name: 'EIGHTFOLD COSINE', col: '#7dffb0' }, charan: { name: 'GALTI CASCADE', col: '#ffcf4a' }, big_vegas: { name: 'JACKPOT', col: '#ffd25a' }, ortiz: { name: 'TAG TEAM', col: '#a07dff' }, lyra: { name: 'SKYFALL', col: '#69e6ae' }, ranveer: { name: 'PODCAST WITH THE YETI', col: '#ffb830' } };
+const ULT = { himanshu: { name: 'BHAIYA STAMPEDE', col: '#6fb0ff' }, aman: { name: 'EIGHTFOLD COSINE', col: '#7dffb0' }, charan: { name: 'GALTI CASCADE', col: '#ffcf4a' }, big_vegas: { name: 'JACKPOT', col: '#ffd25a' }, ortiz: { name: 'TAG TEAM', col: '#a07dff' }, lyra: { name: 'SKYFALL', col: '#69e6ae' }, ranveer: { name: 'PODCAST WITH THE YETI', col: '#ffb830' }, kishan: { name: 'FULL ATTENDANCE', col: '#66a8ff' } };
 // Keep the same cue times for both players, including when one browser is muted.
 const YETI_LAUGH_AT = 0.16, YETI_REVEAL_AT = 2.17;
 function ghost(f) {                                     // a real, solid copy of a fighter, frozen in the pose he holds at that moment
@@ -2414,6 +2503,46 @@ function ghost(f) {                                     // a real, solid copy of
   g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; if (o.geometry && o.geometry.type === 'RingGeometry') o.visible = false; } else if (o.isLight || o.isSprite) o.visible = false; }); return g;
 }
 function ghostFree(g) { scene.remove(g); const sk = new Set(); g.traverse(o => { if (o.isSkinnedMesh) sk.add(o.skeleton); }); sk.forEach(k => k.dispose()); }
+function echoGhost(f) {
+  const g = ghost(f);
+  g.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.56; o.material.emissive = new THREE.Color('#4f8cff'); o.material.emissiveIntensity = 0.55; } });
+  return g;
+}
+function echoGhostFree(g) {
+  g.traverse(o => { if (o.isMesh && o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m && m.dispose()); });
+  ghostFree(g);
+}
+function spawnKishanEcho(att, def, stacks) {
+  if (!game) return;
+  const g = echoGhost(att);
+  const side = Math.sign(def.x - att.x) || att.facing;
+  const sx = clamp(def.x + side * 0.95, -ARENA_X, ARENA_X);
+  g.position.set(sx, def.y, -0.08);
+  g.rotation.y = side > 0 ? -Math.PI / 2 + 0.4 : Math.PI / 2 - 0.4;
+  scene.add(g);
+  fxRing(sx, def.y + 1.0, 0, '#66a8ff', 0.25, 0.24, 6, 'x');
+  game.fx.push({ type: 'echo', owner: att, target: def, ghost: g, sx, dir: -side, stacks, life: 0.22, max: 0.22, hit: false });
+}
+function spawnKishanChappal(f, dir) {
+  if (!game || netGate(['kch', f === game.p1 ? 0 : 1, dir])) return;
+  const grp = new THREE.Group();
+  const sole = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.38), new THREE.MeshStandardMaterial({ color: '#1f2f52', emissive: '#1e4290', emissiveIntensity: 0.45, roughness: 0.55 }));
+  const rim = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.014, 0.39), new THREE.MeshStandardMaterial({ color: '#d8ecff', emissive: '#66a8ff', emissiveIntensity: 0.45, roughness: 0.4 }));
+  rim.position.y = 0.025;
+  const strap = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.019, 7, 14, Math.PI), new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#66a8ff', emissiveIntensity: 0.35, roughness: 0.45 }));
+  strap.position.set(0, 0.03, 0.02); strap.rotation.y = Math.PI / 2;
+  grp.add(sole, rim, strap);
+  grp.traverse(q => { if (q.isMesh) q.userData.own = true; });
+  grp.position.set(f.x + dir * 0.48, f.y + 1.16, 0.28);
+  scene.add(grp);
+  fxRing(f.x + dir * 0.48, f.y + 1.16, 0.28, '#ffd166', 0.22, 0.2, 6, 'x');
+  sfx('whoosh');
+  game.fx.push({ type: 'proj', obj: grp, vx: dir * 10.2, owner: f, dmg: 4, kb: 1.6, rad: 0.48, verticalRadius: 0.68, life: 1.4,
+    onStep: e => { e.obj.rotation.y += dir * 18 * DT; e.obj.rotation.z -= dir * 24 * DT; if ((f.anim % 2) === 0) PFX(glowSprite('#ffd166', 0.11), e.obj.position.clone(), new THREE.Vector3(-dir * 1.4, 0, 0), 0.18, {}); },
+    onHit: (e, opp) => { fxRing(opp.x, 1.1, 0.25, '#ffd166', 0.32, 0.26, 7, 'x'); sfx('thud'); },
+    onDamage: opp => { f.meter = Math.min(100, f.meter + 12); opp.stam = Math.max(0, (opp.stam ?? 100) - 20); floatText(opp, 'UNIFORM PENALTY!', '#ffd166', 23); }
+  });
+}
 function amanShatter(x, y, dir) {                       // Aman's: the one knocked out breaks into glowing pieces
   if (netGate(['ash', x, y, dir])) return; flash(0.3);
   for (let i = 0; i < (PHONE ? 16 : 36); i++) { const sh = new THREE.Mesh(sharedGeo('shard', () => new THREE.TetrahedronGeometry(1)), new THREE.MeshBasicMaterial({ color: i % 3 ? ULT.aman.col : '#ffffff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); sh.scale.setScalar(0.055 + Math.random() * 0.12); sh.rotation.set(Math.random() * 3, Math.random() * 3, 0);
@@ -2427,7 +2556,7 @@ function startUlt(f, o) {
   { const c = $('cut'); c.classList.add('hidden'); void c.offsetWidth; c.style.setProperty('--cc', U.col); $('cutImg').src = window.FACE_PORTRAIT[f.key]; $('cutName').textContent = U.name; $('cutSub').textContent = 'ULTIMATE'; c.classList.remove('hidden'); fitCut(); setTimeout(() => c.classList.add('hidden'), f.key === 'lyra' ? 320 : 1100); }
   { const dk = $('dark'); dk.style.transition = 'opacity .25s'; dk.style.background = '#000'; dk.style.opacity = f.key === 'lyra' ? 0.16 : 0.5; } G.fin = { x: f.key === 'lyra' ? (f.x + o.x) / 2 : o.x, t: 99 }; sfx('domain'); say(f, f.key === 'lyra' ? L('Skyfall!', 'Skyfall!') : f.c.lines.super);
 }
-function ultVisFree(u) { u.ghosts.forEach(ghostFree); u.ghosts = []; const vz = u.vis; if (!vz || vz.freed) return; vz.freed = 1; vz.cl.forEach(c => { if (!c) return; scene.remove(c.orb, c.beam); c.orb.material.dispose(); }); scene.remove(vz.ring, vz.core); vz.ring.material.dispose(); vz.core.material.dispose(); if (vz.seal) { scene.remove(vz.seal); vz.seal.material.dispose(); } if (vz.fuga) { scene.remove(vz.fuga); vz.fuga.material.dispose(); } if (vz.arrow) { scene.remove(vz.arrow); vz.arrow.traverse(q => { if (q.material) q.material.dispose(); }); } if (vz.yeti) trash(vz.yeti); if (vz.bm) vz.bm.dispose(); }
+function ultVisFree(u) { u.ghosts.forEach(ghostFree); u.ghosts = []; const vz = u.vis; if (!vz || vz.freed) return; vz.freed = 1; vz.cl.forEach(c => { if (!c) return; if (c.orb) { scene.remove(c.orb); c.orb.material.dispose(); } if (c.beam) scene.remove(c.beam); }); scene.remove(vz.ring, vz.core); vz.ring.material.dispose(); vz.core.material.dispose(); if (vz.seal) { scene.remove(vz.seal); vz.seal.material.dispose(); } if (vz.fuga) { scene.remove(vz.fuga); vz.fuga.material.dispose(); } if (vz.arrow) { scene.remove(vz.arrow); vz.arrow.traverse(q => { if (q.material) q.material.dispose(); }); } if (vz.yeti) trash(vz.yeti); if (vz.bm) vz.bm.dispose(); }
 function ultEnd(G) {
   const u = G.ult; if (!u) return; G.ult = null; ultVisFree(u); if (!G.dom) $('dark').style.opacity = 0; if (G.fin) G.fin.t = 0;
   if (ranveerVoices.laugh?.cue === u) stopRanveerVoice('laugh');
@@ -2716,6 +2845,61 @@ function ultStep(G) {
       hitLight.position.set(o.x, 1.9, 1.3); hitLight.color.set('#ffb830'); hitLight.intensity = 38;
       finish('SUBSCRIBED.', '#ffb830', '#120802');
     }
+  } else if (u.key === 'kishan') {                      // FULL ATTENDANCE: 3 navy afterimages surround and cross-slash the opponent, then converge in a whirlwind kick
+    const TA = 0.24, TS = 0.60, TE = 1.66, TK = 2.04, tgt = V(o.x, 1.2, 0), cob = '#4f8cff', ice = '#e6f3ff';
+    if (!u.vis) {
+      const ring = new THREE.Mesh(sharedGeo('ring', () => new THREE.RingGeometry(0.8, 1, PHONE ? 28 : 48)), new THREE.MeshBasicMaterial({ color: cob, side: THREE.DoubleSide, transparent: true, opacity: 0.48, blending: THREE.AdditiveBlending, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2; ring.scale.setScalar(2.15); ring.position.set(o.x, 0.036, 0); ring.renderOrder = 3;
+      const seal = new THREE.Mesh(new THREE.CircleGeometry(2.05, 48), new THREE.MeshBasicMaterial({ map: sealTex('kishan'), color: cob, transparent: true, opacity: 0.58, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+      seal.rotation.x = -Math.PI / 2; seal.position.set(o.x, 0.033, 0); seal.renderOrder = 2;
+      const core = glowSprite(ice, 0.9); core.visible = false;
+      scene.add(ring, seal, core);
+      u.vis = { ring, seal, core, bm: new THREE.MeshBasicMaterial({ color: cob }), cl: [] };
+      fxRing(o.x, 0.04, 0, cob, 0.4, 0.4, 8, 'y'); sfx('whoosh');
+    }
+    const vz = u.vis;
+    vz.ring.rotation.z = t * 2.2; vz.seal.rotation.z = -t * 1.4;
+    const spots = [[-1.55, -0.35], [1.55, -0.35], [-0.85, 0.32]];
+    for (let i = 0; i < 3; i++) {
+      if (at('kg' + i, TA + i * 0.1)) {
+        const [ox, oz] = spots[i];
+        const g = echoGhost(f); g.position.set(o.x + ox, 0, oz); g.rotation.y = Math.atan2(-ox, -oz * 0.35);
+        scene.add(g); u.ghosts.push(g); vz.cl[i] = { g, ox, oz };
+        fxRing(o.x + ox, 0.9, oz, cob, 0.25, 0.25, 7, 'y'); sfx('whoosh');
+      }
+      const c = vz.cl[i]; if (!c) continue;
+      if (t >= TS && t < TE) {
+        const p = clamp((t - (TS + i * 0.26)) / 0.26, 0, 1);
+        c.g.position.set(lerp(o.x + c.ox, o.x - c.ox * 0.55, smooth(p)), Math.sin(p * Math.PI) * 0.55, lerp(c.oz, -c.oz * 0.4, smooth(p)));
+        c.g.rotation.z = Math.sin(p * Math.PI) * (c.ox > 0 ? 0.24 : -0.24);
+      }
+      if (at('ksl' + i, TS + i * 0.26 + 0.12)) {
+        spawnSlashArc(tgt.x, tgt.y, 0.4, (i - 1) * 0.85, (Math.random() - 0.5) * 0.5, 1.9, 0.24, '#ffffff', cob);
+        tick(5, 1.15);
+        fxRing(o.x, 1.15, 0.25, ice, 0.32, 0.28, 8, 'x');
+        hitLight.position.set(o.x, 1.3, 1.0); hitLight.color.set(cob); hitLight.intensity = 24;
+      }
+    }
+    if (at('merge', TE)) {
+      vz.cl.forEach(c => { if (c) fxRing(c.g.position.x, 1.0, c.g.position.z, cob, 0.3, 0.24, 6, 'x'); });
+      if (host) { f.x = clamp(o.x - dir * 1.45, -ARENA_X, ARENA_X); f.facing = dir; }
+      fxPillar(f.x, 0, cob, 0.35, 8, 0.3, 0.55, 1.4); sfx('super');
+    }
+    if (t >= TE && t < TK && host) {
+      const k = smooth((t - TE) / (TK - TE));
+      f.x = lerp(f.x, clamp(o.x - dir * 0.55, -ARENA_X, ARENA_X), k * 0.35);
+      f.y = Math.sin(k * Math.PI) * 1.05;
+    }
+    if (at('fin', TK)) {
+      if (host) f.y = 0;
+      ultVisFree(u);
+      fxPillar(o.x, 0, cob, 0.55, 11, 0.45, 0.8, 1.7);
+      fxRing(o.x, 0.05, 0, '#ffffff', 0.4, 0.4, 10, 'y');
+      fxRing(o.x, 0.06, 0, cob, 0.6, 0.55, 12, 'y');
+      for (let k = 0; k < 12; k++) fxStreak(o.x, 1.1 + (Math.random() - 0.5) * 1.2, 0.3, k % 2 ? '#ffffff' : cob, Math.random() * 6.28, 1.4 + Math.random(), 0.045, (Math.random() - 0.5) * 10, 4 + Math.random() * 6, 0.28);
+      hitLight.position.set(o.x, 1.8, 1.2); hitLight.color.set(cob); hitLight.intensity = 34;
+      finish('FULL ATTENDANCE.', '#d8ecff', '#071430');
+    }
   } else {                                              // one mistake after another: a cup of chai lands on them, and then every Charan there ever was comes running in from both sides and slips into them
     const N = PHONE ? 4 : 7, TA = 0.45, T0 = TA + 0.45, RUN = 0.42, TF = T0 + N * 0.24 + RUN + 0.4, per = Math.max(1, Math.round(14 / N)); u.cl = u.cl || [];
     if (at('cup', TA)) { const sp = textSprite('☕', { size: 90, bg: null, fg: '#ffffff' }, 0.7); sp.renderOrder = 20; PFX(sp, V(o.x, 5.6, 0.3), V(0, -17, 0), 0.26, { fade: false }); fxStreak(o.x, 4, 0.25, col, Math.PI / 2, 2.4, 0.05, 0, -14, 0.24); sfx('whoosh'); }
@@ -2923,6 +3107,49 @@ function superStep(f, o) {
       hitLight.position.set(o.x, 1.0, 1.0); hitLight.color.set(col); hitLight.intensity = 22; game.shake = 0.6; sfx('thud');
       if (host) { o.y = 0; o.state = 'idle'; hit(f, o, 30, 3, { super: true, knockdown: true, unblock: true, name: 'PILEDRIVER' }); }
     }
+  } else if (f.key === 'kishan') {                     // DRIP TORNADO: spins up a sapphire whirlwind, launches two pleated gale blades, then dashes through with an echo slam
+    const cob = '#4f8cff', ice = '#d8ecff';
+    const host = !(net && net.role === 'guest');
+    if (once(f, 'vspin', 0.04)) {
+      fxRing(f.x, 0.05, 0, cob, 0.42, 0.45, 8, 'y');
+      fxPillar(f.x, 0, cob, 0.32, 4.2, 0.34, 0.55, 1.35);
+      sfx('whoosh');
+    }
+    if (f.t < 0.72 && (f.anim % 2) === 0) {
+      const a = f.anim * 0.65;
+      fxStreak(f.x + Math.cos(a) * 0.85, 0.45 + Math.random() * 1.15, 0.28, f.anim % 4 ? cob : ice, a, 0.72, 0.036, -Math.cos(a) * 4.5, 1.8, 0.24);
+      if ((f.anim % 6) === 0) fxRing(f.x, 0.28 + Math.random() * 0.9, 0.05, f.anim % 12 ? cob : ice, 0.55, 0.24, 3.8, 'y', V(0, 1.4, 0));
+    }
+    [0.34, 0.54].forEach((wt, i) => {
+      if (once(f, 'kw' + i, wt)) {
+        const blade = new THREE.Mesh(slashArcGeo(), makeSlashMat(ice, cob));
+        blade.rotation.set(0, dir > 0 ? 0.35 : Math.PI - 0.35, i % 2 ? -0.42 : 0.42);
+        blade.scale.setScalar(1.22); blade.renderOrder = 25;
+        blade.position.set(f.x + dir * 0.55, 1.05 + i * 0.14, 0.25); scene.add(blade);
+        game.fx.push({ type: 'proj', obj: blade, vx: dir * 11.2, owner: f, dmg: 6, kb: 1.1, rad: 0.52, life: 1.5,
+          onStep: e => { const u = blade.material.uniforms; u.uTime.value += DT; u.uProg.value = 0.28 + 0.14 * Math.sin(u.uTime.value * 24); if ((f.anim % 2) === 0) fxStreak(e.obj.position.x - dir * 0.2, e.obj.position.y, 0.25, cob, 0, 0.7, 0.03, -dir * 3, 0, 0.14); },
+          onHit: (e, opp) => { fxRing(opp.x, 1.15, 0.3, cob, 0.34, 0.28, 7, 'x'); }
+        });
+        sfx('whoosh'); game.shake = Math.max(game.shake, 0.18);
+      }
+    });
+    if (once(f, 'kdash0', 0.74)) {
+      f.kDash = { x0: f.x, tx: clamp(o.x - dir * 0.65, -ARENA_X, ARENA_X) };
+      spawnKishanEcho(f, o, 1);
+      sfx('super');
+    }
+    if (f.t >= 0.74 && f.t < 0.96 && host && f.kDash) {
+      f.x = lerp(f.kDash.x0, f.kDash.tx, smooth((f.t - 0.74) / 0.22));
+    }
+    if (once(f, 'kslam', 0.96)) {
+      fxPillar(f.x + dir * 0.5, 0, cob, 0.36, 8.5, 0.36, 0.68, 1.55);
+      fxRing(f.x + dir * 0.5, 0.05, 0, ice, 0.44, 0.38, 10, 'y');
+      spawnSlashArc(f.x + dir * 0.6, 1.25, 0.45, 0.55 * dir, 0, 2.1, 0.25, '#ffffff', cob);
+      { const st = textSprite('100% ATTENDANCE', { size: 70, bg: null, fg: '#ffd166', stroke: '#0b183a' }, 0.5); st.renderOrder = 40; st.material.depthTest = false; PFX(st, V(o.x, 2.25, 0.7), V(0, 0.3, 0), 0.85, {}); }
+      flash(0.16); impactFrame(45); speedLines(); game.shake = 0.48; game.zoomK = 0.85; sfx('thud');
+      hitLight.position.set(f.x + dir * 0.6, 1.4, 1.1); hitLight.color.set(cob); hitLight.intensity = 30;
+      if (host && (o.x - f.x) * dir > -0.3 && Math.abs(o.x - f.x) < 2.2) hit(f, o, 15, 3.8, { super: true, knockdown: true, name: 'DRIP TORNADO' });
+    }
   } else if (f.key === 'ranveer') {                    // DARK SECRET?: floating studio mic blasts three amber sonic waves, then a heavy "WHAT IF?!" shockwave
     const amber = '#f59e0b', cyan = '#68e8ff';
     if (once(f, 'mic', 0.04)) {
@@ -3052,7 +3279,7 @@ function floatText(f, text, color, size) {
   const d = document.createElement('div'); d.className = 'ftext'; d.textContent = text; d.style.color = color; d.style.fontSize = size + 'px';
   $('fx').appendChild(d); game.fx.push({ type: 'text', el: d, pos: new THREE.Vector3(f.x + (Math.random() - 0.5) * 0.5, 1.85 + Math.random() * 0.25, 0.3), life: 1.1, max: 1.1 });
 }
-function clearFX() { flipClear(); if (!game) return; if (game.ult) ultEnd(game); if (game.dom) domainEnd(game, true); worldEnd(game); game.fx.forEach(e => { if (e.el) e.el.remove(); [e.obj, e.a1, e.a2, e.label, ...(e.objs || [])].forEach(o => o && scene.remove(o)); }); game.fx = []; $('fx').innerHTML = ''; }
+function clearFX() { flipClear(); if (!game) return; if (game.ult) ultEnd(game); if (game.dom) domainEnd(game, true); worldEnd(game); game.fx.forEach(e => { if (e.el) e.el.remove(); if (e.ghost) echoGhostFree(e.ghost); [e.obj, e.a1, e.a2, e.label, ...(e.objs || [])].forEach(o => o && scene.remove(o)); }); game.fx = []; $('fx').innerHTML = ''; }
 let centerTimer = 0;
 function fitCut() {                                      // the banner title must fit between the portrait and the right edge, on a phone too
   const n = $('cutName'), c = $('cut'), im = $('cutImg'); n.style.fontSize = '';
@@ -3154,6 +3381,33 @@ function stepFX(vis) {
       const pa = e.obj.geometry.attributes.position;
       e.vel.forEach((v, i) => { v.y -= 12 * DT; pa.setXYZ(i, pa.getX(i) + v.x * DT, pa.getY(i) + v.y * DT, pa.getZ(i) + v.z * DT); });
       pa.needsUpdate = true; e.obj.material.opacity = e.life / e.max; if (e.life <= 0) { trash(e.obj); return false; } return true;
+    }
+    if (e.type === 'echoDecoy') {
+      const a = Math.max(0, e.life / e.max);
+      e.ghost.position.y += 0.45 * DT;
+      e.ghost.traverse(o => { if (o.isMesh && o.material) o.material.opacity = 0.52 * a; });
+      if (e.life <= 0) { echoGhostFree(e.ghost); return false; }
+      return true;
+    }
+    if (e.type === 'echo') {
+      const k = 1 - Math.max(0, e.life) / e.max;
+      e.ghost.position.x = lerp(e.sx, clamp(e.target.x - e.dir * 0.25, -ARENA_X, ARENA_X), smooth(Math.min(1, k * 1.25)));
+      e.ghost.rotation.z = -e.dir * 0.22 * Math.sin(k * Math.PI);
+      if (Math.random() < 0.45) PFX(glowSprite('#66a8ff', 0.12), new THREE.Vector3(e.ghost.position.x, 0.95 + Math.random() * 0.4, 0.1), new THREE.Vector3(-e.dir * 1.5, 0.4, 0), 0.16, {});
+      if (!e.hit && e.life <= 0.08) {
+        e.hit = true;
+        if (game.phase === 'fight' && e.target.state !== 'ko') {
+          spawnSlashArc(e.target.x, 1.15, 0.4, 0.7 * e.dir, 0, 1.55, 0.24, '#ffffff', '#4f8cff');
+          fxRing(e.target.x, 1.1, 0.2, '#66a8ff', 0.3, 0.26, 7, 'x');
+          floatText(e.owner, 'ECHO x' + e.stacks + ' STRIKE!', '#d8ecff', 24);
+          if (!(net && net.role === 'guest')) {
+            e.owner.meter = Math.min(100, e.owner.meter + 10);
+            hit(e.owner, e.target, 4 + e.stacks * 2, 2.2, { echoHit: true, launch: e.stacks >= 3, name: 'ECHO STRIKE' });
+          }
+        }
+      }
+      if (e.life <= 0) { echoGhostFree(e.ghost); return false; }
+      return true;
     }
     if (e.type === 'text') { e.pos.y += 0.9 * DT; const [x, y0] = toScreen(e.pos), y = Math.max(y0, _hudB + 18); e.el.style.left = x + 'px'; e.el.style.top = y + 'px'; e.el.style.opacity = Math.min(1, e.life / 0.4); if (e.life <= 0) { e.el.remove(); return false; } return true; }      // rising text stops below the health bars instead of running under them
     return e.life > 0;
@@ -3452,9 +3706,13 @@ function syncFighter(f) {
     if (!f.rimDone && f.mats) { f.rimDone = 1; f.mats.forEach(addRim); }
     if (!renderer.shadowMap.enabled) { if (!f.blob) { f.blob = new THREE.Mesh(sharedGeo('blob', () => new THREE.CircleGeometry(0.5, 20)), new THREE.MeshBasicMaterial({ map: glowTex('#000000'), color: '#000000', transparent: true, opacity: 0.55, depthWrite: false })); f.blob.rotation.x = -Math.PI / 2; f.blob.renderOrder = 4; scene.add(f.blob); } f.blob.position.set(f.x, 0.03, f.z || 0); f.blob.scale.setScalar(Math.max(0.5, 1 - f.y * 0.35)); f.blob.visible = f.root.visible; }   // a soft dark patch under the feet stands in for the real shadow
     f.root.position.set(f.x + ((game && game.hitstop > 0 && (f.state === 'hit' || (f.state === 'down' && f.t < 0.06))) ? Math.sin((f.anim || 0) * 1.5) * (game.hitstop > 0.1 ? 0.055 : 0.03) : 0), f.y, f.z || 0);
-    const turn = (f.state === 'atk' && f.move && !f.move.grab) ? 0.3 : f.key === 'ranveer' ? 0.66 : (MX && f.facing > 0 && f.real) ? 0.3 : f.real ? 0.92 : 0.42;   // real bodies stand three-quarters to the camera, like the reference games
-    const targetRot = f.yaw !== undefined ? f.yaw : f.facing > 0 ? Math.PI / 2 - turn : -Math.PI / 2 + turn;
-    f.root.rotation.y = lerp(f.root.rotation.y, targetRot, poseBlend(0.35));
+    const turn = (f.state === 'atk' && f.move && !f.move.grab) ? 0.3 : (f.key === 'ranveer' || f.key === 'kishan') ? 0.64 : (MX && f.facing > 0 && f.real) ? 0.3 : f.real ? 0.92 : 0.42;   // real bodies stand three-quarters to the camera, like the reference games
+    const baseRot = f.yaw !== undefined ? f.yaw : f.facing > 0 ? Math.PI / 2 - turn : -Math.PI / 2 + turn;
+    if (f.state === 'super' && f.key === 'kishan' && f.t < 0.72) {
+      f.root.rotation.y = baseRot + f.t * 24 * f.facing;
+    } else {
+      f.root.rotation.y = lerp(f.root.rotation.y, baseRot, poseBlend(0.35));
+    }
     // falling over on a KO
     let fall = f.state === 'ko' ? Math.min(1, f.t / 0.45) : 0;
     if (f.state === 'down') fall = f.t < 0.35 ? f.t / 0.35 : f.t < 0.85 ? 1 : Math.max(0, 1 - (f.t - 0.85) / 0.3);
@@ -3673,7 +3931,7 @@ function updateFace(f) {
   }
   const F = f.fx, sup = s === 'super', downed = s === 'down' || s === 'ko';
   F.glow.forEach(g => {
-    const sculpted = f.key === 'ranveer';
+    const sculpted = f.key === 'ranveer' || f.key === 'kishan';
     g.visible = sup || (!sculpted && f.meter >= 100 && !downed);
     g.scale.setScalar(sup ? (sculpted ? 0.045 : 0.11) + Math.sin(now * 30) * (sculpted ? 0.007 : 0.025) : 0.055);
   });
@@ -3701,6 +3959,7 @@ const DOMAIN = {
   ortiz:    { name: 'LUCHA ARENA', tint: '#9a6bff', floor: '#06040c', line: '#8a4fff', hemi: '#6a5a8a', wa: '#040208', wb: '#8a4fff', wo: 0.45, lucha: true },
   charan:   { name: 'GALTI NAGAR', tint: '#b49cff', floor: '#05021a', line: '#8f6bff', hands: true, hemi: '#6f5ad0', wa: '#04021a', wb: '#8f6bff', wo: 0.5 },
   ranveer:  { name: 'THE RANVEER STUDIO', tint: '#ffb830', floor: '#080502', line: '#ff9500', studio: true, hemi: '#8a6842', wa: '#060301', wb: '#ffb830', wo: 0.45 },
+  kishan:   { name: 'MORNING ASSEMBLY', tint: '#66a8ff', floor: '#030816', line: '#4f8cff', hemi: '#84a8e6', wa: '#020714', wb: '#4f8cff', wo: 0.48 },
 };
 const _domTex = {};
 const LYRA_DOM_STR = [1.8, 2.8, 3.8, 4.8, 5.8], LYRA_DOM_END = 6.6;
@@ -3729,6 +3988,15 @@ function domainTex(key) {
       for (let x = 0; x < w; x += 128) { const gr = g.createLinearGradient(x, 0, x + 128, 0); gr.addColorStop(0, 'rgba(60,8,10,0.9)'); gr.addColorStop(0.5, 'rgba(25,3,4,0.9)'); gr.addColorStop(1, 'rgba(60,8,10,0.9)'); g.fillStyle = gr; g.fillRect(x, 0, 128, h); }
       for (let r = 0; r < 2; r++) for (let x = 8; x < w; x += 22) { g.fillStyle = (x / 22 + r) % 3 ? '#ffd27a' : '#ff9a3a'; g.globalAlpha = 0.85; g.beginPath(); g.arc(x, 70 + r * 26, 4, 0, 6.3); g.fill(); }
       g.globalAlpha = 1; for (let x = 40; x < w; x += 170) { g.fillStyle = '#2a0c0c'; g.fillRect(x, h - 220, 90, 180); g.fillStyle = '#ffcf5a'; g.globalAlpha = 0.55; g.fillRect(x + 12, h - 196, 66, 40); g.globalAlpha = 1; g.fillStyle = '#e8b730'; g.fillRect(x, h - 222, 90, 8); }
+    } else if (key === 'kishan') {       // twilight indigo courtyard: rich luminous cobalt sky, arched pillars, glowing warm lanterns, silver mist
+      const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#0c1c45'); sky.addColorStop(0.55, '#193b88'); sky.addColorStop(1, '#295bc2'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 85; i++) { g.fillStyle = i % 3 ? 'rgba(226,242,255,0.85)' : 'rgba(130,190,255,0.95)'; g.fillRect((i * 157) % w, (i * 47) % (h * 0.56), 4, 4); }
+      for (let x = 0; x < w; x += 128) {
+        g.fillStyle = '#0e1d44'; g.fillRect(x, h - 250, 26, 250); g.fillRect(x + 102, h - 250, 26, 250);
+        g.fillStyle = '#142a60'; g.beginPath(); g.arc(x + 64, h - 215, 46, Math.PI, 0); g.lineTo(x + 110, h - 250); g.lineTo(x + 18, h - 250); g.closePath(); g.fill();
+        const gr = g.createRadialGradient(x + 64, h - 188, 3, x + 64, h - 188, 54); gr.addColorStop(0, 'rgba(255,232,160,1)'); gr.addColorStop(0.32, 'rgba(110,180,255,0.62)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x + 10, h - 242, 108, 108);
+      }
+      const hz = g.createLinearGradient(0, h - 110, 0, h); hz.addColorStop(0, 'rgba(102,168,255,0)'); hz.addColorStop(1, 'rgba(102,168,255,0.68)'); g.fillStyle = hz; g.fillRect(0, h - 110, w, 110);
     } else if (key === 'ortiz') {        // a wrestling arena: a dark crowd, follow spots cutting through the haze, banners
       g.fillStyle = '#05030a'; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 6; i++) { const x = 80 + i * 175, gr = g.createLinearGradient(x, 0, x + 60, h); gr.addColorStop(0, 'rgba(170,140,255,0.22)'); gr.addColorStop(1, 'rgba(170,140,255,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 40, 0); g.lineTo(x + 150, h); g.lineTo(x - 70, h); g.fill(); }
@@ -3758,6 +4026,12 @@ function sealTex(key) {
     for (let i = 0; i < 32; i++) { const a = i * Math.PI / 16; g.strokeStyle = i % 4 ? '#c1121f' : '#ffffff'; g.lineWidth = i % 4 ? 2 : 4; g.beginPath(); g.moveTo(Math.cos(a) * 192, Math.sin(a) * 192); g.lineTo(Math.cos(a) * (i % 4 ? 218 : 244), Math.sin(a) * (i % 4 ? 218 : 244)); g.stroke(); }
     g.strokeStyle = '#ff2a1f'; g.lineWidth = 3; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * 3 * Math.PI / 4; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * 188, Math.sin(a) * 188); } g.closePath(); g.stroke();
     g.fillStyle = '#8a040a'; g.globalAlpha = 0.2; g.beginPath(); g.arc(0, 0, 126, 0, 6.3); g.fill();
+  });
+  if (key === 'kishan') return _sealTex[key] = canvasTex(512, 512, g => {
+    g.translate(256, 256);
+    [[244, '#4f8cff', 6], [214, '#d8ecff', 2.5], [178, '#2855b8', 5], [110, '#66a8ff', 3]].forEach(([r, c, lw]) => { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.arc(0, 0, r, 0, 6.3); g.stroke(); });
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.strokeStyle = i % 2 ? '#d8ecff' : '#4f8cff'; g.lineWidth = 3; g.beginPath(); g.moveTo(Math.cos(a) * 110, Math.sin(a) * 110); g.lineTo(Math.cos(a) * 242, Math.sin(a) * 242); g.stroke(); }
+    g.fillStyle = '#1f2f52'; g.globalAlpha = 0.25; g.beginPath(); g.arc(0, 0, 110, 0, 6.3); g.fill();
   });
   if (key === 'ranveer') return _sealTex[key] = canvasTex(512, 512, g => {
     g.translate(256, 256);
@@ -3898,6 +4172,16 @@ function buildSummon(key) {
     const ball = tm(new THREE.SphereGeometry(0.42, 28, 18), '#f4efe2'); G.add(ball); const gl = glowSprite('#ffe6a0', 1.3); gl.material.opacity = 0.35; G.add(gl);
   } else if (key === 'ortiz' && BODIES.ortiz) {  // a masked partner, up on the top rope
     const c = SkeletonUtils.clone(BODIES.ortiz.scene); c.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.material = new THREE.MeshStandardMaterial({ map: o.material.map, color: '#8a70c8', roughness: 0.6, emissive: '#2a1460', emissiveIntensity: 0.35 }); } }); G.add(c); G.userData.body = c;
+  } else if (key === 'kishan') {             // Sapphire Cloth Whirlwind: spinning pleated indigo vortex + azure halo rings
+    const outer = new THREE.Mesh(new THREE.ConeGeometry(1.05, 1.85, 28, 1, true), new THREE.MeshBasicMaterial({ color: '#1f4fb8', transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })); outer.position.y = 0.92; outer.renderOrder = 8; G.add(outer);
+    const inner = new THREE.Mesh(new THREE.ConeGeometry(0.65, 2.05, 22, 1, true), new THREE.MeshBasicMaterial({ color: '#4f8cff', transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })); inner.position.y = 1.02; inner.renderOrder = 9; G.add(inner);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.52, 0.42, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#d8ecff', transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })); collar.position.y = 1.82; collar.renderOrder = 9; G.add(collar);
+    const rings = [0.58, 0.86, 1.12].map((r, i) => {
+      const rn = new THREE.Mesh(new THREE.TorusGeometry(r, 0.032, 8, 36), new THREE.MeshBasicMaterial({ color: i % 2 ? '#d8ecff' : '#66a8ff', transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false }));
+      rn.rotation.x = Math.PI / 2; rn.position.y = 0.36 + i * 0.52; rn.renderOrder = 10; G.add(rn); return rn;
+    });
+    const gl = glowSprite('#4f8cff', 2.2); gl.material.opacity = 0.42; gl.position.y = 1.05; G.add(gl);
+    G.userData = { cones: [outer, inner, collar], rings, vglow: gl };
   } else if (key === 'ranveer') {            // towering cosmic Studio Mic + Halo Sound-Rings over the target
     const mic = studioMic();
     mic.scale.setScalar(2.8);
@@ -4252,6 +4536,13 @@ function domStrikeFx(i, res) {                                     // what every
   }
   if (d.key === 'big_vegas') for (let k = 0; k < (last ? 30 : 14); k++) { const a = Math.PI * (0.1 + Math.random() * 0.8), sp = 2 + Math.random() * 4; PFX(glowSprite(k % 2 ? '#ffd25a' : '#ff5a4a', 0.09), new THREE.Vector3(lx, 0.3, 0.2), new THREE.Vector3(Math.cos(a) * sp, Math.sin(a) * sp, 0), 0.7, { g: 12 }); }      // chips fly out of the pocket
   if (d.key === 'ortiz') { fxRing(lx, 0.05, 0, '#c9b0ff', 0.4, 0.4, 8, 'y'); flip('dust', lx, 0.4, 0.3, 2.2, { col: '#ddd2ff', op: 0.35, dur: 0.8, grow: 0.6 }); }      // the mat shakes
+  if (d.key === 'kishan') {
+    const callouts = ['NO SHOES!', 'STAND IN LINE!', 'UNIFORM CHECK!', 'LATE AGAIN!', '100% ATTENDANCE!'];
+    fxRing(lx, 0.05, 0, '#66a8ff', 0.44, 0.42, 9, 'y');
+    const st = textSprite(callouts[i % callouts.length], { size: 68, bg: null, fg: last ? '#ffd166' : '#d8ecff', stroke: '#091a3e' }, last ? 0.54 : 0.44);
+    st.renderOrder = 40; st.material.depthTest = false;
+    PFX(st, new THREE.Vector3(lx, 2.05, 0.65), new THREE.Vector3(0, 0.32, 0), 0.9, {});
+  }
   if (d.key === 'ranveer') {
     d.meterPeak = d.t;
     fxRing(lx, 0.04, 0, '#ffb830', 0.35, 0.42, last ? 10 : 7, 'y'); fxRing(lx, 0.045, 0, '#68e8ff', 0.25, 0.35, last ? 8 : 5, 'y');
@@ -4336,6 +4627,7 @@ function domainStep(G) {
       let m;
       if (d.key === 'himanshu') { m = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.4), new THREE.MeshBasicMaterial({ color: i % 3 ? '#ff5a3a' : '#ffd0a0', side: THREE.DoubleSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); }       // burning task sheets, circling the court
       else if (d.key === 'ranveer') { m = glowSprite(i % 2 ? '#ffb830' : '#68e8ff', 0.24); }
+      else if (d.key === 'kishan') { m = glowSprite(i % 2 ? '#66a8ff' : '#d8ecff', 0.22); }
       else if (d.key === 'aman') { m = glowSprite(i % 2 ? '#7dff9b' : '#ffd23f', 0.22); }
       else if (D.casino) { m = new THREE.Mesh(sharedGeo('chip', () => new THREE.CylinderGeometry(1, 1, 0.22, 24)), new THREE.MeshStandardMaterial({ color: ['#e8b730', '#b3121a', '#151515', '#2f6fed'][i % 4], roughness: 0.4, metalness: 0.3 })); m.scale.setScalar(0.14); }      // poker chips drifting round the table                                                                                                              // points of the vector space
       else { m = buildSummon('charan'); m.scale.setScalar(0.11); }                                                                                                                                   // little bugs, everywhere
@@ -4421,6 +4713,14 @@ function domainStep(G) {
       const side = Math.sign(tgx - d.cx) || 1, rx = d.cx + side * 3.25; let x = rx, y = 1.15, rz = 0, ry = side > 0 ? -Math.PI / 2 : Math.PI / 2;
       HT.forEach(h => { if (u > h - 0.45 && u <= h) { const k = smooth((u - (h - 0.45)) / 0.45); x = lerp(rx, tgx, k); y = 1.15 + Math.sin(k * Math.PI) * 1.3 - k * 0.85; rz = side * k * Math.PI / 2; } else if (u > h && u <= h + 0.5) { x = tgx; y = 0.3; rz = side * Math.PI / 2; } });
       S.position.set(x, y, 0.05); S.rotation.set(0, ry, rz);
+    } else if (d.key === 'kishan') {                                // the sapphire cyclone hovers and plunges onto each mark
+      const hover = 1.55, windup = 1.98, slam = 0.14;
+      let y = lerp(7.5, hover, smooth(clamp((u + 0.5) / 0.9, 0, 1)));
+      HT.forEach(h => { if (u > h - 0.45 && u <= h - 0.12) y = lerp(hover, windup, smooth((u - (h - 0.45)) / 0.33)); else if (u > h - 0.12 && u <= h) y = lerp(windup, slam, ((u - (h - 0.12)) / 0.12) ** 2); else if (u > h && u <= h + 0.16) y = slam; else if (u > h + 0.16 && u <= h + 0.5) y = lerp(slam, hover, smooth((u - h - 0.16) / 0.34)); });
+      if (u > HT[LAST] + 0.35) y = lerp(hover, 8, smooth(clamp((u - HT[LAST] - 0.35) / 0.4, 0, 1)));
+      S.position.set(tgx, y, -0.25); S.rotation.y = t * 6.5;
+      if (S.userData.rings) S.userData.rings.forEach((rn, ri) => { rn.rotation.z = t * (ri % 2 ? 3 : -2.5); rn.scale.setScalar(1 + 0.14 * Math.sin(t * 10 + ri)); });
+      if (S.userData.vglow) S.userData.vglow.scale.setScalar(1.9 + 0.4 * Math.sin(t * 9));
     } else if (d.key === 'ranveer') {                               // the cosmic studio mic hovers above the target and slams sonic pillars down on each beat
       const hover = 2.36, windup = 2.68, slam = 1.80;
       let y = lerp(6, hover, smooth(clamp((u + 0.5) / 0.9, 0, 1)));
@@ -4877,7 +5177,8 @@ const HUB_LINES = {
   aman:     { fresh: ['Pehle cosine check karte hain. Ready?', 'Tumhara stance pichhle wale se 0.91 similar hai.', 'Ek round? Similarity dekhte hain.'], beat: ['Woh haar ek anomaly thi. Rematch?', 'Threshold badal diya hai. Phir se aao.'] },
   charan:   { fresh: ['Ladna hai? Of course.', 'Galti mat karna. Main toh karunga, of course.', 'Chai ke baad? Ya abhi? Of course abhi.'], beat: ['Galti ho gayi thi. Phir se?', 'Is baar nahi phislunga. Of course.'] },
   himanshu: { fresh: ['Bhaiya, ek round? Ship karke dikhao.', 'Bhaiya bhaiya! Aa jao.', 'Ek hi Opus run mein khatam karunga.'], beat: ['Bhaiya, regrade karo. Ek aur.', 'Bhaiya... woh false alarm tha.'] },
-  ranveer:  { fresh: ['Podcast pe aao, bro! Have you ever sparred at 3 AM?', 'Ek deep question hai... kya tum jeet sakte ho?', 'Monk mode active hai. Let\'s go!'], beat: ['Next episode mein rematch hoga, bro.', 'Interesting mindset! Ek aur round?'] } };
+  ranveer:  { fresh: ['Podcast pe aao, bro! Have you ever sparred at 3 AM?', 'Ek deep question hai... kya tum jeet sakte ho?', 'Monk mode active hai. Let\'s go!'], beat: ['Next episode mein rematch hoga, bro.', 'Interesting mindset! Ek aur round?'] },
+  kishan:   { fresh: ['Chappal baahar chhod di hai. Ek round ho jaaye?', 'Dhyan rakhna, mera echo baad mein lagta hai.', 'Step light! Ready ho?'], beat: ['Ek baar aur? Is baar teeno echo lagenge.', 'Agla round courtyard mein karte hain.'] } };
 function hubLine(key) {                                 // what a teammate says: about your last result if there is one, otherwise a challenge
   const S = wallet(), L = HUB_LINES[key], last = S.last, opts = [];
   if (S.boss) opts.push('Final QC ko hara diya? Respect.');
@@ -5004,6 +5305,7 @@ function guestStep() {
   for (const e of net.evq.splice(0)) {
     const who = i => [G.p1, G.p2][i];
     if (e[0] === 'rwi') ranveerWaveImpact(e[1], e[2], e[3], e[4]);
+    else if (e[0] === 'kch') spawnKishanChappal(who(e[1]), e[2]);
     else if (e[0] === 'sx') sfx(e[1], e[2]); else if (e[0] === 'sy') say(who(e[1]), e[2]); else if (e[0] === 'sp') sparks(new THREE.Vector3(e[1], e[2], e[3]), e[4], e[5]);
     else if (e[0] === 'ft') floatText(who(e[1]), e[2], e[3], e[4]); else if (e[0] === 'cb') comicBurst(e[1], e[2], e[3], e[4]); else if (e[0] === 'fin') finisher(who(e[1]), who(1 - e[1])); else if (e[0] === 'wb') wallBreak(who(e[1]), who(1 - e[1])); else if (e[0] === 'fl') flipNet(e[1], e[2], e[3], e[4], e[5], e[6]); else if (e[0] === 'dmk') domMark(e[1], e[2]); else if (e[0] === 'jp') ultJack(e[1]); else if (e[0] === 'dsx') domStrikeFx(e[1], e[2]); else if (e[0] === 'ul') startUlt(who(e[1]), who(1 - e[1])); else if (e[0] === 'ash') amanShatter(e[1], e[2], e[3]); else if (e[0] === 'hs') hitSpark(e[1], e[2], e[3], e[4], e[5]); else if (e[0] === 'dm') { if (game.dom && game.dom.f !== who(e[1])) domainEnd(game, true); } if (e[0] === 'dm') startDomain(who(e[1]), who(1 - e[1])); else if (e[0] === 'rv') reviveFX(who(e[1])); else if (e[0] === 'we') worldEvent(e[1], e[2]); else if (e[0] === 'hp') healPuff(who(e[1])); else if (e[0] === 'sl') speedLines(); else if (e[0] === 'lf') landFX(who(e[1]), e[2]); else if (e[0] === 'ws') wallSplat(who(e[1])); else if (e[0] === 'ct') showCenter(e[1], e[2]);
   }
